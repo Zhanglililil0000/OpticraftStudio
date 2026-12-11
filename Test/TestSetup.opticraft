@@ -1,0 +1,561 @@
+{
+  "version": 3,
+  "components": [
+    {
+      "id": "df6ee626a328421ab2db20467381bd67",
+      "category": "Beam Entries",
+      "spec_label": "Beam Entry",
+      "maker": "OpticraftStudio",
+      "number": "BeamEntry",
+      "x": -306.6,
+      "y": -29.0
+    },
+    {
+      "id": "1d93977e43854e81aa43a8b592173556",
+      "category": "Polarization Optics",
+      "spec_label": "1-inch Half-Wave Plate",
+      "maker": "OpticraftStudio",
+      "number": "HalfWavePlate1inch",
+      "x": -230.39999999999998,
+      "y": -29.0
+    },
+    {
+      "id": "4c874d91c330471088da05d5289ff9c2",
+      "category": "Beam Splitters",
+      "spec_label": "15 mm PBS Cube",
+      "maker": "OpticraftStudio",
+      "number": "PBSCube15mm",
+      "x": -154.2,
+      "y": -29.0
+    },
+    {
+      "id": "7e59545afb39498e9428a56682ed485a",
+      "category": "Polarization Optics",
+      "spec_label": "1-inch Half-Wave Plate",
+      "maker": "OpticraftStudio",
+      "number": "HalfWavePlate1inch",
+      "x": -78.0,
+      "y": -29.0
+    },
+    {
+      "id": "c51e58271fdf42d182d4fdcbaa14cd6d",
+      "category": "Crystals",
+      "spec_label": "10 mm Optical Crystal",
+      "maker": "OpticraftStudio",
+      "number": "OpticalCrystal10mm",
+      "x": -1.8000000000000114,
+      "y": -29.0
+    },
+    {
+      "id": "2159db943e5e4841899b463a6a03f766",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "OpticraftStudio",
+      "number": "Mirror1inch",
+      "x": 99.79999999999998,
+      "y": -29.0
+    },
+    {
+      "id": "88e0c783acfb4b5c989d32c811f682e8",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "OpticraftStudio",
+      "number": "Mirror1inch",
+      "x": 99.79999999999998,
+      "y": -105.19999999999999
+    },
+    {
+      "id": "c5fde6e80e244076b4a79c4a12188b97",
+      "category": "Beam Dumps",
+      "spec_label": "Beam Dump",
+      "maker": "OpticraftStudio",
+      "number": "BeamDump",
+      "x": 226.79999999999995,
+      "y": -105.19999999999999
+    },
+    {
+      "id": "1ed212bfea1f4d31a48bdad913cb964d",
+      "category": "Beam Dumps",
+      "spec_label": "Beam Dump",
+      "maker": "OpticraftStudio",
+      "number": "BeamDump",
+      "x": -154.2,
+      "y": -105.19999999999999
+    },
+    {
+      "id": "029571b7fc724e7aa9120aec3be10f18",
+      "category": "Beam Dumps",
+      "spec_label": "Beam Dump",
+      "maker": "OpticraftStudio",
+      "number": "BeamDump",
+      "x": 226.79999999999995,
+      "y": -29.0
+    }
+  ],
+  "beams": [
+    {
+      "id": "d43f5be78a3b419f81d838de5f1a83e0",
+      "source": "df6ee626a328421ab2db20467381bd67",
+      "target": "1d93977e43854e81aa43a8b592173556",
+      "name": "",
+      "wavelength_nm": 1064.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "868a73e2c6c94ba3a021438a773a1749",
+      "source": "1d93977e43854e81aa43a8b592173556",
+      "target": "4c874d91c330471088da05d5289ff9c2",
+      "name": "",
+      "wavelength_nm": 1064.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "75e638cb7dca476483c26c50f08e60f6",
+      "source": "4c874d91c330471088da05d5289ff9c2",
+      "target": "7e59545afb39498e9428a56682ed485a",
+      "name": "",
+      "wavelength_nm": 1064.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "73ceab11a8ef45f49e3919f8d0d313d3",
+      "source": "7e59545afb39498e9428a56682ed485a",
+      "target": "c51e58271fdf42d182d4fdcbaa14cd6d",
+      "name": "",
+      "wavelength_nm": 1064.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "24270e6cd3cb44aab3130aeb79c82045",
+      "source": "c51e58271fdf42d182d4fdcbaa14cd6d",
+      "target": "2159db943e5e4841899b463a6a03f766",
+      "name": "",
+      "wavelength_nm": 532.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "8f9dd2efa97947499cabadac86331826",
+      "source": "2159db943e5e4841899b463a6a03f766",
+      "target": "88e0c783acfb4b5c989d32c811f682e8",
+      "name": "",
+      "wavelength_nm": 532.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "d51366fcc39d46a79719639b72201607",
+      "source": "88e0c783acfb4b5c989d32c811f682e8",
+      "target": "c5fde6e80e244076b4a79c4a12188b97",
+      "name": "",
+      "wavelength_nm": 532.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "513149a07c9f4ec089b459e2b66bd85e",
+      "source": "4c874d91c330471088da05d5289ff9c2",
+      "target": "1ed212bfea1f4d31a48bdad913cb964d",
+      "name": "",
+      "wavelength_nm": 1064.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "fd574f7523e64698a05198086053dec9",
+      "source": "2159db943e5e4841899b463a6a03f766",
+      "target": "029571b7fc724e7aa9120aec3be10f18",
+      "name": "",
+      "wavelength_nm": 1064.0,
+      "exit_port": "auto"
+    }
+  ],
+  "schematic_annotations": {
+    "df6ee626a328421ab2db20467381bd67": {
+      "label": "IN1",
+      "symbol": "beam_entry"
+    },
+    "1d93977e43854e81aa43a8b592173556": {
+      "label": "HWP1",
+      "symbol": "hwp"
+    },
+    "4c874d91c330471088da05d5289ff9c2": {
+      "label": "PBS1",
+      "symbol": "pbs"
+    },
+    "7e59545afb39498e9428a56682ed485a": {
+      "label": "HWP2",
+      "symbol": "hwp"
+    },
+    "c51e58271fdf42d182d4fdcbaa14cd6d": {
+      "label": "X1",
+      "symbol": "crystal"
+    },
+    "2159db943e5e4841899b463a6a03f766": {
+      "label": "M1",
+      "symbol": "mirror"
+    },
+    "88e0c783acfb4b5c989d32c811f682e8": {
+      "label": "M2",
+      "symbol": "mirror",
+      "schematic_angle_deg": -180.0
+    },
+    "c5fde6e80e244076b4a79c4a12188b97": {
+      "label": "BD1",
+      "symbol": "beam_dump"
+    },
+    "1ed212bfea1f4d31a48bdad913cb964d": {
+      "label": "BD2",
+      "symbol": "beam_dump",
+      "schematic_angle_deg": -90.0
+    },
+    "029571b7fc724e7aa9120aec3be10f18": {
+      "label": "BD3",
+      "symbol": "beam_dump"
+    }
+  },
+  "mirror_mounts": {
+    "2159db943e5e4841899b463a6a03f766": {
+      "maker": "",
+      "number": "",
+      "name": "MirrorMount1inch"
+    },
+    "88e0c783acfb4b5c989d32c811f682e8": {
+      "maker": "",
+      "number": "",
+      "name": "MirrorMount1inch"
+    }
+  },
+  "optic_mounts": {
+    "1d93977e43854e81aa43a8b592173556": {
+      "maker": "",
+      "number": "",
+      "name": "1-inch Rotation Mount",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.rotation-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "7e59545afb39498e9428a56682ed485a": {
+      "maker": "",
+      "number": "",
+      "name": "1-inch Rotation Mount",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.rotation-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    }
+  },
+  "purchase_parts": {
+    "1d93977e43854e81aa43a8b592173556": {
+      "optic": {
+        "maker": "LokiLab",
+        "number": "HWP1064",
+        "specifications": "HR@1064nm"
+      }
+    },
+    "4c874d91c330471088da05d5289ff9c2": {
+      "optic": {
+        "maker": "LokiLab",
+        "number": "PBS1064",
+        "specifications": "HR@1064nm"
+      }
+    },
+    "7e59545afb39498e9428a56682ed485a": {
+      "optic": {
+        "maker": "LokiLab",
+        "number": "HWP1064",
+        "specifications": "HR@1064nm"
+      }
+    },
+    "c51e58271fdf42d182d4fdcbaa14cd6d": {
+      "optic": {
+        "maker": "LokiLab",
+        "number": "BBO",
+        "specifications": ""
+      }
+    },
+    "2159db943e5e4841899b463a6a03f766": {
+      "optic": {
+        "maker": "LokiLab",
+        "number": "HR532",
+        "specifications": "HR@532nm"
+      }
+    },
+    "88e0c783acfb4b5c989d32c811f682e8": {
+      "optic": {
+        "maker": "LokiLab",
+        "number": "HR532",
+        "specifications": "HR@532nm"
+      }
+    },
+    "c5fde6e80e244076b4a79c4a12188b97": {
+      "optic": {
+        "maker": "LokiLab",
+        "number": "BD",
+        "specifications": ""
+      }
+    },
+    "1ed212bfea1f4d31a48bdad913cb964d": {
+      "optic": {
+        "maker": "LokiLab",
+        "number": "BD",
+        "specifications": ""
+      }
+    },
+    "029571b7fc724e7aa9120aec3be10f18": {
+      "optic": {
+        "maker": "LokiLab",
+        "number": "BD",
+        "specifications": ""
+      }
+    }
+  },
+  "model_references": {
+    "df6ee626a328421ab2db20467381bd67": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-entry",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "1d93977e43854e81aa43a8b592173556": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.half-wave-plate-1inch",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "4c874d91c330471088da05d5289ff9c2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.pbs-cube-15mm",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "7e59545afb39498e9428a56682ed485a": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.half-wave-plate-1inch",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "c51e58271fdf42d182d4fdcbaa14cd6d": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.optical-crystal-10mm",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "2159db943e5e4841899b463a6a03f766": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      },
+      "mount": {
+        "part_id": "opticraftstudio.defaults.mirror-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "88e0c783acfb4b5c989d32c811f682e8": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      },
+      "mount": {
+        "part_id": "opticraftstudio.defaults.mirror-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "c5fde6e80e244076b4a79c4a12188b97": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-dump",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "1ed212bfea1f4d31a48bdad913cb964d": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-dump",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "029571b7fc724e7aa9120aec3be10f18": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-dump",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    }
+  },
+  "layout": {
+    "width_mm": 300.0,
+    "height_mm": 300.0,
+    "beam_height_mm": 60.0,
+    "hole_grid": {
+      "pitch_mm": 25.0,
+      "origin_x_mm": 0.0,
+      "origin_y_mm": 0.0,
+      "edge_margin_mm": 0.0
+    },
+    "placements": {
+      "df6ee626a328421ab2db20467381bd67": {
+        "x_mm": 25,
+        "y_mm": 125,
+        "yaw_deg": 0,
+        "reference": "mount"
+      },
+      "1d93977e43854e81aa43a8b592173556": {
+        "x_mm": 50.0,
+        "y_mm": 125.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "4c874d91c330471088da05d5289ff9c2": {
+        "x_mm": 100.0,
+        "y_mm": 125.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "7e59545afb39498e9428a56682ed485a": {
+        "x_mm": 150.0,
+        "y_mm": 125.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "c51e58271fdf42d182d4fdcbaa14cd6d": {
+        "x_mm": 187.5,
+        "y_mm": 125.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "c5fde6e80e244076b4a79c4a12188b97": {
+        "x_mm": 275.0,
+        "y_mm": 200.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "1ed212bfea1f4d31a48bdad913cb964d": {
+        "x_mm": 100.0,
+        "y_mm": 175.0,
+        "yaw_deg": 90.0,
+        "reference": "optical"
+      },
+      "029571b7fc724e7aa9120aec3be10f18": {
+        "x_mm": 275,
+        "y_mm": 125,
+        "yaw_deg": 0,
+        "reference": "mount"
+      },
+      "2159db943e5e4841899b463a6a03f766": {
+        "x_mm": 225.0,
+        "y_mm": 125.0,
+        "yaw_deg": 135.0,
+        "reference": "optical"
+      },
+      "88e0c783acfb4b5c989d32c811f682e8": {
+        "x_mm": 225.0,
+        "y_mm": 200.0,
+        "yaw_deg": -45.0,
+        "reference": "optical"
+      }
+    }
+  },
+  "measurements": [
+    {
+      "component_id": "88e0c783acfb4b5c989d32c811f682e8",
+      "component_label": "M2 · 1-inch Mirror",
+      "point": "before mirror",
+      "quantity": "Average Power",
+      "value": 10.0,
+      "unit": "mW",
+      "note": "",
+      "timestamp": "2026-12-11T13:16:35.117+00:00"
+    },
+    {
+      "component_id": "88e0c783acfb4b5c989d32c811f682e8",
+      "component_label": "M2 · 1-inch Mirror",
+      "point": "before",
+      "quantity": "Average Power",
+      "value": 11.0,
+      "unit": "mW",
+      "note": "",
+      "timestamp": "2026-12-11T13:16:43.600+00:00"
+    },
+    {
+      "component_id": "88e0c783acfb4b5c989d32c811f682e8",
+      "component_label": "M2 · 1-inch Mirror",
+      "point": "before",
+      "quantity": "Average Power",
+      "value": 11.0,
+      "unit": "mW",
+      "note": "",
+      "timestamp": "2026-12-11T13:16:51.479+00:00"
+    }
+  ],
+  "dlc_requirements": [
+    {
+      "maker": "OpticraftStudio",
+      "number": "BeamEntry",
+      "pack_id": "opticraftstudio.defaults",
+      "version": "1.0.0",
+      "publisher": "OpticraftStudio",
+      "part_id": "opticraftstudio.defaults.beam-entry",
+      "revision": 1
+    },
+    {
+      "maker": "OpticraftStudio",
+      "number": "HalfWavePlate1inch",
+      "pack_id": "opticraftstudio.defaults",
+      "version": "1.0.0",
+      "publisher": "OpticraftStudio",
+      "part_id": "opticraftstudio.defaults.half-wave-plate-1inch",
+      "revision": 1
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.rotation-mount-1inch"
+    },
+    {
+      "maker": "OpticraftStudio",
+      "number": "PBSCube15mm",
+      "pack_id": "opticraftstudio.defaults",
+      "version": "1.0.0",
+      "publisher": "OpticraftStudio",
+      "part_id": "opticraftstudio.defaults.pbs-cube-15mm",
+      "revision": 1
+    },
+    {
+      "maker": "OpticraftStudio",
+      "number": "OpticalCrystal10mm",
+      "pack_id": "opticraftstudio.defaults",
+      "version": "1.0.0",
+      "publisher": "OpticraftStudio",
+      "part_id": "opticraftstudio.defaults.optical-crystal-10mm",
+      "revision": 1
+    },
+    {
+      "maker": "OpticraftStudio",
+      "number": "Mirror1inch",
+      "pack_id": "opticraftstudio.defaults",
+      "version": "1.0.0",
+      "publisher": "OpticraftStudio",
+      "part_id": "opticraftstudio.defaults.mirror-1inch",
+      "revision": 1
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.mirror-mount-1inch"
+    },
+    {
+      "maker": "OpticraftStudio",
+      "number": "BeamDump",
+      "pack_id": "opticraftstudio.defaults",
+      "version": "1.0.0",
+      "publisher": "OpticraftStudio",
+      "part_id": "opticraftstudio.defaults.beam-dump",
+      "revision": 1
+    }
+  ]
+}

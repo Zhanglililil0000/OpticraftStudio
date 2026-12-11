@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="-6.15 -6.15 12.30 12.30">
+  <title>OpticalCrystal10mm · default optical crystal · plan</title>
+  <desc>10 mm square in aligned board coordinates, with a centered optical datum.
+        Positive X points to the right.</desc>
+  <rect x="-5" y="-5" width="10" height="10" fill="#94c1cd" fill-opacity="0.36"
+        stroke="#426980" stroke-width="0.19"/>
+</svg>

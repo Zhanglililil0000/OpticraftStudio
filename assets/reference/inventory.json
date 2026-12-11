@@ -1,0 +1,678 @@
+{
+  "files": [
+    {
+      "source": "component_library/lightflow small mount - new/cagemount.STL",
+      "asset": "components/lightflow-mounts/lf-cagemount/reference/cagemount.STL",
+      "sha256": "3172f1b2081601036c4d09e5274630157fbdf973e8990cecfb74bbd84e3e928f",
+      "bytes": 88184,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/lightflow small mount - new/GnHAOM.STL",
+      "asset": "components/lightflow-mounts/lf-intraactionaom-atm/reference/GnHAOM.STL",
+      "sha256": "02c1709610a203f73c4c0338b6b0cd239c34aed3d7d03e620e84b1f6ab96f61d",
+      "bytes": 53884,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/lightflow small mount - new/GnHAOMv2.STL",
+      "asset": "components/lightflow-mounts/lf-intraactionaom-atm/reference/GnHAOMv2.STL",
+      "sha256": "0a767c012a78d5e3882ffac3c3160b3ce19df4e6fdc509b0f7e4d9dee5392883",
+      "bytes": 29584,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/lightflow small mount - new/insulationlayer.STL",
+      "asset": "components/mount-hardware/insulationlayer/reference/insulationlayer.STL",
+      "sha256": "cd2eda104e98253e81e191e811e2ee97160d79b0b83043854f3c781d5120eac3",
+      "bytes": 31084,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/lightflow small mount - new/Left D-Shaped Mirror Mount.STL",
+      "asset": "components/mount-hardware/left-d-shaped-mirror-mount/reference/Left D-Shaped Mirror Mount.STL",
+      "sha256": "03375ca84ba5a6e7fd162c8b5798e8aa46b848834c7b59ef409e9c7dd44917f3",
+      "bytes": 33484,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/lightflow small mount - new/Newport_M05.STL",
+      "asset": "components/lightflow-mounts/lf-newport-m05/reference/Newport_M05.STL",
+      "sha256": "aab6a2b894e883ae8b1bca38915f61c3c0df536ba8956f4d10269b5a1158d77b",
+      "bytes": 38284,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/lightflow small mount - new/RDMount_new.STL",
+      "asset": "components/lightflow-mounts/lf-polarismount/reference/RDMount_new.STL",
+      "sha256": "c60e1a0af73e4425670bfdc7927e0dc2ea7ac81197dbe9436cb5b56ec5bd42a5",
+      "bytes": 49984,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/lightflow small mount - new/SRSshutter-1mmwasher.STL",
+      "asset": "components/lightflow-mounts/lf-srsshutter-new/reference/SRSshutter-1mmwasher.STL",
+      "sha256": "483909afc5e0f6692fc818bc955975c36d81d40d7870caab799a15edf72bb5d8",
+      "bytes": 17084,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/lightflow small mount - new/SRSshutter-lower.STL",
+      "asset": "components/lightflow-mounts/lf-srsshutter-new/reference/SRSshutter-lower.STL",
+      "sha256": "3ba5aa3a076eb522406c576f2d3f43c1f4efcf8cf6ec2ee88dd7016677521242",
+      "bytes": 32884,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/1mmCuvette.ply",
+      "asset": "components/sample-holders/cuvette-1mm/reference/1mmCuvette.ply",
+      "sha256": "216d4ec4841eaa510a2adfdf261ba9f4c8bd41e0c03a241bb103885a8830bed0",
+      "bytes": 17443,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/1mmCuvette_glass.ply",
+      "asset": "components/sample-holders/cuvette-1mm/reference/1mmCuvette_glass.ply",
+      "sha256": "a8b74bea2e08c1f89e0d5c2fe093feeb8f1fd1c74de4cad23d92b23b639030f4",
+      "bytes": 1821,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/1mmCuvette_plastic.ply",
+      "asset": "components/sample-holders/cuvette-1mm/reference/1mmCuvette_plastic.ply",
+      "sha256": "620171a5b6447109af8799dd0e793018c422b9fef11ad3085af2dde2efd65391",
+      "bytes": 16023,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/3DSR475.ply",
+      "asset": "components/shutters/sr475/reference/3DSR475.ply",
+      "sha256": "e1e1b30337a15a0fca2606a1e26505096bfa21d857626981f9a967146aa8a48a",
+      "bytes": 312040,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/CP33-Step.ply",
+      "asset": "components/lens-mounts/cp33/reference/CP33-Step.ply",
+      "sha256": "e5e7ec534fd3d8358996d294ec4b2a0524e9ad6611040112af3a81856b38bbc5",
+      "bytes": 282893,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/CRM1T-Step.ply",
+      "asset": "components/rotation-mounts/crm1t/reference/CRM1T-Step.ply",
+      "sha256": "8bd4acdd08bc2997c015133cf733e8115ab6ddb52a5ceff82476ec32c0aa9799",
+      "bytes": 291437,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/CVBGmodule.ply",
+      "asset": "components/gratings/cvbg-module/reference/CVBGmodule.ply",
+      "sha256": "3936c59ca93bf0f862e345a5baee851dfe87d7caf50876be5d2d0522e19991e2",
+      "bytes": 5857575,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/CVBGmodule_body.ply",
+      "asset": "components/gratings/cvbg-module/reference/CVBGmodule_body.ply",
+      "sha256": "6b6a9e4eb96967ebab2ddaa70e0556e241aa7473920e8b08cb4942af59710f1c",
+      "bytes": 5856843,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/CVBGmodule_glass.ply",
+      "asset": "components/gratings/cvbg-module/reference/CVBGmodule_glass.ply",
+      "sha256": "7296a72faa490ef92f0ac8a63ebfa68d9ec87542279fdbb4725f6fc34eb311d5",
+      "bytes": 1037,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/DMM1_lab.ply",
+      "asset": "components/mirror-mounts/dmm1-lab/reference/DMM1_lab.ply",
+      "sha256": "b4b865e005eaaea7b82a1e9082974fe4c8247466888bff2191f715b2f771c754",
+      "bytes": 323084,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/IDA12.ply",
+      "asset": "components/irises/ida12/reference/IDA12.ply",
+      "sha256": "646a073c2a8aee611742e48ea02bd7d60b152777ce47eef32b7bc7f13d818e70",
+      "bytes": 309989,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/KM05.ply",
+      "asset": "components/mirror-mounts/km05/reference/KM05.ply",
+      "sha256": "122b7ca44a11987f698b3ed5d9f97d6d31dd15ac9987fad92cca75bd9f6b0832",
+      "bytes": 398358,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/KM100.ply",
+      "asset": "components/mirror-mounts/km100/reference/KM100.ply",
+      "sha256": "ff5526bac473a8392845ce504a5d1538863faf3264153a052761a6fc0388ac92",
+      "bytes": 289901,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/KM100PM_no_platform.ply",
+      "asset": "components/mounts/km100pm/reference/KM100PM_no_platform.ply",
+      "sha256": "ae73a6129cbd6231501ccbc6fbc5c222f7a689de4ad59a52fe45eade7b72297e",
+      "bytes": 327509,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/KS1T.ply",
+      "asset": "components/mirror-mounts/ks1t/reference/KS1T.ply",
+      "sha256": "06290c7f68b76b801c97f570d78c6971aff0da4e4ac335bc23be511997e4c3e8",
+      "bytes": 367638,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/LightFlow/LF_cagemount.ply",
+      "asset": "components/lightflow-mounts/lf-cagemount/reference/LF_cagemount.ply",
+      "sha256": "0e04bd3e59a0ef48588f7bb5a5093cb3285b008603da2f181e93ca8c61fe176e",
+      "bytes": 139177,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/LightFlow/LF_halfinchpbsmount.ply",
+      "asset": "components/lightflow-mounts/lf-halfinchpbsmount/reference/LF_halfinchpbsmount.ply",
+      "sha256": "bb4c9515ccacbbc255354ade4b993872d760626a6e955e7f7505806804e4e1b9",
+      "bytes": 81521,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/LightFlow/LF_IntraactionAOM-ATM.ply",
+      "asset": "components/lightflow-mounts/lf-intraactionaom-atm/reference/LF_IntraactionAOM-ATM.ply",
+      "sha256": "8d5bd31c77b0abdf6a8ca7631133089abbcac0f716bc7c8d810cfbfcfd6e9ceb",
+      "bytes": 105977,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/LightFlow/LF_irismount.ply",
+      "asset": "components/lightflow-mounts/lf-irismount/reference/LF_irismount.ply",
+      "sha256": "42d3bc252146eea9691ef9d9407cbef1513d2c00eef8e88be989c132c30afdc3",
+      "bytes": 51021,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/LightFlow/LF_newport_M05.ply",
+      "asset": "components/lightflow-mounts/lf-newport-m05/reference/LF_newport_M05.ply",
+      "sha256": "644d6df26493df3ae5165831ac9315f6d9cae27e36c7c9da1f84429bd6f72b20",
+      "bytes": 63253,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/LightFlow/LF_polarismount.ply",
+      "asset": "components/lightflow-mounts/lf-polarismount/reference/LF_polarismount.ply",
+      "sha256": "48956cd85e17d8bd2de47659b7fd8cd73232f3076c17610af7da212e82cc5005",
+      "bytes": 98521,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/LightFlow/LF_RSP05.ply",
+      "asset": "components/lightflow-mounts/lf-rsp05/reference/LF_RSP05.ply",
+      "sha256": "6eba98e6e6b0a2f5a44518238f94ec37202b0e5552412d8fe112149825cd572c",
+      "bytes": 78141,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/LightFlow/LF_SRSshutter-new.ply",
+      "asset": "components/lightflow-mounts/lf-srsshutter-new/reference/LF_SRSshutter-new.ply",
+      "sha256": "95df7dcec937bcb6a5855c3eed3b990cbf49959e14b203d1f4d67541934a4e4d",
+      "bytes": 52301,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/LMR1-Step.ply",
+      "asset": "components/lens-mounts/lmr1/reference/LMR1-Step.ply",
+      "sha256": "bc898d0915e476fc258735fbce02e8e562a5a21c667a7d4de80edd5c17b8782e",
+      "bytes": 268275,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/MC2000B-EC-Chopper-Head-Step.ply",
+      "asset": "components/choppers/mc2000b-ec/reference/MC2000B-EC-Chopper-Head-Step.ply",
+      "sha256": "92adec4ce6c3742664f1a594ee1af9c7ab6be2ffa9b63e7a497694ec8be57d97",
+      "bytes": 314525,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/MDI-HS-2-3030.ply",
+      "asset": "components/mirror-mounts/mdi-hs-2-3030/reference/MDI-HS-2-3030.ply",
+      "sha256": "7cac94dc2730bced6d41955c98196deed3526226f6c81ff0bfc75ac6cf7defaa",
+      "bytes": 323517,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/Newport-M05.ply",
+      "asset": "components/mirror-mounts/m05/reference/Newport-M05.ply",
+      "sha256": "2ca9d8d47727fa300c1fdb604b1cc07f33fd0e0118b6eb0dd277e461fac80879",
+      "bytes": 409481,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/Olego/Olego_CP33.ply",
+      "asset": "components/olego-mounts/olego-cp33/reference/Olego_CP33.ply",
+      "sha256": "6634a904fe0202820b526ee6f7af002bfc13a77249a80c903019ce2ffa1ec3f7",
+      "bytes": 530847,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/Olego/Olego_LMR1.ply",
+      "asset": "components/olego-mounts/olego-lmr1/reference/Olego_LMR1.ply",
+      "sha256": "4c881ecafc6e144d24f852467f6f90f7d5525f8b6ad657c50707e0258c613f32",
+      "bytes": 146737,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/Olego/Olego_M05.ply",
+      "asset": "components/olego-mounts/olego-m05/reference/Olego_M05.ply",
+      "sha256": "3b85770218717ab88279b7d3322939f84915bde000e1e4238a3a656d147903da",
+      "bytes": 310635,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/Olego/Olego_M05_0deg.ply",
+      "asset": "components/olego-mounts/olego-m05-0deg/reference/Olego_M05_0deg.ply",
+      "sha256": "319c49dee0fe1a0c89fed235cc07273f101409b0b2aa4e5d91ab85449cfdb57a",
+      "bytes": 562155,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/Olego/Olego_MDI_HS.ply",
+      "asset": "components/olego-mounts/olego-mdi-hs/reference/Olego_MDI_HS.ply",
+      "sha256": "63e4e0e88d626a6d1448ca7b260c4d5b65ab3028a914331ce1d331061cf38d69",
+      "bytes": 42437,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/Olego/Olego_PBS_0.5in.ply",
+      "asset": "components/olego-mounts/olego-pbs-0-5in/reference/Olego_PBS_0.5in.ply",
+      "sha256": "14a38e47a22798b08810129cbf62ac527e69bf03cf476b035dfa40013fc52fd6",
+      "bytes": 227937,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/Olego/Olego_polaris_0.5inch_mirror.ply",
+      "asset": "components/olego-mounts/olego-polaris-0-5inch-mirror/reference/Olego_polaris_0.5inch_mirror.ply",
+      "sha256": "bbcbeb9e0159fa43725aa57b167fce997efd4e9e9793fc950c6780f5ae5141c9",
+      "bytes": 583243,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/Olego/Olego_RSP05.ply",
+      "asset": "components/olego-mounts/olego-rsp05/reference/Olego_RSP05.ply",
+      "sha256": "82fcb5b50f58ccb9ac10d80adac2bb058ab7577560f10df489bea237b6101247",
+      "bytes": 517211,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/Olego/Olego_SR475.ply",
+      "asset": "components/olego-mounts/olego-sr475/reference/Olego_SR475.ply",
+      "sha256": "29732f1945fbba96b53a7fd30b96155c88191cf2dabb895a71a542ed0aa1fa7f",
+      "bytes": 51501,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/Olego/PD36A2_mount.ply",
+      "asset": "components/olego-mounts/pd36a2-mount/reference/PD36A2_mount.ply",
+      "sha256": "0fd11357ac51d219d84ed986350159e76d09367db8e26e2bcb800fa9e497d937",
+      "bytes": 297649,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/Olego/pillars.json",
+      "asset": "reference/component_library/mesh/Olego/pillars.json",
+      "sha256": "82adbd29532c2a6b6b36b0ba39a732038b7b029f8ed1213aeb9c47760509565c",
+      "bytes": 1444,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/PAF2-A4A_on_HCA3.ply",
+      "asset": "components/fiber-couplers/paf2-a4a-hca3/reference/PAF2-A4A_on_HCA3.ply",
+      "sha256": "81e2aadcceafabd9e3afea50299498a856027efd1efda4462375ee83cb01b87e",
+      "bytes": 391145,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/POLARIS-K05S1.ply",
+      "asset": "components/mirror-mounts/polaris-k05s1/reference/POLARIS-K05S1.ply",
+      "sha256": "f48532988620732508d5649be39b2d4e2dc606a3e27c95fea5e95bdd312ed627",
+      "bytes": 388086,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/RSP05.ply",
+      "asset": "components/rotation-mounts/rsp05/reference/RSP05.ply",
+      "sha256": "b68d73540c3f4666c6722384dfe2e4eb00c68444a5b83c0c97509d27ca6ee5d3",
+      "bytes": 273400,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/RSP1.ply",
+      "asset": "components/rotation-mounts/rsp1/reference/RSP1.ply",
+      "sha256": "7c1fd6aa0f650a23d88a8f8da99b39dd85866751f8cef2457f4bcced981bf2a4",
+      "bytes": 296405,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/S121C-Step.ply",
+      "asset": "components/detectors/s121c/reference/S121C-Step.ply",
+      "sha256": "6873edad5aec11dbcda9240a52c2b60348b438f16d5d7cccc084c3fa2ce18be0",
+      "bytes": 294291,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/XR25P_M-Step-Left-Handed.ply",
+      "asset": "components/translation-stages/xr25p-m-left/reference/XR25P_M-Step-Left-Handed.ply",
+      "sha256": "793b0023bcab67f774dba8b12ecf6f591a458dcc39836afb12ef1b0478e52b12",
+      "bytes": 1038561,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/XR25P_M-Step-Left-Handed_fixed.ply",
+      "asset": "components/translation-stages/xr25p-m-left/reference/XR25P_M-Step-Left-Handed_fixed.ply",
+      "sha256": "72f4183cbfb34f66cb1b71a81612df04c3336d6e9815224ef3636e4dae7c34ed",
+      "bytes": 23423943,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/XR25P_M-Step-Left-Handed_moving.ply",
+      "asset": "components/translation-stages/xr25p-m-left/reference/XR25P_M-Step-Left-Handed_moving.ply",
+      "sha256": "5bb8ea9825c7d7d9834be60c1fc136caf9a6d8342c76b3bf54728b7d91104001",
+      "bytes": 4375731,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/XR25P_M-Step-Right-Handed.ply",
+      "asset": "components/translation-stages/xr25p-m-right/reference/XR25P_M-Step-Right-Handed.ply",
+      "sha256": "2bdfb510652dae3c4f2256591d380bc4d9462a59989a17ea23ab5439a75c48df",
+      "bytes": 1038561,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/XR25P_M-Step-Right-Handed_fixed.ply",
+      "asset": "components/translation-stages/xr25p-m-right/reference/XR25P_M-Step-Right-Handed_fixed.ply",
+      "sha256": "fd5700496dd227c7b49efa6f3fa86a2abd8a277e9336fe50085383b47e69ecc0",
+      "bytes": 23428354,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mesh/XR25P_M-Step-Right-Handed_moving.ply",
+      "asset": "components/translation-stages/xr25p-m-right/reference/XR25P_M-Step-Right-Handed_moving.ply",
+      "sha256": "e3a7dbae21f6c5afe82fb052098f2cd7633f74b3be249326c888e6f7b284ec76",
+      "bytes": 4368030,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/mounts.json",
+      "asset": "reference/component_library/mounts.json",
+      "sha256": "6395814a51ca8555e2d9c563220b18c057a79bf62ea4b5494447c99f1c136103",
+      "bytes": 11671,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/Olego_step/Olego_MDI_HS.stl",
+      "asset": "components/olego-mounts/olego-mdi-hs/reference/Olego_MDI_HS.stl",
+      "sha256": "a7e4e22dae4de4cdc0431a8be192a8ab37d14ab7cf3f68e67132211d0b9809b3",
+      "bytes": 56884,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/README.md",
+      "asset": "reference/component_library/README.md",
+      "sha256": "138dc9193bcf052573de9d150bfe11583f6341a75ee41462e6f94581fb29e86b",
+      "bytes": 8332,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/1mmCuvette.STEP",
+      "asset": "components/sample-holders/cuvette-1mm/1mmCuvette.STEP",
+      "sha256": "4134eb56964b83995d730e602a10f8a13a88cf7f580695089e80ea9375c328ba",
+      "bytes": 86110,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/chopper_preview.png",
+      "asset": "components/choppers/mc2000b-ec/reference/chopper_preview.png",
+      "sha256": "86473024f892cfd01e2af7d7f2c8bec0e2c036b63249cfceff9751f04d738cc6",
+      "bytes": 66490,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/chopper_raw.png",
+      "asset": "components/choppers/mc2000b-ec/reference/chopper_raw.png",
+      "sha256": "ec51e1084f18bc4ffd55414b1ebc313477130eb9366851948b6f24a772d05780",
+      "bytes": 94073,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/chopper_raw.vtp",
+      "asset": "components/choppers/mc2000b-ec/reference/chopper_raw.vtp",
+      "sha256": "9e1f1a7b9d0305630660ac55cb655f7d7839630081ee16c62646a32c61b33cdf",
+      "bytes": 406185,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/cuvette_materials.png",
+      "asset": "components/sample-holders/cuvette-1mm/reference/cuvette_materials.png",
+      "sha256": "57e92f579b2e1618e40e1508b375adeb5a04ec50c83a61bb2b461dc3e7bcaac4",
+      "bytes": 12675,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/cuvette_points.png",
+      "asset": "components/sample-holders/cuvette-1mm/reference/cuvette_points.png",
+      "sha256": "30c0650db1784baf04db5528aba19199037cbf99cb3bc528e8662945d3edbff5",
+      "bytes": 26075,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/cuvette_preview.png",
+      "asset": "components/sample-holders/cuvette-1mm/reference/cuvette_preview.png",
+      "sha256": "d4905d80c99e65b1c872df0dd180ba84f6f8cc6bd0eb6a5ac558b8079250e5fc",
+      "bytes": 81883,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/cuvette_symbol.png",
+      "asset": "components/sample-holders/cuvette-1mm/reference/cuvette_symbol.png",
+      "sha256": "c891bd88d4dd62148b04ec0b73e0ac73f5b3bb491cce4c38b9d401ab671eebce",
+      "bytes": 2424,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/CVBGmodule.STEP",
+      "asset": "components/gratings/cvbg-module/CVBGmodule.STEP",
+      "sha256": "a6e3d64bbd13ac946e2a10bd2e7363d4db126f0ca4733195f9bbd3f82ffd68a9",
+      "bytes": 5770467,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/CVBGmodule_crystal_raw.vtp",
+      "asset": "components/gratings/cvbg-module/reference/CVBGmodule_crystal_raw.vtp",
+      "sha256": "dd116a9a5ea3bb37e0e6c576bdc6e29ee52b37de9e5147ec000d9e90894b6c60",
+      "bytes": 2453,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/CVBGmodule_layout_preview.png",
+      "asset": "components/gratings/cvbg-module/reference/CVBGmodule_layout_preview.png",
+      "sha256": "f71b0b24d41a82ac8316dba0a8d2627d04e1d8342526db87434577b6702d9a18",
+      "bytes": 8907,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/CVBGmodule_preview.png",
+      "asset": "components/gratings/cvbg-module/reference/CVBGmodule_preview.png",
+      "sha256": "a2c4866d9a0640f003dad7d33f38fe52a887f6de191907be3ddd803eb3c4ffb5",
+      "bytes": 37332,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/CVBGmodule_raw.png",
+      "asset": "components/gratings/cvbg-module/reference/CVBGmodule_raw.png",
+      "sha256": "6dc1a3c6ba324ea97b2df07350cd7b8482ef2b0af5d3aa85e892bc9e6c524851",
+      "bytes": 96941,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/CVBGmodule_raw.vtp",
+      "asset": "components/gratings/cvbg-module/reference/CVBGmodule_raw.vtp",
+      "sha256": "72eb3dfac33e9554a214ecb9cdf7b5e69eaa9dd334442d197ae1028117f36b63",
+      "bytes": 2578568,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/MC2000B-EC-Chopper-Head-Step.step",
+      "asset": "components/choppers/mc2000b-ec/reference/MC2000B-EC-Chopper-Head-Step.step",
+      "sha256": "ecc41014da12f72d5538a10aacf6d03586f2e28c148a3a23dda16b39f52b5093",
+      "bytes": 4995503,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/stage_preview.png",
+      "asset": "reference/component_library/step/stage_preview.png",
+      "sha256": "0b1e0f32b043c73cf366aee414ee95c0e4ed3dfc7c7df9c9252aac0fd5e4d60e",
+      "bytes": 47986,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/XR25P_M-Step-Left-Handed.png",
+      "asset": "components/translation-stages/xr25p-m-left/reference/XR25P_M-Step-Left-Handed.png",
+      "sha256": "552ad12346609ef552466de537bc12d7c3cc4103deb0f26789555385a586abcb",
+      "bytes": 78734,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/XR25P_M-Step-Left-Handed.step",
+      "asset": "components/translation-stages/xr25p-m-left/reference/XR25P_M-Step-Left-Handed.step",
+      "sha256": "458d6993593850363040d26c721bbef2d1fd2e69cabe895d3c7b7f6151542246",
+      "bytes": 34408486,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/XR25P_M-Step-Left-Handed.vtp",
+      "asset": "components/translation-stages/xr25p-m-left/reference/XR25P_M-Step-Left-Handed.vtp",
+      "sha256": "dab74be1d7866ea3dd89ced63dad9a473423733239d4e17e972f2ded9a8a3b9e",
+      "bytes": 11963763,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/XR25P_M-Step-Right-Handed.png",
+      "asset": "components/translation-stages/xr25p-m-right/reference/XR25P_M-Step-Right-Handed.png",
+      "sha256": "9b8b89dd0460f1bbdbff8f2cd1ade5ea26c2a1b99616c85c2b16c3d3b4c5e803",
+      "bytes": 73024,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/XR25P_M-Step-Right-Handed.step",
+      "asset": "components/translation-stages/xr25p-m-right/reference/XR25P_M-Step-Right-Handed.step",
+      "sha256": "e764c4a4a51d8835a7b170caac572d4b1ae44181f12a0fc8987b160c87a35a9f",
+      "bytes": 34478365,
+      "storage": "archive"
+    },
+    {
+      "source": "component_library/step/XR25P_M-Step-Right-Handed.vtp",
+      "asset": "components/translation-stages/xr25p-m-right/reference/XR25P_M-Step-Right-Handed.vtp",
+      "sha256": "9d2b46dd151611c515cb39585f1664fa7e72012f16e2827c5f20452b1492dfb7",
+      "bytes": 11961760,
+      "storage": "archive"
+    },
+    {
+      "source": "docs/images/power_sensor_3d.png",
+      "asset": "reference/docs/images/power_sensor_3d.png",
+      "sha256": "37af6b1f47e09c0908ee6612e9943a0ca25d8b15be8bcd515b75d4fdfec45566",
+      "bytes": 637714,
+      "storage": "archive"
+    },
+    {
+      "source": "LICENSE",
+      "asset": "reference/LICENSE",
+      "sha256": "8eaaf4f81617b55e3cfc1f9a458fb2152e6b1fbdbdf57b39ec1035449254c225",
+      "bytes": 1088
+    },
+    {
+      "source": "skills/photo-to-layout/example/dy1_lowpower_2d.png",
+      "asset": "reference/skills/photo-to-layout/example/dy1_lowpower_2d.png",
+      "sha256": "85c6bf148fa6a429812eee68a5e057b8775e5382989fadbe32c6e912ff6fb556",
+      "bytes": 245722,
+      "storage": "archive"
+    },
+    {
+      "source": "skills/photo-to-layout/example/dy1_lowpower_3d.png",
+      "asset": "reference/skills/photo-to-layout/example/dy1_lowpower_3d.png",
+      "sha256": "5aa077d549419f47817be80c49c905e309d8279b2aa7ee6ac0714cfbf5f0481a",
+      "bytes": 355527,
+      "storage": "archive"
+    },
+    {
+      "source": "skills/photo-to-layout/example/rounds_comparison.png",
+      "asset": "reference/skills/photo-to-layout/example/rounds_comparison.png",
+      "sha256": "3879e515ddc1b6acab162328d76256db9748dfa4be84772cc3da7f51fc71ce44",
+      "bytes": 1167573,
+      "storage": "archive"
+    }
+  ],
+  "layout_drawings": {
+    "mirror_rd_1in": "layout/reference/mirror_rd_1in.svg",
+    "mirror_rd_half_in": "layout/reference/mirror_rd_half_in.svg",
+    "mirror_1in": "layout/reference/mirror_1in.svg",
+    "mirror_half_in": "layout/reference/mirror_half_in.svg",
+    "mirror_newport_half": "layout/reference/mirror_newport_half.svg",
+    "mirror_polaris_half": "layout/reference/mirror_polaris_half.svg",
+    "mirror_d": "layout/reference/mirror_d.svg",
+    "lens_lmr1": "layout/reference/lens_lmr1.svg",
+    "lens_1in": "layout/reference/lens_1in.svg",
+    "lens_half_in": "layout/reference/lens_half_in.svg",
+    "hwp": "layout/reference/hwp.svg",
+    "hwp_half": "layout/reference/hwp_half.svg",
+    "qwp": "layout/reference/qwp.svg",
+    "hwp_crm": "layout/reference/hwp_crm.svg",
+    "qwp_crm": "layout/reference/qwp_crm.svg",
+    "qwp_half": "layout/reference/qwp_half.svg",
+    "pbs": "layout/reference/pbs.svg",
+    "pbs_half": "layout/reference/pbs_half.svg",
+    "pbs_mounted": "layout/reference/pbs_mounted.svg",
+    "bs": "layout/reference/bs.svg",
+    "aom": "layout/reference/aom.svg",
+    "laser": "layout/reference/laser.svg",
+    "beam_entry": "layout/reference/beam_entry.svg",
+    "shutter": "layout/reference/shutter.svg",
+    "fiber": "layout/reference/fiber.svg",
+    "fiber_cage": "layout/reference/fiber_cage.svg",
+    "iris": "layout/reference/iris.svg",
+    "dump": "layout/reference/dump.svg",
+    "photodiode": "layout/reference/photodiode.svg",
+    "cuvette_1mm": "layout/reference/cuvette_1mm.svg",
+    "chopper_mc2000b": "layout/reference/chopper_mc2000b.svg",
+    "stage_xr25_left": "layout/reference/stage_xr25_left.svg",
+    "stage_xr25_right": "layout/reference/stage_xr25_right.svg",
+    "cvbg_module": "layout/reference/cvbg_module.svg",
+    "nonlinear_crystal": "layout/reference/nonlinear_crystal.svg"
+  },
+  "schematic_symbols": {
+    "nonlinear_crystal": "schematic/reference/nonlinear_crystal.svg",
+    "cvbg": "schematic/reference/cvbg.svg",
+    "translation_stage": "schematic/reference/translation_stage.svg",
+    "chopper": "schematic/reference/chopper.svg",
+    "cuvette": "schematic/reference/cuvette.svg",
+    "laser": "schematic/reference/laser.svg",
+    "mirror": "schematic/reference/mirror.svg",
+    "lens": "schematic/reference/lens.svg",
+    "hwp": "schematic/reference/hwp.svg",
+    "qwp": "schematic/reference/qwp.svg",
+    "pbs": "schematic/reference/pbs.svg",
+    "bs": "schematic/reference/bs.svg",
+    "aom": "schematic/reference/aom.svg",
+    "shutter": "schematic/reference/shutter.svg",
+    "fiber": "schematic/reference/fiber.svg",
+    "iris": "schematic/reference/iris.svg",
+    "photodiode": "schematic/reference/photodiode.svg",
+    "dump": "schematic/reference/dump.svg",
+    "beam_entry": "schematic/reference/beam_entry.svg"
+  },
+  "layout_storage": "archive"
+}

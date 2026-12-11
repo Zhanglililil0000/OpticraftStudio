@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="320"
+     viewBox="-7.83 -40.16 17.85 63.76">
+  <title>LensMount1inch · ZJP-XY1.0M · table plan</title>
+  <desc>Aligned millimeter geometry. The front retaining ring faces +X, to the right.
+        The bottom mounting axis is at the origin.</desc>
+  <g stroke="#38526a" stroke-width="0.35" stroke-linejoin="round">
+    <rect x="-6.73" y="-22.50" width="12.20"
+          height="45.00" rx="0.72" fill="#dce6ef"/>
+    <rect x="5.47" y="-19.01" width="0.86"
+          height="38.90" rx="0.20" fill="#aebfce"/>
+    <rect x="6.33" y="-18.41" width="2.59"
+          height="37.70" rx="0.18" fill="#ecf2f7"/>
+    <rect x="-3.95" y="-26.50" width="7.90"
+          height="4.00" rx="0.27" fill="#aec0ce"/>
+    <rect x="-1.91" y="-29.31" width="3.82"
+          height="2.81" fill="#eef3f7"/>
+    <rect x="-2.80" y="-31.76" width="5.60"
+          height="2.45" fill="#c3d1dc"/>
+    <rect x="-4.00" y="-39.06" width="8.00"
+          height="7.30" rx="0.36" fill="#91a5bb"/>
+    <circle cx="0" cy="0" r="4.00" fill="#91a5bb"/>
+    <circle cx="0" cy="0" r="1.12" fill="#38526a" stroke="none"/>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="83" height="320"
+     viewBox="-6.05 -13.75 7.10 27.50">
+  <title>Mirror1inch · Ø25.4 mm × 5 mm · top view</title>
+  <desc>Orthographic plan view in millimeters. The flat optical face is on the right (+X).</desc>
+  <rect x="-5.00" y="-12.70" width="5.00" height="25.40"
+        fill="#e0e8ef" stroke="#38526a" stroke-width="0.30"/>
+  <path d="M 0.00 -12.70 V 12.70"
+        fill="none" stroke="#306581" stroke-width="0.50" stroke-linecap="round"/>
+</svg>

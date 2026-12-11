@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="142" viewBox="-21 -6 27 12">
+  <title>Beam Entry · 光路入口</title>
+  <desc>The beam enters from the negative X side toward the entry datum at (0,0).
+        The circle is centered at the same point as the 3D marker.</desc>
+  <circle cx="0" cy="0" r="3.60" fill="#e8f2fa" stroke="#325f81" stroke-width="0.62"/>
+  <path d="M -18.30 0 H -5.95 M -8.75 -2.20 L -5.55 0 L -8.75 2.20"
+        fill="none" stroke="#285c82" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="0" cy="0" r="1.15" fill="#285c82"/>
+</svg>

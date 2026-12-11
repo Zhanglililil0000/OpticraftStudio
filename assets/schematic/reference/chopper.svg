@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg width="11.2889mm" height="11.2889mm"
+ viewBox="-19 -19 38 38"
+ xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2" baseProfile="tiny">
+<title>Qt SVG Document</title>
+<desc>Generated with Qt</desc>
+<defs>
+</defs>
+<g fill="none" stroke="black" stroke-width="1" fill-rule="evenodd" stroke-linecap="square" stroke-linejoin="bevel" >
+
+<g fill="none" stroke="#000000" stroke-opacity="1" stroke-width="1" stroke-linecap="square" stroke-linejoin="bevel" transform="matrix(1,0,0,1,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+</g>
+
+<g fill="#e0e4e8" fill-opacity="1" stroke="#1a1a1a" stroke-opacity="1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" transform="matrix(0.75,0,0,0.75,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+<circle cx="0" cy="0" r="17"/>
+</g>
+
+<g fill="#ffffff" fill-opacity="1" stroke="#1a1a1a" stroke-opacity="1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" transform="matrix(0.75,0,0,0.75,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+<ellipse cx="10.5" cy="0" rx="3.5" ry="2.5"/>
+</g>
+
+<g fill="#ffffff" fill-opacity="1" stroke="#1a1a1a" stroke-opacity="1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" transform="matrix(0.375,0.649519,-0.649519,0.375,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+<ellipse cx="10.5" cy="0" rx="3.5" ry="2.5"/>
+</g>
+
+<g fill="#ffffff" fill-opacity="1" stroke="#1a1a1a" stroke-opacity="1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" transform="matrix(-0.375,0.649519,-0.649519,-0.375,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+<ellipse cx="10.5" cy="0" rx="3.5" ry="2.5"/>
+</g>
+
+<g fill="#ffffff" fill-opacity="1" stroke="#1a1a1a" stroke-opacity="1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" transform="matrix(-0.75,0,0,-0.75,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+<ellipse cx="10.5" cy="0" rx="3.5" ry="2.5"/>
+</g>
+
+<g fill="#ffffff" fill-opacity="1" stroke="#1a1a1a" stroke-opacity="1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" transform="matrix(-0.375,-0.649519,0.649519,-0.375,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+<ellipse cx="10.5" cy="0" rx="3.5" ry="2.5"/>
+</g>
+
+<g fill="#ffffff" fill-opacity="1" stroke="#1a1a1a" stroke-opacity="1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" transform="matrix(0.375,-0.649519,0.649519,0.375,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+<ellipse cx="10.5" cy="0" rx="3.5" ry="2.5"/>
+</g>
+
+<g fill="#555b65" fill-opacity="1" stroke="#1a1a1a" stroke-opacity="1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" transform="matrix(0.75,0,0,0.75,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+<circle cx="0" cy="0" r="3"/>
+</g>
+
+<g fill="none" stroke="#000000" stroke-opacity="1" stroke-width="1" stroke-linecap="square" stroke-linejoin="bevel" transform="matrix(1,0,0,1,0,0)"
+font-family="Microsoft YaHei UI" font-size="9" font-weight="400" font-style="normal" 
+>
+</g>
+</g>
+</svg>

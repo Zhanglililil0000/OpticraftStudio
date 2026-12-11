@@ -1,0 +1,1140 @@
+"""OpticraftStudio desktop application and project actions."""
+
+import argparse
+import json
+import sqlite3
+import sys
+from collections import defaultdict
+from dataclasses import replace
+from pathlib import Path
+from uuid import uuid4
+
+from PySide6.QtCore import QLocale, QSignalBlocker, QSize, Qt, QStandardPaths
+from PySide6.QtGui import QActionGroup, QKeySequence, QSurfaceFormat, QUndoStack
+from PySide6.QtWidgets import (QApplication, QFileDialog, QLabel, QMainWindow, QMessageBox, QProgressDialog,
+                               QPushButton, QStyle, QTabWidget, QToolBar, QToolButton)
+
+from appearance import apply_appearance
+from beam_path_ui import BeamPathsDialog
+from beam_ui import BeamItem, beam_style
+from catalog import Catalog
+from dlc_support import install_builtin_file, missing_dlc, preferred_builtin_mount
+from dlc_ui import INSTALL_ERRORS, DlcManager, DlcRequirementsDialog
+from hole_grid import SNAP_STEPS_MM
+from library_types import MOUNT_TYPES_BY_SYMBOL, has_model, model_key, optic_type_matches_symbol
+from library_ui import CatalogSettings
+from layout_export import export_layout
+from layout_history import LayoutEdit
+from layout_ui import LayoutWorkspace
+from maintenance_ui import MaintenanceWorkspace
+from mirror_assembly import assembly_models
+from parts_list import PartsListDialog
+from project import (MOUNT_REFERENCE, OPTICAL_REFERENCE, SCHEMATIC_CARD_SIZE, Beam, Project, identity,
+                     schematic_payload, validate_beam)
+from purchase_part import PurchasePart
+from schematic_export import export_schematic
+from schematic_history import SchematicEdit
+from schematic_orientation import orient_schematic_edit
+from schematic_symbols import SYMBOLS, component_symbol
+from schematic_ui import ComponentItem, SchematicWorkspace
+
+
+SCHEMATIC_CLIPBOARD_HEADER = "OpticraftStudio Schematic"
+SCHEMATIC_HINT = "Drag symbols onto the drawing. Drag a + handle to connect a beam, or press B to chain beams."
+
+
+class MainWindow(QMainWindow):
+    def __init__(self, catalog):
+        super().__init__()
+        self.catalog = catalog
+        self.project = Project()
+        self.path = None
+        self.items = {}
+        self.beam_items = {}
+        self.beam_source = None
+        self.beam_wavelength = None
+        self.pending_component = None
+        self.non_schematic_modified = False
+        # A headless session keeps its copied schematic data local to the window.
+        self.offscreen_clipboard = "" if QApplication.platformName() == "offscreen" else None
+        self.project_history = QUndoStack(self)
+        self.project_history.setUndoLimit(100)
+        self.parts_list = None
+        self.beam_paths_dialog = None
+        self.layout_preview = None
+        self.dlc_check_key = None
+        self.dlc_issues = ()
+        self.resize(1400, 780)
+        self.setMinimumSize(850, 540)
+
+        project_menu = self.menuBar().addMenu("&Project")
+        new_action = project_menu.addAction("&New", QKeySequence.StandardKey.New, self.new_project)
+        open_action = project_menu.addAction("&Open…", QKeySequence.StandardKey.Open, self.open_project)
+        save_action = project_menu.addAction("&Save", QKeySequence.StandardKey.Save, self.save_project)
+        project_menu.addAction("Save &As…", QKeySequence.StandardKey.SaveAs, self.save_as)
+        if self.catalog.legacy_parts():
+            project_menu.addSeparator()
+            project_menu.addAction("Recover Legacy Parts List as a New Schematic", self.import_legacy)
+        project_menu.addSeparator()
+        self.export_png = project_menu.addAction("Export Schematic PNG…", QKeySequence("Ctrl+Shift+E"),
+                                                 lambda: self.export_drawing("PNG"))
+        self.export_svg = project_menu.addAction("Export Schematic SVG…", QKeySequence("Ctrl+E"),
+                                                 lambda: self.export_drawing("SVG"))
+
+        edit_menu = self.menuBar().addMenu("&Edit")
+        self.undo_action = edit_menu.addAction("Undo", QKeySequence.StandardKey.Undo, lambda: self.step_history())
+        self.redo_action = edit_menu.addAction("Redo", QKeySequence.StandardKey.Redo,
+                                               lambda: self.step_history(redo=True))
+        edit_menu.addSeparator()
+        self.cut_action = edit_menu.addAction("Cut", QKeySequence.StandardKey.Cut, self.cut_selection)
+        self.copy_action = edit_menu.addAction("Copy", QKeySequence.StandardKey.Copy, self.copy_selection)
+        self.paste_action = edit_menu.addAction("Paste", QKeySequence.StandardKey.Paste, self.paste_selection)
+        self.duplicate_action = edit_menu.addAction("Duplicate", QKeySequence("Ctrl+D"), self.duplicate_selection)
+        self.select_all_action = edit_menu.addAction("Select All", QKeySequence.StandardKey.SelectAll, self.select_all)
+        self.delete_action = edit_menu.addAction("Delete Selection", QKeySequence.StandardKey.Delete,
+                                                 self.delete_components)
+        edit_menu.addSeparator()
+        self.select_action = edit_menu.addAction("Select", self.cancel_drawing)
+        self.select_action.setCheckable(True)
+        self.connect_action = edit_menu.addAction("Connect Beam")
+        self.connect_action.setShortcut(QKeySequence("B"))
+        self.connect_action.setCheckable(True)
+        self.connect_action.toggled.connect(self.set_connect_mode)
+        self.component_properties_action = edit_menu.addAction("Component Properties", self.edit_selected_component)
+        self.beam_properties_action = edit_menu.addAction("Beam Properties", self.edit_selected_beam)
+        self.rotate_action = edit_menu.addAction("Rotate Symbol 45°", QKeySequence("R"), self.rotate_selection)
+        self.reverse_action = edit_menu.addAction("Reverse Beam", self.reverse_beam)
+
+        view_menu = self.menuBar().addMenu("&View")
+        parts_action = view_menu.addAction("Parts List…", self.show_parts_list)
+        view_menu.addSeparator()
+        self.fit_action = view_menu.addAction("Fit Drawing", QKeySequence("F"), self.fit_drawing)
+        self.zoom_in = view_menu.addAction("Zoom In", QKeySequence.StandardKey.ZoomIn,
+                                           lambda: self.schematic.canvas.zoom(1.2))
+        self.zoom_out = view_menu.addAction("Zoom Out", QKeySequence.StandardKey.ZoomOut,
+                                            lambda: self.schematic.canvas.zoom(1 / 1.2))
+        browser_action = view_menu.addAction("Symbol Palette")
+        browser_action.setCheckable(True)
+        browser_action.setChecked(True)
+        grid_action = view_menu.addAction("Schematic Grid")
+        grid_action.setCheckable(True)
+        grid_action.setChecked(True)
+        overview_action = view_menu.addAction("Schematic Overview")
+        overview_action.setCheckable(True)
+        overview_action.setChecked(True)
+
+        layout_menu = self.menuBar().addMenu("&Layout")
+        self.arrange_action = layout_menu.addAction("Arrange from Schematic", self.arrange_layout)
+        self.arrange_action.setToolTip("Place schematic components from the tray and aim calibrated mirrors")
+        self.locate_layout_action = layout_menu.addAction("Locate Selected Component", self.locate_layout_selection)
+        self.table_action = layout_menu.addAction("Optical Table Settings…", self.show_table_settings)
+        self.table_action.setToolTip("Set table size, beam height and hole pattern")
+        check_action = layout_menu.addAction("Table Check…", self.show_table_check)
+        paths_action = layout_menu.addAction("Beam Paths…", self.show_beam_paths)
+        dimensions_action = layout_menu.addAction("Dimensions…", self.show_layout_dimensions)
+        preview_action = layout_menu.addAction("3D Preview…", self.show_layout_preview)
+        display = layout_menu.addMenu("Display")
+        display.addAction("Fit Table", lambda: self.layout_workspace.view.fit_board())
+        display.addAction("Fit Optics", lambda: self.layout_workspace.view.fit_parts())
+        display.addSeparator()
+        lengths_action = display.addAction("Beam Lengths")
+        lengths_action.setCheckable(True)
+        show_dimensions = display.addAction("Show Dimensions")
+        show_dimensions.setCheckable(True)
+        show_dimensions.setChecked(True)
+        display.addAction(dimensions_action)
+        self.layout_snap_menu = layout_menu.addMenu("Snap")
+
+        settings_menu = self.menuBar().addMenu("&Settings")
+        settings_menu.addAction("Component Library…", self.open_catalog_settings)
+        settings_menu.addAction("Manage DLCs…", self.open_dlc_manager)
+
+        self.schematic = SchematicWorkspace(catalog)
+        canvas = self.schematic.canvas
+        for action in (self.cut_action, self.copy_action, self.paste_action,
+                       self.duplicate_action, self.select_all_action, self.delete_action, self.connect_action,
+                       self.rotate_action, self.fit_action, self.zoom_in, self.zoom_out):
+            action.setShortcutContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+            canvas.addAction(action)
+        self.layout_workspace = LayoutWorkspace(catalog, history=self.project_history)
+        self.maintenance_workspace = MaintenanceWorkspace(catalog)
+        self.create_layout_snap_menu()
+        lengths_action.toggled.connect(self.layout_workspace.view.set_show_lengths)
+        show_dimensions.toggled.connect(self.layout_workspace.view.set_show_dimensions)
+        self.tabs = QTabWidget()
+        self.tabs.addTab(self.schematic, "Schematic")
+        self.tabs.addTab(self.layout_workspace, "Layout")
+        self.tabs.addTab(self.maintenance_workspace, "Maintenance")
+        self.setCentralWidget(self.tabs)
+        snap_action = self.layout_snap_menu.menuAction()
+        layout_tools = ((self.arrange_action, "Sync from Schematic"), (self.table_action, "Table Settings"),
+                        (preview_action, "3D Preview"), (snap_action, "Snap"), (check_action, "Table Check"),
+                        (display.menuAction(), "Display"), (paths_action, "Beam Paths"))
+        self.create_toolbar((new_action, open_action, save_action), parts_action, layout_tools,
+                            (display.menuAction(), snap_action))
+        self.drawing_hint = QLabel(SCHEMATIC_HINT)
+        self.drawing_hint.setProperty("role", "secondary")
+        self.statusBar().addWidget(self.drawing_hint, 1)
+        self.dlc_notice = QPushButton("DLC Requirements…")
+        self.dlc_notice.clicked.connect(self.show_dlc_requirements)
+        self.statusBar().addPermanentWidget(self.dlc_notice)
+        self.dlc_notice.hide()
+        self.symbol_position = QLabel()
+        self.symbol_position.setProperty("role", "secondary")
+        self.statusBar().addPermanentWidget(self.symbol_position)
+        self.schematic.browser.componentChosen.connect(self.begin_placement)
+        self.schematic.browser.manageDlcsRequested.connect(self.open_dlc_manager)
+        inspector = self.schematic.inspector
+        inspector.component.applied.connect(self.apply_component_properties)
+        inspector.beam.applied.connect(self.apply_beam_properties)
+        self.schematic.scene.selectionChanged.connect(self.update_selection)
+        canvas.componentPicked.connect(self.pick_beam_endpoint)
+        canvas.componentActivated.connect(self.edit_component)
+        canvas.beamActivated.connect(self.edit_beam)
+        canvas.drawingCanceled.connect(self.cancel_drawing)
+        canvas.placementRequested.connect(self.place_on_schematic)
+        canvas.componentDropped.connect(self.drop_on_schematic)
+        canvas.insertExistingRequested.connect(self.insert_existing_component)
+        canvas.beamDrawn.connect(self.draw_direct_beam)
+        canvas.moveRequested.connect(self.move_selection)
+        canvas.gestureChanged.connect(self.update_selection)
+        self.project_history.indexChanged.connect(self.update_selection)
+        self.project_history.cleanChanged.connect(self.update_modified)
+        self.layout_workspace.changed.connect(self.refresh_beam_paths)
+        self.layout_workspace.changed.connect(lambda: self.refresh_layout_preview(placements_only=True))
+        self.layout_workspace.changed.connect(self.update_selection)
+        self.layout_workspace.schematicRequested.connect(lambda key: self.locate_components((key,)))
+        self.layout_workspace.statusMessage.connect(lambda message: self.statusBar().showMessage(message, 7000))
+        for workspace in (self.layout_workspace, self.maintenance_workspace):
+            workspace.view.statusChanged.connect(lambda message, page=workspace: self.update_workspace_hint(page, message))
+        self.maintenance_workspace.changed.connect(self.mark_non_schematic_edit)
+        self.tabs.currentChanged.connect(
+            lambda: self.change_workspace(browser_action, grid_action, overview_action)
+        )
+        browser_action.toggled.connect(self.schematic.browser.setVisible)
+        grid_action.toggled.connect(self.schematic.scene.set_grid_visible)
+        overview_action.toggled.connect(canvas.set_overview_enabled)
+        self.set_project(Project())
+
+    def create_layout_snap_menu(self):
+        menu = self.layout_snap_menu
+        self.layout_snap_enabled = menu.addAction("Enable Snap")
+        self.layout_snap_enabled.setCheckable(True)
+        self.layout_snap_enabled.setChecked(True)
+        steps = [("Match Hole Pitch", None), *((f"{step:g} mm", step) for step in SNAP_STEPS_MM)]
+        self.layout_snap_step = self.add_snap_choices("Step", steps)
+        self.layout_snap_target = self.add_snap_choices(
+            "Reference", (("Optical Point", OPTICAL_REFERENCE), ("Mount Anchor", MOUNT_REFERENCE)),
+        )
+        self.layout_snap_enabled.toggled.connect(self.apply_layout_snap)
+        menu.menuAction().setToolTip("Select the snap step and reference point · Hold Alt for free movement")
+
+    def add_snap_choices(self, title, choices):
+        menu = self.layout_snap_menu
+        menu.addSection(title)
+        group = QActionGroup(menu)
+        for label, value in choices:
+            option = menu.addAction(label)
+            option.setCheckable(True)
+            option.setData(value)
+            group.addAction(option)
+        group.actions()[0].setChecked(True)
+        group.triggered.connect(self.apply_layout_snap)
+        return group
+
+    def apply_layout_snap(self):
+        self.layout_workspace.configure_snap(self.layout_snap_enabled.isChecked(),
+                                             self.layout_snap_step.checkedAction().data(),
+                                             self.layout_snap_target.checkedAction().data())
+        self.update_layout_snap_label()
+
+    def update_layout_snap_label(self):
+        view = self.layout_workspace.view
+        step = view.snap_spacing(self.project.hole_grid)
+        self.layout_snap_menu.menuAction().setIconText(f"Snap {step:g} mm" if view.snap_to_grid else "Snap Off")
+
+    def create_toolbar(self, file_actions, parts_action, layout_tools, popup_actions):
+        toolbar = QToolBar("Workspace", self)
+        toolbar.setObjectName("workspaceToolbar")
+        toolbar.setMovable(False)
+        toolbar.setFloatable(False)
+        toolbar.setIconSize(QSize(16, 16))
+        toolbar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.addToolBar(toolbar)
+        for action, label, icon in zip(file_actions, ("New", "Open", "Save"),
+                                       ("SP_FileIcon", "SP_DialogOpenButton", "SP_DialogSaveButton")):
+            action.setIcon(self.style().standardIcon(getattr(QStyle.StandardPixmap, icon)))
+            action.setIconText(label)
+            toolbar.addAction(action)
+        self.history_tools = self.add_toolbar_group(toolbar, ((self.undo_action, "Undo"), (self.redo_action, "Redo")))
+        for action, icon in ((self.undo_action, "SP_ArrowBack"), (self.redo_action, "SP_ArrowForward")):
+            action.setIcon(self.style().standardIcon(getattr(QStyle.StandardPixmap, icon)))
+            toolbar.widgetForAction(action).setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
+        schematic = self.add_toolbar_group(toolbar, ((self.select_action, "Select"), (self.connect_action, "Beam")))
+        wavelength_label = QLabel("New Beam")
+        wavelength_label.setBuddy(self.schematic.wavelength)
+        self.schematic.wavelength.setAccessibleName("New Beam Wavelength")
+        snap_label = QLabel("Snap")
+        snap_label.setBuddy(self.schematic.snap)
+        for widget in (wavelength_label, self.schematic.wavelength, snap_label, self.schematic.snap):
+            schematic.append(toolbar.addWidget(widget))
+        schematic.extend(self.add_toolbar_group(toolbar, ((self.fit_action, "Fit"), (self.zoom_in, "+"),
+                                                           (self.zoom_out, "−"), (parts_action, "Parts List"))))
+
+        layout = self.add_toolbar_group(toolbar, layout_tools)
+        for action in popup_actions:
+            toolbar.widgetForAction(action).setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+
+        maintenance = self.maintenance_workspace
+        maintenance_tools = [toolbar.addSeparator(), toolbar.addAction("Fit Table", maintenance.view.fit_board)]
+        for action, label in ((maintenance.record_action, "Record Measurement"), (maintenance.note_action, "Add Note"),
+                              (maintenance.history_action, "History"), (maintenance.components_action, "Components"),
+                              (maintenance.details_action, "Details")):
+            action.setIconText(label)
+            toolbar.addAction(action)
+            maintenance_tools.append(action)
+        self.workspace_actions = {self.schematic: schematic, self.layout_workspace: layout,
+                                  self.maintenance_workspace: maintenance_tools}
+        self.show_workspace_actions()
+        self.update_toolbar_width()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if hasattr(self, "workspace_actions"):
+            self.update_toolbar_width()
+
+    def update_toolbar_width(self):
+        compact = self.width() < 1000
+        self.arrange_action.setIconText("Sync" if compact else "Sync from Schematic")
+        self.table_action.setIconText("Table" if compact else "Table Settings")
+
+    @staticmethod
+    def add_toolbar_group(toolbar, tools):
+        actions = [toolbar.addSeparator()]
+        for action, label in tools:
+            action.setIconText(label)
+            toolbar.addAction(action)
+            actions.append(action)
+        return actions
+
+    def show_workspace_actions(self):
+        current = self.tabs.currentWidget()
+        for action in self.history_tools:
+            action.setVisible(current is not self.maintenance_workspace)
+        for workspace, actions in self.workspace_actions.items():
+            for action in actions:
+                action.setVisible(workspace is current)
+
+    def update_workspace_hint(self, workspace, message):
+        if self.tabs.currentWidget() is workspace:
+            self.drawing_hint.setText(message)
+
+    def arrange_layout(self):
+        self.tabs.setCurrentWidget(self.layout_workspace)
+        self.layout_workspace.arrange_from_schematic()
+
+    def show_table_check(self):
+        self.tabs.setCurrentWidget(self.layout_workspace)
+        self.layout_workspace.show_table_check()
+
+    def show_table_settings(self):
+        self.tabs.setCurrentWidget(self.layout_workspace)
+        self.layout_workspace.show_table_settings()
+
+    def show_layout_dimensions(self):
+        self.tabs.setCurrentWidget(self.layout_workspace)
+        self.layout_workspace.show_dimensions()
+
+    def show_parts_list(self):
+        if self.parts_list is None:
+            self.parts_list = PartsListDialog(self)
+            self.parts_list.componentsLocated.connect(self.locate_components)
+            self.refresh_parts_list()
+        self.parts_list.show()
+        self.parts_list.raise_()
+        self.parts_list.activateWindow()
+
+    def show_layout_preview(self):
+        try:
+            if self.layout_preview is None:
+                status = self.statusBar()
+                status.showMessage("Opening 3D preview…")
+                status.repaint()
+                QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+                try:
+                    from scene3d import LayoutPreview
+
+                    self.layout_preview = LayoutPreview(self.project, self.catalog)
+                    self.layout_preview.locateRequested.connect(self.locate_layout_component)
+                finally:
+                    QApplication.restoreOverrideCursor()
+                    status.clearMessage()
+            self.layout_preview.present(self)
+        except (ImportError, OSError, RuntimeError, ValueError) as error:
+            QMessageBox.warning(self, "Could Not Open 3D Preview", str(error))
+
+    def refresh_layout_preview(self, *, placements_only=False):
+        if self.layout_preview is not None:
+            self.layout_preview.set_project(self.project, placements_only=placements_only)
+
+    def locate_layout_selection(self):
+        components, _ = self.selected_ids()
+        if len(components) == 1:
+            self.locate_layout_component(components[0])
+
+    def locate_layout_component(self, key):
+        self.tabs.setCurrentWidget(self.layout_workspace)
+        self.layout_workspace.pick_marker(key)
+        view = self.layout_workspace.view
+        item = view.part_items.get(key)
+        if item is not None:
+            view.centerOn(item)
+
+    def show_beam_paths(self):
+        if self.beam_paths_dialog is None:
+            self.beam_paths_dialog = BeamPathsDialog(self.catalog, self)
+            self.beam_paths_dialog.changed.connect(self.mark_non_schematic_edit)
+            self.layout_workspace.view.markerPicked.connect(self.beam_paths_dialog.record_pick)
+        self.beam_paths_dialog.refresh(self.project)
+        self.beam_paths_dialog.show()
+        self.beam_paths_dialog.raise_()
+        self.beam_paths_dialog.activateWindow()
+
+    def refresh_beam_paths(self):
+        if self.beam_paths_dialog is not None and self.beam_paths_dialog.isVisible():
+            self.beam_paths_dialog.refresh(self.project)
+
+    def open_catalog_settings(self):
+        CatalogSettings(self.catalog, self).exec()
+
+    def open_dlc_manager(self):
+        DlcManager(self.catalog, self).exec()
+        self.refresh_catalog_views()
+
+    def refresh_dlc_requirements(self, *, force=False):
+        models = tuple(assembly_models(self.project.components.values()))
+        key = id(self.project), frozenset(model_key(model) for model in models if has_model(model))
+        if force or key != self.dlc_check_key:
+            self.dlc_check_key = key
+            self.dlc_issues = missing_dlc(self.catalog, models, self.project.dlc_requirements) if key[1] else ()
+            self.dlc_notice.setVisible(bool(self.dlc_issues))
+
+    def show_dlc_requirements(self):
+        self.refresh_dlc_requirements(force=True)
+        if self.dlc_issues and DlcRequirementsDialog(self.dlc_issues, self).exec():
+            self.open_dlc_manager()
+
+    def refresh_catalog_views(self):
+        self.schematic.browser.refresh_icons()
+        fields = self.schematic.inspector.component
+        fields.refresh_symbol_icons()
+        fields.refresh_models()
+        aimed = self.layout_workspace.aim_project(self.project)
+        if aimed:
+            self.project.placements.update(aimed)
+            self.mark_non_schematic_edit()
+        self.refresh_active_workspace()
+        self.refresh_beam_paths()
+        self.refresh_layout_preview()
+        self.refresh_dlc_requirements(force=True)
+
+    def update_title(self):
+        label = self.path.name if self.path else "Untitled Project"
+        self.setWindowTitle(f"{label}[*] — OpticraftStudio")
+
+    def mark_non_schematic_edit(self):
+        self.non_schematic_modified = True
+        self.update_modified()
+
+    def update_modified(self):
+        self.setWindowModified(self.non_schematic_modified or not self.project_history.isClean())
+
+    def set_project(self, project, path=None):
+        self.cancel_drawing()
+        self.schematic.canvas.cancel_drag()
+        with QSignalBlocker(self.schematic.scene):
+            self.schematic.scene.clear()
+        self.items.clear()
+        self.beam_items.clear()
+        self.project = project
+        project.placements.update(self.layout_workspace.aim_project(project))
+        self.path = path
+        self.non_schematic_modified = False
+        self.project_history.clear()
+        self.refresh_schematic(((), ()))
+        self.fit_drawing()
+        self.update_title()
+        self.update_modified()
+
+    def draw_component(self, part):
+        item = ComponentItem(part, self.update_incident_beams)
+        self.schematic.scene.addItem(item)
+        self.items[part.id] = item
+        return item
+
+    def refresh_schematic(self, selection, skipped_placements=()):
+        scene = self.schematic.scene
+        with QSignalBlocker(scene):
+            for key in self.items.keys() - self.project.components.keys():
+                scene.removeItem(self.items.pop(key))
+            for key, part in self.project.components.items():
+                item = self.items.get(key)
+                if item is None:
+                    self.draw_component(part)
+                elif item.part is not part or item.pos().toTuple() != (part.x, part.y):
+                    item.set_component(part)
+            self.refresh_beams()
+            scene.clearSelection()
+            component_ids, beam_ids = selection
+            for ids, items in ((component_ids, self.items), (beam_ids, self.beam_items)):
+                for key in ids:
+                    if key in items:
+                        items[key].setSelected(True)
+        self.schematic.canvas.update_extent()
+        self.refresh_parts_list()
+        self.refresh_active_workspace()
+        self.refresh_beam_paths()
+        self.refresh_layout_preview()
+        self.refresh_dlc_requirements()
+        self.update_selection()
+        if skipped_placements:
+            self.statusBar().showMessage("Restored components whose original positions are outside the current table were left unplaced.", 7000)
+
+    def selected_ids(self):
+        selected = self.schematic.scene.selectedItems()
+        return (tuple(item.part.id for item in selected if isinstance(item, ComponentItem)),
+                tuple(item.beam.id for item in selected if isinstance(item, BeamItem)))
+
+    def commit_schematic(self, description, *, components=None, beams=None, selection=None, orient=False):
+        if components is None:
+            components = self.project.components
+        if beams is None:
+            beams = self.project.beams
+        if orient:
+            components = orient_schematic_edit(self.project, components, beams)
+        if components == self.project.components and beams == self.project.beams:
+            return
+        before = self.selected_ids()
+        self.project_history.push(SchematicEdit(
+            self.project, description, components, beams,
+            (before, before if selection is None else selection), self.refresh_schematic,
+            aim=self.layout_workspace.aim_project,
+        ))
+
+    def step_history(self, *, redo=False):
+        history = self.project_history
+        index = history.index() if redo else history.index() - 1
+        if not 0 <= index < history.count():
+            return
+        self.cancel_drawing()
+        self.schematic.canvas.cancel_drag()
+        self.layout_workspace.view.cancel_drag()
+        self.layout_workspace.view.cancel_band()
+        self.layout_workspace.dimensions_panel.cancel_capture()
+        workspace = self.layout_workspace if isinstance(history.command(index), LayoutEdit) else self.schematic
+        self.tabs.setCurrentWidget(workspace)
+        if redo:
+            history.redo()
+        else:
+            history.undo()
+
+    def begin_placement(self, snapshot):
+        self.cancel_drawing()
+        if not self.can_place_component(snapshot):
+            return
+        self.pending_component = snapshot
+        self.schematic.canvas.set_placing(snapshot)
+        self.statusBar().showMessage("Click the drawing to place the component, or click a beam to insert it. Esc cancels.")
+        self.update_selection()
+
+    def place_on_schematic(self, point, beam_id):
+        snapshot = self.pending_component
+        if snapshot is not None:
+            self.cancel_drawing()
+            self.add_component(snapshot, point.toTuple(), beam_id)
+
+    def drop_on_schematic(self, snapshot, point, beam_id):
+        self.add_component(snapshot, point.toTuple(), beam_id)
+
+    def next_component_label(self, part, used):
+        prefix = SYMBOLS[component_symbol(part)][1]
+        number = 1
+        while identity(f"{prefix}{number}") in used:
+            number += 1
+        label = f"{prefix}{number}"
+        used.add(identity(label))
+        return label
+
+    def add_component(self, snapshot, position=None, beam_id=None):
+        if not self.can_place_component(snapshot):
+            return None
+        part = self.project.make_component(snapshot, position)
+        if part.mount is None:
+            part = replace(part, mount=preferred_builtin_mount(self.catalog, part))
+        used = {identity(existing.display_label) for existing in self.project.components.values()}
+        if not part.label:
+            part = replace(part, label=self.next_component_label(part, used))
+        components = {**self.project.components, part.id: part}
+        beams = self.project.beams
+        description = "Place Component"
+        if beam_id in beams:
+            beams = self.split_beam(beam_id, part.id, components)
+            description = "Insert Component on Beam"
+        self.commit_schematic(description, components=components, beams=beams, selection=((part.id,), ()),
+                              orient=beam_id in self.project.beams)
+        self.schematic.canvas.ensureVisible(self.items[part.id])
+        return self.project.components[part.id]
+
+    def can_place_component(self, snapshot):
+        symbol = snapshot.get("symbol")
+        if symbol in SYMBOLS and symbol != "auto" and any(
+               model.model_revision == snapshot.get("model_revision")
+               and optic_type_matches_symbol(model.type_id, symbol)
+               for model in self.catalog.drawing_models()):
+            return True
+        self.statusBar().showMessage("This component needs an enabled DLC with a compatible CAD model.", 6000)
+        return False
+
+    def split_beam(self, beam_id, part_id, components):
+        beams = self.project.beams.copy()
+        original = beams[beam_id]
+        upstream = replace(original, target=part_id)
+        downstream = replace(original, id=uuid4().hex, source=part_id, exit_port="auto")
+        for beam in (upstream, downstream):
+            validate_beam(beam, components, beams)
+            beams[beam.id] = beam
+        return beams
+
+    def insert_existing_component(self, part_id, point, beam_id):
+        original = self.project.components[part_id]
+        updated = replace(original, x=point.x(), y=point.y())
+        components = {**self.project.components, part_id: updated}
+        try:
+            beams = self.split_beam(beam_id, part_id, components)
+        except ValueError as error:
+            self.items[part_id].setPos(original.x, original.y)
+            self.statusBar().showMessage(str(error), 5000)
+            return
+        self.commit_schematic("Insert Component on Beam", components=components, beams=beams, orient=True)
+
+    def update_selection(self):
+        components, beams = self.selected_ids()
+        schematic_active = self.tabs.currentWidget() is self.schematic
+        drawing = self.schematic.canvas.is_drawing()
+        editing = schematic_active and not drawing
+        one_component = editing and len(components) == 1 and not beams
+        one_beam = editing and len(beams) == 1 and not components
+        self.select_action.setEnabled(schematic_active)
+        self.select_action.setChecked(editing)
+        self.connect_action.setEnabled(schematic_active and len(self.items) >= 2)
+        self.fit_action.setEnabled(schematic_active)
+        self.zoom_in.setEnabled(schematic_active)
+        self.zoom_out.setEnabled(schematic_active)
+        self.arrange_action.setEnabled(bool(self.project.components.keys() - self.project.placements.keys()))
+        self.update_layout_snap_label()
+        self.locate_layout_action.setEnabled(one_component)
+        self.schematic.wavelength.setEnabled(schematic_active and not self.connect_action.isChecked())
+        self.schematic.snap.setEnabled(schematic_active)
+        for action in (self.cut_action, self.copy_action, self.duplicate_action, self.rotate_action):
+            action.setEnabled(editing and bool(components))
+        self.delete_action.setEnabled(editing and bool(components or beams))
+        self.component_properties_action.setEnabled(one_component)
+        self.beam_properties_action.setEnabled(one_beam)
+        self.reverse_action.setEnabled(one_beam)
+        self.select_all_action.setEnabled(editing and bool(self.items))
+        editing_project = self.tabs.currentWidget() is not self.maintenance_workspace
+        self.undo_action.setEnabled(editing_project and self.project_history.canUndo())
+        self.redo_action.setEnabled(editing_project and self.project_history.canRedo())
+        self.undo_action.setText(f"Undo {self.project_history.undoText()}".rstrip())
+        self.redo_action.setText(f"Redo {self.project_history.redoText()}".rstrip())
+        layout_active = self.tabs.currentWidget() is self.layout_workspace
+        export_target = "Layout" if layout_active else "Schematic"
+        for action, extension in ((self.export_png, "PNG"), (self.export_svg, "SVG")):
+            action.setText(f"Export {export_target} {extension}…")
+            action.setEnabled(layout_active or (editing and bool(self.items)))
+        self.paste_action.setEnabled(editing)
+        self.schematic.inspector.show_selection(
+            self.project.components[components[0]] if one_component else None,
+            self.project.beams[beams[0]] if one_beam else None,
+            self.project.components.values(), len(components) + len(beams) if editing else 0,
+        )
+        if one_component:
+            x, y = self.items[components[0]].symbol_center().toTuple()
+            self.symbol_position.setText(f"X {x:.2f} mm   Y {y:.2f} mm")
+        self.symbol_position.setVisible(one_component)
+
+    def change_workspace(self, browser_action, grid_action, overview_action):
+        self.cancel_drawing()
+        self.show_workspace_actions()
+        schematic_active = self.tabs.currentWidget() is self.schematic
+        browser_action.setEnabled(schematic_active)
+        grid_action.setEnabled(schematic_active)
+        overview_action.setEnabled(schematic_active)
+        self.drawing_hint.setText(SCHEMATIC_HINT if schematic_active else "")
+        self.refresh_active_workspace()
+        self.update_selection()
+
+    def refresh_active_workspace(self):
+        workspace = self.tabs.currentWidget()
+        if workspace in (self.layout_workspace, self.maintenance_workspace):
+            workspace.set_project(self.project)
+
+    def fit_drawing(self):
+        self.schematic.canvas.fit_drawing()
+
+    def export_drawing(self, image_format):
+        extension = image_format.casefold()
+        layout_active = self.tabs.currentWidget() is self.layout_workspace
+        kind = "Layout" if layout_active else "Schematic"
+        name = self.path.stem if self.path else kind.casefold()
+        if layout_active and self.path:
+            name += "-layout"
+        filename, _ = QFileDialog.getSaveFileName(
+            self, f"Export {kind}", f"{name}.{extension}", f"{image_format} (*.{extension})",
+            options=QFileDialog.Option.DontUseNativeDialog,
+        )
+        if filename:
+            try:
+                destination = Path(filename).with_suffix(f".{extension}")
+                if layout_active:
+                    export_layout(self.layout_workspace.view, destination)
+                else:
+                    export_schematic(self.schematic.scene, destination)
+            except (OSError, ValueError) as error:
+                QMessageBox.warning(self, f"Could Not Export {kind}", str(error))
+
+    def select_all(self):
+        with QSignalBlocker(self.schematic.scene):
+            for item in (*self.items.values(), *self.beam_items.values()):
+                item.setSelected(True)
+        self.update_selection()
+
+    def selection_fragment(self):
+        selected, _ = self.selected_ids()
+        chosen = set(selected)
+        components = [part for part in self.project.components.values() if part.id in chosen]
+        beams = [beam for beam in self.project.beams.values() if beam.source in chosen and beam.target in chosen]
+        return components, beams
+
+    def copy_selection(self):
+        components, beams = self.selection_fragment()
+        if not components:
+            return False
+        data = {"version": 2, **schematic_payload(components, beams)}
+        payload = json.dumps(data, ensure_ascii=False)
+        text = f"{SCHEMATIC_CLIPBOARD_HEADER}\n{payload}"
+        if self.offscreen_clipboard is None:
+            QApplication.clipboard().setText(text)
+        else:
+            self.offscreen_clipboard = text
+        return True
+
+    def cut_selection(self):
+        if self.copy_selection():
+            self.delete_components()
+
+    def paste_selection(self):
+        text = QApplication.clipboard().text() if self.offscreen_clipboard is None else self.offscreen_clipboard
+        header, separator, payload = text.partition("\n")
+        if not separator or header.rstrip("\r") != SCHEMATIC_CLIPBOARD_HEADER:
+            self.statusBar().showMessage("The clipboard has no OpticraftStudio components.", 4000)
+            return
+        try:
+            fragment = Project.from_data(json.loads(payload))
+            self.insert_fragment(list(fragment.components.values()), fragment.beams.values(), "Paste Selection")
+        except (TypeError, ValueError, OverflowError) as error:
+            QMessageBox.warning(self, "Could Not Paste Schematic", str(error))
+
+    def duplicate_selection(self):
+        components, beams = self.selection_fragment()
+        self.insert_fragment(components, beams, "Duplicate Selection")
+
+    def insert_fragment(self, parts, fragment_beams, description):
+        if not parts:
+            return
+        project = self.project
+        width, height = SCHEMATIC_CARD_SIZE
+        for step in range(1, 33):
+            dx, dy = 40 * step, 80 * step
+            if not any(abs(part.x + dx - existing.x) < width and abs(part.y + dy - existing.y) < height
+                       for part in parts for existing in project.components.values()):
+                break
+        components = project.components.copy()
+        beams = project.beams.copy()
+        used = {identity(part.display_label) for part in components.values()}
+        keys = {}
+        for part in parts:
+            duplicate = replace(part, id=uuid4().hex, label=self.next_component_label(part, used),
+                                x=part.x + dx, y=part.y + dy)
+            components[duplicate.id] = duplicate
+            keys[part.id] = duplicate.id
+        for beam in fragment_beams:
+            duplicate = replace(beam, id=uuid4().hex, source=keys[beam.source], target=keys[beam.target])
+            beams[duplicate.id] = duplicate
+        self.commit_schematic(description, components=components, beams=beams, selection=(tuple(keys.values()), ()))
+        self.schematic.canvas.ensureVisible(self.items[next(iter(keys.values()))])
+
+    def delete_components(self):
+        components, beams = map(set, self.selected_ids())
+        kept_components = {key: part for key, part in self.project.components.items() if key not in components}
+        kept_beams = {key: beam for key, beam in self.project.beams.items()
+                      if key not in beams and beam.source not in components and beam.target not in components}
+        self.commit_schematic("Delete Selection", components=kept_components, beams=kept_beams, selection=((), ()),
+                              orient=True)
+
+    def move_selection(self, positions):
+        components = self.project.components.copy()
+        for key, (x, y) in positions.items():
+            if key in components:
+                components[key] = replace(components[key], x=x, y=y)
+        self.commit_schematic("Move Components", components=components, orient=True)
+
+    def rotate_selection(self):
+        selected, _ = self.selected_ids()
+        components = self.project.components.copy()
+        for key in selected:
+            part = components[key]
+            components[key] = replace(part, schematic_angle_deg=(part.schematic_angle_deg + 45) % 360,
+                                      auto_orient=False)
+        self.commit_schematic("Rotate Symbols", components=components)
+
+    def cancel_drawing(self):
+        self.pending_component = None
+        self.schematic.canvas.cancel_gestures()
+        self.connect_action.setChecked(False)
+        self.statusBar().clearMessage()
+        self.update_selection()
+
+    def set_connect_mode(self, active):
+        self.beam_source = None
+        if active:
+            try:
+                self.beam_wavelength = self.schematic.new_beam_wavelength()
+            except ValueError as error:
+                self.connect_action.setChecked(False)
+                QMessageBox.warning(self, "Invalid New Beam Wavelength", str(error))
+                self.schematic.wavelength.setFocus()
+                return
+            self.pending_component = None
+            self.schematic.canvas.cancel_gestures()
+            self.schematic.canvas.cancel_drag()
+            self.schematic.scene.clearSelection()
+            self.statusBar().showMessage("Select the source component. Press Esc to cancel.")
+        else:
+            self.statusBar().clearMessage()
+        self.schematic.canvas.set_connecting(active)
+        self.update_selection()
+
+    def add_beam(self, source, target, wavelength):
+        beam = Beam(uuid4().hex, source, target, wavelength_nm=wavelength)
+        validate_beam(beam, self.project.components, self.project.beams)
+        self.commit_schematic("Connect Beam", beams={**self.project.beams, beam.id: beam},
+                              selection=((target,), ()), orient=True)
+
+    def draw_direct_beam(self, source, target):
+        try:
+            wavelength = self.schematic.new_beam_wavelength()
+            self.add_beam(source, target, wavelength)
+        except ValueError as error:
+            self.statusBar().showMessage(str(error), 5000)
+
+    def pick_beam_endpoint(self, part_id):
+        if part_id == self.beam_source:
+            return
+        if self.beam_source is not None:
+            try:
+                self.add_beam(self.beam_source, part_id, self.beam_wavelength)
+            except ValueError as error:
+                self.statusBar().showMessage(str(error), 5000)
+                return
+        else:
+            self.items[part_id].setSelected(True)
+        self.beam_source = part_id
+        self.schematic.canvas.set_beam_source(self.items[part_id], beam_style(self.beam_wavelength)[0])
+        self.statusBar().showMessage("Click the next component to continue the beam. Press Esc to finish.")
+
+    def refresh_beams(self):
+        groups = defaultdict(list)
+        for beam_id in self.beam_items.keys() - self.project.beams.keys():
+            self.schematic.scene.removeItem(self.beam_items.pop(beam_id))
+        for beam in self.project.beams.values():
+            if beam.id not in self.beam_items:
+                item = BeamItem(beam, self.items[beam.source], self.items[beam.target])
+                self.schematic.scene.addItem(item)
+                self.beam_items[beam.id] = item
+            item = self.beam_items[beam.id]
+            if item.beam is not beam:
+                item.beam = beam
+                item.source_item, item.target_item = self.items[beam.source], self.items[beam.target]
+                item.refresh_beam()
+            groups[tuple(sorted((beam.source, beam.target)))].append(item)
+        for pair, items in groups.items():
+            forward = [item for item in items if item.beam.source == pair[0]]
+            reverse = [item for item in items if item.beam.source == pair[1]]
+            if forward and reverse:
+                for direction in (forward, reverse):
+                    for index, item in enumerate(direction):
+                        item.shared_path = True
+                        item.offset = 0
+                        item.arrow_fraction = 0.36 if len(direction) == 1 else 0.27 + 0.16 * index / (len(direction) - 1)
+                        item.update_geometry()
+            else:
+                for index, item in enumerate(items):
+                    item.shared_path = False
+                    item.arrow_fraction = 0.55
+                    sign = 1 if item.beam.source == pair[0] else -1
+                    item.offset = sign * (index - (len(items) - 1) / 2) * 36
+                    item.update_geometry()
+        self.position_component_labels()
+        self.refresh_beam_paths()
+
+    def update_incident_beams(self, part_id):
+        affected = {part_id}
+        for item in self.beam_items.values():
+            if part_id in (item.beam.source, item.beam.target):
+                item.update_geometry()
+                affected.update((item.beam.source, item.beam.target))
+        self.position_component_labels(affected)
+
+    def position_component_labels(self, affected=None):
+        keys = self.items.keys() if affected is None else self.items.keys() & affected
+        strokes = {key: [] for key in keys}
+        for item in self.beam_items.values():
+            endpoints = strokes.keys() & (item.beam.source, item.beam.target)
+            if endpoints and not item.trace.isEmpty():
+                shape = item.shape()
+                for key in endpoints:
+                    strokes[key].append(shape)
+        for key, beam_strokes in strokes.items():
+            self.items[key].position_labels(beam_strokes)
+
+    def edit_selected_component(self):
+        selected, _ = self.selected_ids()
+        if len(selected) == 1:
+            self.edit_component(selected[0])
+
+    def edit_component(self, component_id):
+        if self.selected_ids() != ((component_id,), ()):
+            self.schematic.scene.clearSelection()
+            self.items[component_id].setSelected(True)
+        label = self.schematic.inspector.component.label
+        label.setFocus()
+        label.selectAll()
+
+    def apply_component_properties(self, updated):
+        part = self.project.components[updated.id]
+        inspector = self.schematic.inspector
+        if (updated.label and identity(updated.label) != identity(part.label)
+                and any(other.id != part.id and identity(other.display_label) == identity(updated.label)
+                        for other in self.project.components.values())):
+            inspector.set_error("Another component already uses this label.")
+            return
+        inspector.set_error("")
+        if updated.mount is None:
+            old_mount_type = MOUNT_TYPES_BY_SYMBOL.get(component_symbol(part))
+            new_mount_type = MOUNT_TYPES_BY_SYMBOL.get(component_symbol(updated))
+            if new_mount_type is not None and (new_mount_type != old_mount_type or not has_model(part)):
+                updated = replace(updated, mount=preferred_builtin_mount(self.catalog, updated))
+        self.commit_schematic("Edit Component", components={**self.project.components, part.id: updated}, orient=True)
+
+    def edit_selected_beam(self):
+        _, selected = self.selected_ids()
+        if len(selected) == 1:
+            self.edit_beam(selected[0])
+
+    def edit_beam(self, beam_id):
+        if self.selected_ids() != ((), (beam_id,)):
+            self.schematic.scene.clearSelection()
+            self.beam_items[beam_id].setSelected(True)
+        name = self.schematic.inspector.beam.name
+        name.setFocus()
+        name.selectAll()
+
+    def apply_beam_properties(self, updated):
+        inspector = self.schematic.inspector
+        try:
+            validate_beam(updated, self.project.components, self.project.beams)
+        except ValueError as error:
+            inspector.set_error(str(error))
+            return
+        inspector.set_error("")
+        self.commit_schematic("Edit Beam", beams={**self.project.beams, updated.id: updated}, orient=True)
+
+    def reverse_beam(self):
+        _, selected = self.selected_ids()
+        if len(selected) != 1:
+            return
+        beam = self.project.beams[selected[0]]
+        reversed_beam = replace(beam, source=beam.target, target=beam.source, exit_port="auto")
+        try:
+            validate_beam(reversed_beam, self.project.components, self.project.beams)
+        except ValueError as error:
+            QMessageBox.warning(self, "Could Not Reverse Beam", str(error))
+            return
+        self.commit_schematic("Reverse Beam", beams={**self.project.beams, beam.id: reversed_beam}, orient=True)
+
+    def refresh_parts_list(self):
+        if self.parts_list is not None:
+            self.parts_list.refresh(self.project)
+
+    def locate_components(self, part_ids):
+        self.tabs.setCurrentWidget(self.schematic)
+        self.schematic.scene.clearSelection()
+        group = [self.items[part_id] for part_id in part_ids]
+        for node in group:
+            node.setSelected(True)
+        bounds = group[0].sceneBoundingRect()
+        for node in group[1:]:
+            bounds = bounds.united(node.sceneBoundingRect())
+        self.schematic.canvas.ensureVisible(bounds)
+
+    def confirm_leave(self):
+        self.schematic.inspector.component.finish_focused_edit()
+        self.layout_workspace.finish_focused_edit()
+        if not self.isWindowModified():
+            return True
+        save = QMessageBox.StandardButton.Save
+        discard = QMessageBox.StandardButton.Discard
+        result = QMessageBox.question(
+            self, "Unsaved Project", "Save changes to the current project?",
+            save | discard | QMessageBox.StandardButton.Cancel, save,
+        )
+        return result == discard or (result == save and self.save_project())
+
+    def closeEvent(self, event):
+        if self.confirm_leave():
+            if self.layout_preview is not None:
+                self.layout_preview.dispose()
+                self.layout_preview = None
+            event.accept()
+        else:
+            event.ignore()
+
+    def new_project(self):
+        if self.confirm_leave():
+            self.set_project(Project())
+
+    def open_project(self):
+        filename, _ = QFileDialog.getOpenFileName(
+            self, "Open Project", "", "OpticraftStudio Project (*.opticraft);;All Files (*)",
+            options=QFileDialog.Option.DontUseNativeDialog,
+        )
+        if filename and self.confirm_leave():
+            try:
+                project = Project.load(filename)
+            except (OSError, ValueError, OverflowError) as error:
+                QMessageBox.warning(self, "Could Not Open Project", str(error))
+                return
+            self.set_project(project, Path(filename))
+            if self.dlc_issues:
+                self.show_dlc_requirements()
+
+    def save_project(self):
+        return self.write_project(self.path) if self.path else self.save_as()
+
+    def save_as(self):
+        filename, _ = QFileDialog.getSaveFileName(
+            self, "Save Project", str(self.path or "untitled.opticraft"),
+            "OpticraftStudio Project (*.opticraft)",
+            options=QFileDialog.Option.DontUseNativeDialog,
+        )
+        if not filename:
+            return False
+        path = Path(filename)
+        if path.suffix.casefold() != ".opticraft":
+            path = path.with_name(f"{path.name}.opticraft")
+        return self.write_project(path)
+
+    def write_project(self, path):
+        self.schematic.inspector.component.finish_focused_edit()
+        self.layout_workspace.finish_focused_edit()
+        try:
+            models = assembly_models(self.project.components.values())
+            requirements = self.catalog.dlc_requirements(models, self.project.dlc_requirements)
+            self.project.save(path, dlc_requirements=requirements)
+        except (OSError, ValueError, sqlite3.Error) as error:
+            QMessageBox.warning(self, "Could Not Save Project", str(error))
+            return False
+        self.path = path
+        self.update_title()
+        self.non_schematic_modified = False
+        self.project_history.setClean()
+        self.update_modified()
+        return True
+
+    def import_legacy(self):
+        if self.confirm_leave():
+            project = Project()
+            for row in self.catalog.legacy_parts():
+                project.add(dict(row, optic_purchase=PurchasePart(row["maker"], row["number"])))
+            self.set_project(project)
+            if project.components:
+                self.mark_non_schematic_edit()
+
+
+
+def main():
+    parser = argparse.ArgumentParser(description="OpticraftStudio desktop application")
+    parser.add_argument("--db", type=Path, help="Use a separate catalog database")
+    parser.add_argument("--empty", action="store_true", help="Skip installing the default DLC at startup")
+    options = parser.parse_args()
+    # Match the VTK widget's Qt surface format before creating any windows.
+    surface = QSurfaceFormat()
+    surface.setRenderableType(QSurfaceFormat.RenderableType.OpenGL)
+    surface.setProfile(QSurfaceFormat.OpenGLContextProfile.CoreProfile)
+    surface.setVersion(3, 2)
+    surface.setSwapBehavior(QSurfaceFormat.SwapBehavior.DoubleBuffer)
+    surface.setRedBufferSize(8)
+    surface.setGreenBufferSize(8)
+    surface.setBlueBufferSize(8)
+    surface.setAlphaBufferSize(8)
+    surface.setDepthBufferSize(8)
+    surface.setStencilBufferSize(0)
+    surface.setSamples(0)
+    QSurfaceFormat.setDefaultFormat(surface)
+    app = QApplication(sys.argv[:1])
+    app.setApplicationName("OpticraftStudio")
+    QLocale.setDefault(QLocale(QLocale.Language.English, QLocale.Country.UnitedStates))
+    apply_appearance(app)
+    startup = QProgressDialog("Opening the component library…", "", 0, 4)
+    startup.setWindowTitle("Starting OpticraftStudio")
+    startup.setCancelButton(None)
+    startup.setMinimumDuration(0)
+    startup.setAutoClose(False)
+    startup.setValue(0)
+    startup.show()
+    app.processEvents()
+    data_dir = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
+    catalog = Catalog(options.db or Path(data_dir) / "catalog.sqlite3")
+    startup.setLabelText("Checking the built-in DLC…")
+    startup.setValue(1)
+    app.processEvents()
+    asset_error = ""
+    if not options.empty:
+        try:
+            install_builtin_file(catalog)
+        except INSTALL_ERRORS as error:
+            asset_error = str(error)
+    startup.setLabelText("Loading board drawings…")
+    startup.setValue(2)
+    app.processEvents()
+    try:
+        from board_plan import preload_plan_drawings
+    except ImportError:
+        pass
+    else:
+        preload_plan_drawings()
+    startup.setLabelText("Preparing the workspace…")
+    startup.setValue(3)
+    app.processEvents()
+    window = MainWindow(catalog)
+    window.show()
+    startup.setValue(4)
+    startup.close()
+    if asset_error:
+        QMessageBox.warning(window, "Could Not Load the Built-in DLC", asset_error)
+    sys.exit(app.exec())
+
+
+if __name__ == "__main__":
+    main()

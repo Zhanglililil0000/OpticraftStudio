@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="255" viewBox="-22 -12 30 24">
+  <title>BeamDump · beam stop · aligned plan</title>
+  <desc>Aligned millimeters. Light propagates in +X and terminates at the dark plate.
+        The optical reference lies at the center of its incoming face, X=-2.</desc>
+  <rect x="-2" y="-10" width="4" height="20" rx="0" fill="#353e48" stroke="#222b35" stroke-width="0.4"/>
+  <path d="M -18.7 0 H -3.2 M -6.5 -2.35 L -3.2 0 L -6.5 2.35" fill="none" stroke="#376782"
+        stroke-width="0.91" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

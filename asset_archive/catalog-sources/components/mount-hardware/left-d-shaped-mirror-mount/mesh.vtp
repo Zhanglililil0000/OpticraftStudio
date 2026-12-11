@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<VTKFile type="PolyData" version="0.1" byte_order="LittleEndian" header_type="UInt32" compressor="vtkZLibDataCompressor">
+  <PolyData>
+    <Piece NumberOfPoints="332" NumberOfVerts="0" NumberOfLines="0" NumberOfStrips="0" NumberOfPolys="668">
+      <PointData>
+      </PointData>
+      <CellData>
+      </CellData>
+      <Points>
+        <DataArray type="Float32" Name="Points" NumberOfComponents="3" format="binary" RangeMin="13.002384834900013" RangeMax="42.95569013600845">
+          AQAAAACAAACQDwAABQgAAA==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
+          <InformationKey name="L2_NORM_RANGE" location="vtkDataArray" length="2">
+            <Value index="0">
+              13.002384835
+            </Value>
+            <Value index="1">
+              42.955690136
+            </Value>
+          </InformationKey>
+        </DataArray>
+      </Points>
+      <Verts>
+        <DataArray type="Int64" Name="connectivity" format="binary" RangeMin="1e+299" RangeMax="-1e+299">
+          AAAAAACAAAAAAAAA
+        </DataArray>
+        <DataArray type="Int64" Name="offsets" format="binary" RangeMin="1e+299" RangeMax="-1e+299">
+          AAAAAACAAAAAAAAA
+        </DataArray>
+      </Verts>
+      <Lines>
+        <DataArray type="Int64" Name="connectivity" format="binary" RangeMin="1e+299" RangeMax="-1e+299">
+          AAAAAACAAAAAAAAA
+        </DataArray>
+        <DataArray type="Int64" Name="offsets" format="binary" RangeMin="1e+299" RangeMax="-1e+299">
+          AAAAAACAAAAAAAAA
+        </DataArray>
+      </Lines>
+      <Strips>
+        <DataArray type="Int64" Name="connectivity" format="binary" RangeMin="1e+299" RangeMax="-1e+299">
+          AAAAAACAAAAAAAAA
+        </DataArray>
+        <DataArray type="Int64" Name="offsets" format="binary" RangeMin="1e+299" RangeMax="-1e+299">
+          AAAAAACAAAAAAAAA
+        </DataArray>
+      </Strips>
+      <Polys>
+        <DataArray type="Int64" Name="connectivity" format="binary" RangeMin="0" RangeMax="331">
+          AQAAAACAAACgPgAAfgkAAA==eJx1m2d0FHUcALOAlNBDCYTQS0IvIRAIJRB6QEVsoFhQiig2ELGDCqI0aYqFooCAvSEWVCwIFlBUrEizIIgCir3gB//jezvvLV/mzfyOvd29u73bu01Kyn//osBiIr24Ol5CpB+njpcU6aXU8dIivYw6nirSy6rj5UR6eXW8gkivqI5XEumV1fE0kV5FHa8q0qup49VFero6XkOk11THM0R6LXU8U6TXVsfriPS66ng9kV5fHW8g0huq441EemN1vIlIzwrMDmwa2EykN1fHW4j0lup4K5HeWh1vI9LbquPtRHqOOt5epOeq4x1Eekd1PE+kd1LHO4v0fHW8i0jvqo53E+nd1fECkd5DHe8p0gvV8V4ivbc63kek91XH+4n0/ur4AJFepI4PFOmD1PHjRfoJ6viJIn2wOn6SSB+ijp8s0k9Rx08V6aep46eL9KHq+DCRfoY6fqZIH66OnyXSz1bHzxHp56rjI0T6eer4+SJ9pDo+SqSPVsfHiPQL1PGxIv1CdfwikT5OHb9YpF+ijl8q0i9Txy8X6ePV8WyRzvvehMArAieKV+p2E9QnqeNXiVcnLId+jTp+rXhdwnLo16vjNwRODpwSeKPmNyUsn36zOj5VnJawHPpkdfwWkc56Tg+8NfA2+Qz129RnquOzxNkJy6HPUcdvF+lzA+cFzk9YPn2BOs72s7yFCfdLv0MdvzNwUeBdCetDv1sdZ3tY3j0J60O/Vx1fHLgkcKnWb5H6MnX8PvH+hOXQl6vjK8SVCcuhP6COs/9WBa4OXCPSH1THHxIfTlgO/RF1/NFA9vdjgX686I+r475f+hPqONvP/T+ZsBz6U+q49z/9aXWc59PaQB6PZ0T6A+r4OpG+Uh1/VqSvUMefE+nL1fHnRfr96vgLIv0+dXy9SF+mjr8o0peq4y+J9CXq+Msincd5QyDHpbUincf5lUCet6+K9MfU8ddE+mJ1/HWRfq86vlGk36OOvyHS71THN4n0O9TxzSJ9oTr+pkifq46/JdLnqONvi/TZ6vg7In2WOr5FpM9Ux7eK9Bnq+Lsi/VZ1/D2RPl0d3ybSF6jj74v0+er4ByJ9njq+QaTzuuT1+GHg4yKd9xOOA7z+t4v0p9Txj0T6k+r4xyL9UXX8E5H+iDr+qUh/WB3/TKQ/pI5/LtIfVMd3iPTV6vgXIn2VOv6hSOfx5fPGzkB/LqXvCtwdyHkc5xV7Aveq41+qT1D/Sh3/OvCbwH0Jy6F/G7hf8wMi/Tvd/mDC8unfq+NsP+v7Q8Jy6IfUcbaT7TicsBz6EXV8d+CPgT8F3iTSj6rjPg/lfPFnkX6jOj5FnJywHPo0dfyoSJ+qjrP+nNdzvv+LSL9aHf9VpF+ljk8Sr9TtflWfqI7zOmP9Wa/rRPpv6vjv4h8Jy6H/qY7/Jf6dsBz6P+r4sUB+qOR5F0Vx0otF8dsX1xzSS2iO83oopvlxUZz0GzTHj4n069Vxtr9kWA7HVZ+X0Tku8ztTw4Tb0+ur4/xuxvlaqXD/pQPLBKZG8dtBelnNca8PPUsdZ3v4/ZjfnctFcdIjzfHy2o4KCetPr6h5RW0/v9fyO6/Xh15ec5zfn1m/SsxFemV1PE2skrAcelV1vBqPW1gffk/3dtFLaY7zOLH86oHput907V9Ir6E5zvOR5ym/C/t5Ra+ljtcU03W7NerV1HHvH3oVzXGeN+zvmgmPFz1DPUP7tZb20y6Rzuczjvu8b/B+yfH6D3Xe7zkOchzneMtxkeNdJOcJzvJZrt8X6EfVcdYjRcsvLtI5nhaX837CdvL+5s8V9N/UcfYj+4X3C29XCa0fHed972911pPzcc6zd4p0P+70t9Vxn3dv0e12qW9Vxzkf5nsYvl9h/fh+Y5P6TvXN6jjbz/1wPu31pG9TxzlP5vs6vofj9cN6832P15O+UR1nO1ku39vV0uuUvl5znO/j+J5znW4H6c9qjrOdnG9yHsnnCch5nreX/oo6zuPNcjgv53yb+9uh20H6F5rj3D+PG99b+HGnb1DHvd/oazXH2e9sB98HeP3pn2qOs995PPne1OtDf1lz3PdL3645zuOQGTrnYbWjOOkc1+qEzvlD3ShO+m7N8XpRnPQjmuP1ozjphzXHG0Rx0r/VHG8YxUnfpzneKIqT/o3meOMoTvohzfEmUZz0HzTHs6I46V9rjmdHcdK/0hxvGsVJ/1JzvFkUJ32v5njzKE76Hs3xFlGc9O81x1tGcdIPao63iuKk79ccbx3FST+gOd4mipP+neY4r89MdV6XvB7b6vUH6XyO43Nmu0B/jqXnaI5zHGmvz5u5Ip3Plblyjl8cZzi+dIjipHeM4qTnRXHS2d5OmrcV87R/2J91tb08z3n++vhMb66O87zk9d5Eyy+pnqWelXC/9Gz1bK0321Mv4X7p9dXxBtqOlgnrQ2+ljvN6qKP78eNCz1HHO2m9GiZsF72ROt5Y69UmYbvomeq4n//02uo4z+88bQ/bx3VQXPfE6w3Seb22U2+mOc71vgWBXO/J6wrvpQ7pfTTHfT3nAN0O0gdqjnOdJdencd2Z9wP9Us1x9iPbzfXL3m/0Npr/74FcD9xZt4N0ruvl/7VPuD29g+Y495ej/+fjHp37zZN7/9O7aY4XBPI4nKjbQXquOt5BtztJt4f0kzXHuW6Vx5frLkdpzvWqXj59mOa4r1M9S7eD9HM0x/38pI/QHPd2jNHtIH2s5jivE65/7Rzm56bESc/XHOf61vPUu2iOc33rSPWumuNc3zpavZvmONe3XqDeXXOc61svVC/QHOf61nHqPTTHub71EvWemuNc33qZeqHmONe3jlfvpTnOdbBN1VPU+ddc5F8xdbylSC+hjrcW6SXV8bYivbQ6niPSU9XxXJFeTh3vKNIrqOOdRHoldTxfpKep411FelV1vLtIr66O9xDpNdTxQpGeoY73FumZ6nhfkV5HHe8v0uup40UivYE6PkikN1LHTxDpTdTxwSK9dxTvOH//MUS9j+Y4f/9xinpfzXH+/uM09X6a4/z9x1D1/prj/P3HGeoDNMf5+4/h6kWa47z/na3O+x77l98N2X+QXla9rPZzH/VU9VTt577qZdTLaD/3U6+ojvcX6RXU8QEivbQ6XiTSS6njnUV6DXU8X6Snq+NdRHp1dbyrSM9Qx7uJ9JrqeHeRXk0dLxDpVdXxHiK9ijreU6SnqeOFIr2yOt5LpFdSx/2Pzpjvifg8699J6Zzf/AuhSTmW
+        </DataArray>
+        <DataArray type="Int64" Name="offsets" format="binary" RangeMin="3" RangeMax="2004">
+          AQAAAACAAADgFAAAJwQAAA==eJw111PDEAYAQNH0Zdv2sm3bLdtu2bZt27a1Wq2WbS3b2sN3dl/Ob7jBgwQWkmEYnpEYlTEYm/GYkEmYnKmYlumZiVmZg7mZjwVZhMVZimVZgZVZjTVZm/XYkE3YnK3Ylh3YmV3Zg73ZjwM5hMM5imM5gZM5jTM5h/O5iEu5gqu5jhu5hdu5i3t5gId5jCd4imd4jhd5hdd5i3f5gI/5lC/4mu/4kV/4nb8YLGigAQzNcIzIKIzOWIzLBEzMZEzJNEzHjMzC7MzFvCzAwizGkizD8qzEqqzBWqzLBmzMZmzJNmzPTuzC7uzFvhzAwRzGkRzD8ZzEqZzB2ZzHhVzC5VzFtdzAzdzGndzD/TzEozzOkzzNs7zAy7zGm7zD+3zEJ3zOV3zLD/zMb/zJoMECDcFQDMsIjMxojMk4jM9ETMoUTM3fmIGZmY05mYf5WYhFWYKlWY4VWYXV+TvrsD4bsSlbsDXbsSP/YDf2ZB/25yAO5QiO5jhO5BRO5yzO5QIu5jKu5Bqu5yZu5Q7u5j4e5BH+yb/4N//heV7iVd7gbd7jQ/7LZ3zJN3zPT/zKHwwSHAzJMAzPSIzKGIzNeEzIJEzOVEzL9MzErMzB3MzHgizC4izFsqzAyqzGmqzNemzIJmzOVmzLDuzMruzB3uzHgRzC4RzFsZzAyZzGmZzD+VzEpVzB1VzHjdzC7dzFvTzAwzzGEzzFMzzHi7zC67zFu3zAx3zKF3zNd/zIL/zOXwwWItAAhmY4RmQURmcsxmUCJmYypmQapmNGZmF25mJeFmBhFmNJlmF5VmJV1mAt1mUDNmYztmQbtmcndmF39mJfDuBgDuNIjuF4TuJUzuBszuNCLuFyruJabuBmbuNO7uF+HuJRHudJnuZZXuBlXuNN3uF9PuITPucrvuUHfuY3/mTQgEBDMBTDMgIjMxpjMg7jMxGTMgVT8zdmYGZmY07mYX4WYlGWYGmWY0VWYXX+zjqsz0ZsyhZszXbsyD/YjT3Zh/05iEM5gqM5jhM5hdM5i3O5gIu5jCu5huu5iVu5g7u5jwd5hH/yL/7Nf3iel3iVN3ib9/iQ//IZX/IN3/MTv/IH/x/+4AzJMAzPSIzKGIzNeEzIJEzOVEzL9MzErMzB3MzHgizC4izFsqzAyqzGmqzNemzIJmzOVmzLDuzMruzB3uzHgRzC4RzFsZzAyZzGmZzD+VzEpVzB1VzHjdzC7dzFvTzAwzzGEzzFMzzHi7zC67zFu3zAx3zKF3zNd/zIL/zOXwwWKtAAhmY4RmQURmcsxmUCJmYypmQapmNGZmF25mJeFmBhFmNJlmF5VmJV1mAt1mUDNmYztmQbtmcndmF39mJfDuBgDuNIjuF4TuJUzuBszuNCLuFyruJabuBmbuNO7uF+HuJRHudJnuZZXuB/rBhQhQ==
+        </DataArray>
+      </Polys>
+    </Piece>
+  </PolyData>
+</VTKFile>

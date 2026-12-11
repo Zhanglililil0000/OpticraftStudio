@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="105" height="320"
+     viewBox="-8.35 -28.85 19.00 57.70">
+  <title>RotationMount1inch · ZZX-F1.0 · plan view</title>
+  <desc>Aligned millimeter geometry. The graduated face is on the right (+X).
+        The origin is the bottom M4 mounting axis.</desc>
+  <g fill="none" stroke="#38526a" stroke-width="0.32" stroke-linejoin="round">
+    <rect x="-7.25" y="-27.14" width="16.27"
+          height="54.28" rx="0.25" fill="#e5edf3"/>
+    <rect x="9.02" y="-26.62" width="0.32"
+          height="53.24" fill="#c7d5e2"/>
+    <rect x="9.34" y="-20.30" width="0.21"
+          height="40.60" fill="#dee8f0"/>
+    <rect x="-3.38" y="-27.75" width="6.91" height="55.50"
+          rx="0.34" fill="#b4c6d6"/>
+    <circle cx="0" cy="0" r="2.08" fill="#f0f5f8"/>
+    <path d="M 0 -1.10 L 0.95 -0.55 L 0.95 0.55 L 0 1.10 L -0.95 0.55 L -0.95 -0.55 Z"
+          stroke="none" fill="#38526a"/>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="123" height="320"
+     viewBox="-7.05 -15.75 12.10 31.50">
+  <title>FixedLensMount1inch · fixed SM1 lens mount · plan</title>
+  <desc>Plan coordinates are in millimeters. The female SM1 face is on the right (+X)
+        and the male nose on the left. Origin is the bottom M4 mounting axis.</desc>
+  <g stroke="#38526a" stroke-width="0.36" stroke-linejoin="round">
+    <rect x="-6.00" y="-13.144" width="2.00"
+          height="26.289" rx="0.24" fill="#aebfcd"/>
+    <rect x="-4.00" y="-14.70" width="8.00"
+          height="29.40" rx="0.26" fill="#e0e8ef"/>
+  </g>
+  <path d="M 4.00 -13.15 V 13.15" stroke="#306581" stroke-width="0.48" fill="none"/>
+</svg>

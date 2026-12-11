@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="61" height="320"
+     viewBox="-4.15 -13.85 5.30 27.70">
+  <title>QuarterWavePlate1inch · λ/4 · Ø25.4 mm · plan</title>
+  <desc>Aligned millimeters. Opaque 3 mm housing, 1 mm optical plate in a 10 mm clear opening.
+        The optical axis is +X. The tinted strip represents the optical plate.</desc>
+  <g stroke-linejoin="round">
+    <path d="M -3 -12.7 H 0 V -5 H -3 Z M -3 5 H 0 V 12.7 H -3 Z"
+          fill="#dce6ef" stroke="#38526a" stroke-width="0.28"/>
+    <path d="M -3 -5 V 5 M 0 -5 V 5" fill="none" stroke="#7d98ad"
+          stroke-width="0.19" stroke-dasharray="0.48 0.35"/>
+    <rect x="-2" y="-5" width="1" height="10" fill="#62bdd2" fill-opacity="0.41"
+          stroke="#397d91" stroke-width="0.16"/>
+  </g>
+</svg>

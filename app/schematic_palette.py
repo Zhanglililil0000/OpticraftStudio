@@ -1,0 +1,174 @@
+"""The reusable optical symbols available to place on the schematic."""
+
+from collections import Counter
+
+from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtGui import QBrush, QColor
+from PySide6.QtWidgets import QLabel, QLineEdit, QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget
+
+from catalog import normalize
+from catalog_ui import USER_DATA, heading
+from dlc_support import preferred_dlc_model
+from library_types import SCHEMATIC_GROUPS as GROUPS
+from library_types import TYPES_BY_SYMBOL
+from schematic_drag import start_component_drag
+from schematic_symbols import SYMBOLS, category_icon
+
+
+class PaletteTree(QTreeWidget):
+    dragRequested = Signal()
+
+    def startDrag(self, supported_actions):
+        self.dragRequested.emit()
+
+    def mousePressEvent(self, event):
+        point = event.position().toPoint()
+        item = self.itemAt(point)
+        if (event.button() == Qt.MouseButton.LeftButton and item is not None and item.parent() is None
+                and self.visualItemRect(item).contains(point)):
+            item.setExpanded(not item.isExpanded())
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+
+class ComponentPalette(QWidget):
+    componentChosen = Signal(dict)
+    manageDlcsRequested = Signal()
+
+    def __init__(self, catalog=None):
+        super().__init__()
+        self.catalog = catalog
+        self.category_icons = {}
+        self.models = {}
+        self.groups_open = set(GROUPS)
+        panel = QVBoxLayout(self)
+        panel.setContentsMargins(0, 0, 0, 0)
+        panel.addWidget(heading("Schematic Symbols"))
+
+        self.query = QLineEdit()
+        self.query.setPlaceholderText("Search symbols")
+        self.query.setClearButtonEnabled(True)
+        panel.addWidget(self.query)
+
+        self.tree = PaletteTree()
+        self.tree.setHeaderHidden(True)
+        self.tree.setIndentation(16)
+        self.tree.setUniformRowHeights(True)
+        self.tree.setIconSize(QSize(24, 24))
+        self.tree.setDragEnabled(True)
+        self.tree.setDragDropMode(QTreeWidget.DragDropMode.DragOnly)
+        self.tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        panel.addWidget(self.tree, 1)
+        self.tree.itemExpanded.connect(self.opened_group)
+        self.tree.itemCollapsed.connect(self.closed_group)
+        self.tree.currentItemChanged.connect(self.update_placement)
+        self.tree.itemDoubleClicked.connect(self.place_current)
+        self.tree.dragRequested.connect(self.drag_current)
+        self.query.textChanged.connect(self.refresh_symbols)
+
+        self.empty = QLabel("Install or enable a DLC to place its components.")
+        self.empty.setProperty("role", "secondary")
+        self.empty.setWordWrap(True)
+        panel.addWidget(self.empty)
+        self.manage_dlcs = QPushButton("Manage DLCs…")
+        self.manage_dlcs.clicked.connect(self.manageDlcsRequested)
+        panel.addWidget(self.manage_dlcs)
+        self.place = QPushButton("Place Symbol")
+        self.place.setObjectName("primary")
+        self.place.setToolTip("Click to place, or drag a symbol to the drawing.")
+        self.place.clicked.connect(self.place_current)
+        panel.addWidget(self.place)
+        self.refresh_icons()
+
+    def opened_group(self, item):
+        if item.parent() is None and not self.query.text().strip():
+            self.groups_open.add(item.text(0))
+
+    def closed_group(self, item):
+        if item.parent() is None and not self.query.text().strip():
+            self.groups_open.discard(item.text(0))
+
+    def selected_symbol(self):
+        item = self.tree.currentItem()
+        return item.data(0, USER_DATA) if item is not None else None
+
+    def refresh_symbols(self, query):
+        previous = self.selected_symbol()
+        tokens = [token for word in query.split() if (token := normalize(word))]
+        first = selected = None
+        self.tree.blockSignals(True)
+        self.tree.clear()
+        titles = {key: model.component_kind.name if model.component_kind else SYMBOLS[key][0]
+                  for key, model in self.models.items()}
+        counts = Counter(normalize(title) for title in titles.values())
+        for title, symbols in GROUPS.items():
+            matches = []
+            for key, model in self.models.items():
+                symbol = model.symbol if model.component_kind else key
+                text = normalize(" ".join((key, titles[key], model.spec_label, model.pack_name)))
+                if symbol in symbols and all(token in text for token in tokens):
+                    matches.append((key, model, symbol))
+            if not matches:
+                continue
+            group = QTreeWidgetItem(self.tree, [title])
+            group.setFlags(Qt.ItemFlag.ItemIsEnabled)
+            font = group.font(0)
+            font.setBold(True)
+            group.setFont(0, font)
+            group.setBackground(0, QBrush(QColor("#edf3fa")))
+            for key, model, symbol in matches:
+                caption = titles[key]
+                if model.component_kind and counts[normalize(caption)] > 1:
+                    caption = f"{caption} ({model.pack_name})"
+                item = QTreeWidgetItem(group, [caption])
+                item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsDragEnabled)
+                item.setData(0, USER_DATA, key)
+                item.setIcon(0, category_icon(TYPES_BY_SYMBOL[symbol], self.category_icons))
+                item.setToolTip(0, model.label)
+                item.setSizeHint(0, QSize(0, 30))
+                if first is None:
+                    first = item
+                if key == previous:
+                    selected = item
+            group.setExpanded(bool(tokens) or title in self.groups_open)
+        if selected is None and tokens:
+            selected = first
+        if selected is not None and selected.parent().isExpanded():
+            self.tree.setCurrentItem(selected)
+            self.tree.scrollToItem(selected)
+        self.tree.blockSignals(False)
+        self.update_placement()
+
+    def update_placement(self):
+        self.place.setEnabled(self.selected_symbol() is not None)
+
+    def refresh_icons(self):
+        self.category_icons = self.catalog.category_icons() if self.catalog is not None else {}
+        models = self.catalog.drawing_models() if self.catalog is not None else ()
+        defaults = tuple(model for model in models if model.component_kind is None)
+        self.models = {key: model for key in TYPES_BY_SYMBOL if (model := preferred_dlc_model(defaults, key)) is not None}
+        custom = sorted((model for model in models if model.component_kind and model.symbol),
+                        key=lambda model: (model.component_kind.name.casefold(), model.pack_id, model.spec_label.casefold()))
+        for model in custom:
+            self.models.setdefault(f"{model.pack_id}:{model.component_kind.type_id}", model)
+        self.empty.setVisible(not self.models)
+        self.manage_dlcs.setVisible(not self.models)
+        self.refresh_symbols(self.query.text())
+
+    def snapshot(self):
+        key = self.selected_symbol()
+        model = self.models.get(key)
+        if model is None:
+            return None
+        if model.component_kind is not None:
+            return {**model.snapshot(), "symbol": model.symbol, "component_kind": model.component_kind}
+        return {**model.snapshot(), "symbol": key}
+
+    def drag_current(self):
+        if snapshot := self.snapshot():
+            start_component_drag(self.tree, snapshot)
+
+    def place_current(self):
+        if snapshot := self.snapshot():
+            self.componentChosen.emit(snapshot)

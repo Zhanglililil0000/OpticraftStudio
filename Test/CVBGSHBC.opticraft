@@ -1,0 +1,751 @@
+{
+  "version": 3,
+  "components": [
+    {
+      "id": "b4bffc36855847ee9a3067fcec9e9ca9",
+      "category": "Beam Entries",
+      "spec_label": "Beam Entry",
+      "maker": "",
+      "number": "",
+      "x": -357.4,
+      "y": -79.8
+    },
+    {
+      "id": "dc8fb9e150f04af99f38e7304738fb4f",
+      "category": "Beam Splitters",
+      "spec_label": "15 mm Beam Splitter Cube",
+      "maker": "",
+      "number": "",
+      "x": -230.39999999999998,
+      "y": -79.8
+    },
+    {
+      "id": "414c86c7f5094bb4a0c5230d6a8b5b06",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": -230.39999999999998,
+      "y": -156.0
+    },
+    {
+      "id": "fda4f66dcc0d46948092c87e2d618ff2",
+      "category": "Beam Splitters",
+      "spec_label": "15 mm PBS Cube",
+      "maker": "",
+      "number": "",
+      "x": -128.8,
+      "y": -156.0
+    },
+    {
+      "id": "5c787b991494496fadb9b96d0bd6d9f6",
+      "category": "Modules",
+      "spec_label": "CVBG Module",
+      "maker": "",
+      "number": "",
+      "x": 23.599999999999994,
+      "y": -156.0
+    },
+    {
+      "id": "7d57d647e40f4d51a5f6a4c2fcad2c54",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": -128.80000000000004,
+      "y": -206.79999999999995
+    },
+    {
+      "id": "4a905d14f7d3440e9c565af5b63582b9",
+      "category": "Translation Stages",
+      "spec_label": "XR25P/M Left-Handed",
+      "maker": "",
+      "number": "",
+      "x": -255.79999999999998,
+      "y": -232.20000000000005
+    },
+    {
+      "id": "ac5a8fffcdd64c8e8922589573e29637",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": -255.79999999999998,
+      "y": -206.79999999999995
+    },
+    {
+      "id": "a19a3eaf1b594b56acf09a941d50fcd1",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": -255.79999999999998,
+      "y": -257.6
+    },
+    {
+      "id": "f8c20b10c58040868211f1f2e47eb0bf",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": 23.599999999999966,
+      "y": -257.6
+    },
+    {
+      "id": "cff87ef5b46b47399f293a3e9cb93678",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": 23.599999999999966,
+      "y": -359.19999999999993
+    },
+    {
+      "id": "8b035997b6c54680a801391d07ab9cd9",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": 201.39999999999998,
+      "y": -79.80000000000001
+    },
+    {
+      "id": "637bef668d544ca2b5a699e1e1ce2e38",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": 201.39999999999998,
+      "y": -156.0
+    },
+    {
+      "id": "95f67f180ea44f3498ed4c9b722b874d",
+      "category": "Beam Splitters",
+      "spec_label": "15 mm PBS Cube",
+      "maker": "",
+      "number": "",
+      "x": 125.19999999999999,
+      "y": -156.0
+    },
+    {
+      "id": "f0577c250b5043778ee5796df1946afe",
+      "category": "Polarization Optics",
+      "spec_label": "1-inch Quarter-Wave Plate",
+      "maker": "",
+      "number": "",
+      "x": -52.6,
+      "y": -156.0
+    },
+    {
+      "id": "50094e75e44a45cd959150b4f1a0b9d9",
+      "category": "Polarization Optics",
+      "spec_label": "1-inch Quarter-Wave Plate",
+      "maker": "",
+      "number": "",
+      "x": 74.39999999999998,
+      "y": -156.0
+    },
+    {
+      "id": "c8aa421a3cd84e1c9892f6b3c081301c",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": 125.19999999999999,
+      "y": -333.79999999999995
+    },
+    {
+      "id": "675724137b29471481c3ddcab7c67a91",
+      "category": "Apertures",
+      "spec_label": "25 mm Iris",
+      "maker": "",
+      "number": "",
+      "x": -281.2,
+      "y": -79.8
+    },
+    {
+      "id": "4017f9ce1f5f4299a11a85f9aee045c1",
+      "category": "Apertures",
+      "spec_label": "25 mm Iris",
+      "maker": "",
+      "number": "",
+      "x": 176.0,
+      "y": -79.8
+    },
+    {
+      "id": "3c0937838b8c401bbebf1410b6fa0bdb",
+      "category": "Translation Stages",
+      "spec_label": "XR25P/M Left-Handed",
+      "maker": "",
+      "number": "",
+      "x": 23.599999999999994,
+      "y": -156.0
+    }
+  ],
+  "beams": [
+    {
+      "id": "6c4e9afad1bf451f847b445cce87ad15",
+      "source": "dc8fb9e150f04af99f38e7304738fb4f",
+      "target": "414c86c7f5094bb4a0c5230d6a8b5b06",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "f6879662c3a343d887518d47b2948b79",
+      "source": "414c86c7f5094bb4a0c5230d6a8b5b06",
+      "target": "fda4f66dcc0d46948092c87e2d618ff2",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "48f5546152a84442ac85ce376f677bbc",
+      "source": "fda4f66dcc0d46948092c87e2d618ff2",
+      "target": "f0577c250b5043778ee5796df1946afe",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "6e48355a98334169971155a980208392",
+      "source": "f0577c250b5043778ee5796df1946afe",
+      "target": "5c787b991494496fadb9b96d0bd6d9f6",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "7d3be9f2288a4454ae5dcb723dcf771d",
+      "source": "5c787b991494496fadb9b96d0bd6d9f6",
+      "target": "f0577c250b5043778ee5796df1946afe",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "6379acb7da324338b2c1cfac964240e1",
+      "source": "f0577c250b5043778ee5796df1946afe",
+      "target": "fda4f66dcc0d46948092c87e2d618ff2",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "25800e584b7d4895999ca698b11424b4",
+      "source": "fda4f66dcc0d46948092c87e2d618ff2",
+      "target": "7d57d647e40f4d51a5f6a4c2fcad2c54",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "c97f4f7cdf814df5bb24f6260a137722",
+      "source": "7d57d647e40f4d51a5f6a4c2fcad2c54",
+      "target": "ac5a8fffcdd64c8e8922589573e29637",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "7786fc9de8e34f05967d11ef16dee845",
+      "source": "ac5a8fffcdd64c8e8922589573e29637",
+      "target": "a19a3eaf1b594b56acf09a941d50fcd1",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "25e8ad523c2447d2b81d526e3a7b3e50",
+      "source": "a19a3eaf1b594b56acf09a941d50fcd1",
+      "target": "f8c20b10c58040868211f1f2e47eb0bf",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "adb446a3b6134018914a3813e64fb788",
+      "source": "f8c20b10c58040868211f1f2e47eb0bf",
+      "target": "cff87ef5b46b47399f293a3e9cb93678",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "b49eb091b90343aaa373a21890421e1f",
+      "source": "dc8fb9e150f04af99f38e7304738fb4f",
+      "target": "8b035997b6c54680a801391d07ab9cd9",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "2d3580f5b2eb4728b6a57f8d80c07269",
+      "source": "8b035997b6c54680a801391d07ab9cd9",
+      "target": "637bef668d544ca2b5a699e1e1ce2e38",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "0b6bdcbbd56b4c5e9414c31f411553f8",
+      "source": "637bef668d544ca2b5a699e1e1ce2e38",
+      "target": "95f67f180ea44f3498ed4c9b722b874d",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "458a7aac58254f9eb77085816b74897c",
+      "source": "95f67f180ea44f3498ed4c9b722b874d",
+      "target": "50094e75e44a45cd959150b4f1a0b9d9",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "afce2bf8b6d6427db0bb4143d27b8eba",
+      "source": "50094e75e44a45cd959150b4f1a0b9d9",
+      "target": "5c787b991494496fadb9b96d0bd6d9f6",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "d5a8f404434a4616a1d3257cb44a4997",
+      "source": "5c787b991494496fadb9b96d0bd6d9f6",
+      "target": "50094e75e44a45cd959150b4f1a0b9d9",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "9f37ae2cee9b48e4a79b9a58a39126cb",
+      "source": "50094e75e44a45cd959150b4f1a0b9d9",
+      "target": "95f67f180ea44f3498ed4c9b722b874d",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "57a6c42ad1b14cc6ac91a718e1f5ffb3",
+      "source": "95f67f180ea44f3498ed4c9b722b874d",
+      "target": "c8aa421a3cd84e1c9892f6b3c081301c",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "817cf9e7940140608f32e8c9147b6a22",
+      "source": "b4bffc36855847ee9a3067fcec9e9ca9",
+      "target": "dc8fb9e150f04af99f38e7304738fb4f",
+      "name": "",
+      "wavelength_nm": 1037.0,
+      "exit_port": "auto"
+    }
+  ],
+  "schematic_annotations": {
+    "b4bffc36855847ee9a3067fcec9e9ca9": {
+      "label": "IN1",
+      "symbol": "beam_entry"
+    },
+    "dc8fb9e150f04af99f38e7304738fb4f": {
+      "label": "BS1",
+      "symbol": "splitter"
+    },
+    "414c86c7f5094bb4a0c5230d6a8b5b06": {
+      "label": "M1",
+      "symbol": "mirror",
+      "schematic_angle_deg": -180.0
+    },
+    "fda4f66dcc0d46948092c87e2d618ff2": {
+      "label": "PBS1",
+      "symbol": "pbs"
+    },
+    "5c787b991494496fadb9b96d0bd6d9f6": {
+      "label": "CVBG1",
+      "symbol": "cvbg"
+    },
+    "7d57d647e40f4d51a5f6a4c2fcad2c54": {
+      "label": "M3",
+      "symbol": "mirror",
+      "schematic_angle_deg": -90.0
+    },
+    "4a905d14f7d3440e9c565af5b63582b9": {
+      "label": "ST2",
+      "symbol": "translation_stage"
+    },
+    "ac5a8fffcdd64c8e8922589573e29637": {
+      "label": "M2",
+      "symbol": "mirror",
+      "schematic_angle_deg": 90
+    },
+    "a19a3eaf1b594b56acf09a941d50fcd1": {
+      "label": "M4",
+      "symbol": "mirror",
+      "schematic_angle_deg": -180.0
+    },
+    "f8c20b10c58040868211f1f2e47eb0bf": {
+      "label": "M5",
+      "symbol": "mirror"
+    },
+    "cff87ef5b46b47399f293a3e9cb93678": {
+      "label": "M6",
+      "symbol": "mirror",
+      "schematic_angle_deg": 270
+    },
+    "8b035997b6c54680a801391d07ab9cd9": {
+      "label": "M7",
+      "symbol": "mirror"
+    },
+    "637bef668d544ca2b5a699e1e1ce2e38": {
+      "label": "M8",
+      "symbol": "mirror",
+      "schematic_angle_deg": 270
+    },
+    "95f67f180ea44f3498ed4c9b722b874d": {
+      "label": "PBS2",
+      "symbol": "pbs"
+    },
+    "f0577c250b5043778ee5796df1946afe": {
+      "label": "QWP1",
+      "symbol": "qwp"
+    },
+    "50094e75e44a45cd959150b4f1a0b9d9": {
+      "label": "QWP2",
+      "symbol": "qwp"
+    },
+    "c8aa421a3cd84e1c9892f6b3c081301c": {
+      "label": "M9",
+      "symbol": "mirror",
+      "schematic_angle_deg": 270
+    },
+    "675724137b29471481c3ddcab7c67a91": {
+      "label": "I1",
+      "symbol": "aperture"
+    },
+    "4017f9ce1f5f4299a11a85f9aee045c1": {
+      "label": "I2",
+      "symbol": "aperture"
+    },
+    "3c0937838b8c401bbebf1410b6fa0bdb": {
+      "label": "ST1",
+      "symbol": "translation_stage",
+      "schematic_angle_deg": 90
+    }
+  },
+  "schematic_auto_orient": {
+    "ac5a8fffcdd64c8e8922589573e29637": false,
+    "cff87ef5b46b47399f293a3e9cb93678": false,
+    "637bef668d544ca2b5a699e1e1ce2e38": false,
+    "c8aa421a3cd84e1c9892f6b3c081301c": false,
+    "3c0937838b8c401bbebf1410b6fa0bdb": false
+  },
+  "model_references": {
+    "b4bffc36855847ee9a3067fcec9e9ca9": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-entry",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "dc8fb9e150f04af99f38e7304738fb4f": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-splitter-cube-15mm",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "414c86c7f5094bb4a0c5230d6a8b5b06": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "fda4f66dcc0d46948092c87e2d618ff2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.pbs-cube-15mm",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "5c787b991494496fadb9b96d0bd6d9f6": {
+      "model": {
+        "part_id": "whfgroup.cvbg-module",
+        "pack_id": "whfgroup.lab-components"
+      }
+    },
+    "7d57d647e40f4d51a5f6a4c2fcad2c54": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "4a905d14f7d3440e9c565af5b63582b9": {
+      "model": {
+        "part_id": "thorlabs.xr25p-m-left",
+        "pack_id": "opticraftstudio.thorlabs-models"
+      }
+    },
+    "ac5a8fffcdd64c8e8922589573e29637": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "a19a3eaf1b594b56acf09a941d50fcd1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "f8c20b10c58040868211f1f2e47eb0bf": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "cff87ef5b46b47399f293a3e9cb93678": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "8b035997b6c54680a801391d07ab9cd9": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "637bef668d544ca2b5a699e1e1ce2e38": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "95f67f180ea44f3498ed4c9b722b874d": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.pbs-cube-15mm",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "f0577c250b5043778ee5796df1946afe": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.quarter-wave-plate-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "50094e75e44a45cd959150b4f1a0b9d9": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.quarter-wave-plate-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "c8aa421a3cd84e1c9892f6b3c081301c": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "675724137b29471481c3ddcab7c67a91": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.iris-25mm",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "4017f9ce1f5f4299a11a85f9aee045c1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.iris-25mm",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "3c0937838b8c401bbebf1410b6fa0bdb": {
+      "model": {
+        "part_id": "thorlabs.xr25p-m-left",
+        "pack_id": "opticraftstudio.thorlabs-models"
+      }
+    }
+  },
+  "layout": {
+    "width_mm": 1200,
+    "height_mm": 900,
+    "beam_height_mm": 60.0,
+    "hole_grid": {
+      "pitch_mm": 25.0,
+      "origin_x_mm": 0.0,
+      "origin_y_mm": 0.0,
+      "edge_margin_mm": 0.0
+    },
+    "placements": {
+      "b4bffc36855847ee9a3067fcec9e9ca9": {
+        "x_mm": 50.0,
+        "y_mm": 175.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "dc8fb9e150f04af99f38e7304738fb4f": {
+        "x_mm": 300.0,
+        "y_mm": 175.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "414c86c7f5094bb4a0c5230d6a8b5b06": {
+        "x_mm": 300.0,
+        "y_mm": 325.0,
+        "yaw_deg": -45.0,
+        "reference": "optical"
+      },
+      "fda4f66dcc0d46948092c87e2d618ff2": {
+        "x_mm": 500.0,
+        "y_mm": 325.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "5c787b991494496fadb9b96d0bd6d9f6": {
+        "x_mm": 775.0,
+        "y_mm": 325.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "4a905d14f7d3440e9c565af5b63582b9": {
+        "x_mm": 375.0,
+        "y_mm": 450.0,
+        "yaw_deg": -180.0,
+        "reference": "optical"
+      },
+      "ac5a8fffcdd64c8e8922589573e29637": {
+        "x_mm": 375.0,
+        "y_mm": 425.0,
+        "yaw_deg": -132.14,
+        "reference": "optical"
+      },
+      "a19a3eaf1b594b56acf09a941d50fcd1": {
+        "x_mm": 375.0,
+        "y_mm": 475.0,
+        "yaw_deg": 133.7,
+        "reference": "optical"
+      },
+      "f8c20b10c58040868211f1f2e47eb0bf": {
+        "x_mm": 800.0,
+        "y_mm": 475.0,
+        "yaw_deg": 133.7,
+        "reference": "optical"
+      },
+      "cff87ef5b46b47399f293a3e9cb93678": {
+        "x_mm": 800.0,
+        "y_mm": 725.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "8b035997b6c54680a801391d07ab9cd9": {
+        "x_mm": 1150.0,
+        "y_mm": 175.0,
+        "yaw_deg": 135.0,
+        "reference": "optical"
+      },
+      "95f67f180ea44f3498ed4c9b722b874d": {
+        "x_mm": 1000.0,
+        "y_mm": 325.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "f0577c250b5043778ee5796df1946afe": {
+        "x_mm": 650.0,
+        "y_mm": 325.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "50094e75e44a45cd959150b4f1a0b9d9": {
+        "x_mm": 900.0,
+        "y_mm": 325.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "c8aa421a3cd84e1c9892f6b3c081301c": {
+        "x_mm": 1000.0,
+        "y_mm": 675.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "675724137b29471481c3ddcab7c67a91": {
+        "x_mm": 200.0,
+        "y_mm": 175.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "4017f9ce1f5f4299a11a85f9aee045c1": {
+        "x_mm": 1100.0,
+        "y_mm": 175.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "7d57d647e40f4d51a5f6a4c2fcad2c54": {
+        "x_mm": 500.0,
+        "y_mm": 425.0,
+        "yaw_deg": -132.14,
+        "reference": "optical"
+      },
+      "637bef668d544ca2b5a699e1e1ce2e38": {
+        "x_mm": 1150.0,
+        "y_mm": 325.0,
+        "yaw_deg": -135.0,
+        "reference": "optical"
+      },
+      "3c0937838b8c401bbebf1410b6fa0bdb": {
+        "x_mm": 775.0,
+        "y_mm": 325.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      }
+    },
+    "stage_payloads": {
+      "3c0937838b8c401bbebf1410b6fa0bdb": [
+        "5c787b991494496fadb9b96d0bd6d9f6"
+      ],
+      "4a905d14f7d3440e9c565af5b63582b9": [
+        "a19a3eaf1b594b56acf09a941d50fcd1",
+        "ac5a8fffcdd64c8e8922589573e29637"
+      ]
+    }
+  },
+  "measurements": [],
+  "dlc_requirements": [
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.beam-entry"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.beam-splitter-cube-15mm"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.mirror-1inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.pbs-cube-15mm"
+    },
+    {
+      "pack_id": "whfgroup.lab-components",
+      "publisher": "WHFGroup",
+      "part_id": "whfgroup.cvbg-module"
+    },
+    {
+      "pack_id": "opticraftstudio.thorlabs-models",
+      "publisher": "ThorlabsModels",
+      "part_id": "thorlabs.xr25p-m-left"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.quarter-wave-plate-1inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.iris-25mm"
+    }
+  ]
+}

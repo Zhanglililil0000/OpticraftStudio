@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="171" height="320" viewBox="-10.05 -26.45 28.20 52.90">
+  <title>MirrorMount1inch · 1 inch mirror mount · top view</title>
+  <desc>OpticraftStudio plan symbol. Millimeter coordinates relative to the lower mounting axis. The optic faces right (+X), and descending image coordinates correspond to –Y.</desc>
+  <g stroke="#38526a" stroke-width="0.40" stroke-linejoin="round">
+    <rect x="-9.00" y="-22.10" width="2.78" height="6.10" rx="0.40" fill="#91a5bb"/>
+    <rect x="6.32" y="-22.10" width="3.16" height="6.10" fill="#b2c2d1"/>
+    <rect x="-9.00" y="16.00" width="2.78" height="6.10" rx="0.40" fill="#91a5bb"/>
+    <rect x="6.32" y="16.00" width="3.16" height="6.10" fill="#b2c2d1"/>
+    <rect x="-6.30" y="-25.40" width="12.70" height="50.80" rx="0.42" fill="#e0e8ef"/>
+    <rect x="9.40" y="-23.90" width="7.70" height="47.80" rx="0.40" fill="#f3f7fa"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M 10.20 -12.70 V 12.70" stroke="#7890a7" stroke-width="0.25" stroke-dasharray="0.75 0.85"/>
+    <path d="M 17.10 -12.70 V 12.70" stroke="#306581" stroke-width="0.75"/>
+  </g>
+</svg>

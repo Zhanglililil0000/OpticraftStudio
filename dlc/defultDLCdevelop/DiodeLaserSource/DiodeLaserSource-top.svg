@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="71"
+     viewBox="-41.20 -9.20 82.40 18.40">
+  <title>DiodeLaserSource · diode laser source · plan view</title>
+  <desc>Aligned millimeters. The 3 mm optical port faces +X, with its center at
+        (40,0,8). The circle on the upper surface indicates the side button.</desc>
+  <path d="M -40.00 -7.42 L -39.48 -8.00 L -36.50 -8.00 L -36.34 -7.76 L -36.09 -7.76 L -35.93 -8.00 L -30.34 -8.00 L -30.00 -7.73 L -30.00 -7.75 L -29.72 -8.00 L 27.58 -8.00 L 28.00 -7.77 L 28.00 -7.75 L 28.30 -8.00 L 30.53 -8.00 L 30.69 -7.72 L 30.99 -7.72 L 31.15 -8.00 L 33.00 -8.00 L 33.16 -7.72 L 33.46 -7.72 L 33.62 -8.00 L 35.48 -8.00 L 36.78 -7.12 L 39.72 -7.12 L 40.00 -6.87 L 40.00 6.87 L 39.72 7.12 L 36.78 7.12 L 35.48 8.00 L 33.62 8.00 L 33.46 7.72 L 33.16 7.72 L 33.00 8.00 L 31.15 8.00 L 30.99 7.72 L 30.69 7.72 L 30.53 8.00 L 28.30 8.00 L 28.00 7.75 L 28.00 7.77 L 27.58 8.00 L -29.72 8.00 L -30.00 7.75 L -30.00 7.73 L -30.34 8.00 L -35.93 8.00 L -36.09 7.76 L -36.34 7.76 L -36.50 8.00 L -39.48 8.00 L -40.00 7.42 Z" fill="#dce7ef" stroke="#38526a"
+        stroke-width="0.43" stroke-linejoin="round"/>
+  <path d="M -30.00 -7.73 V 7.73 M 28.00 -7.73 V 7.73" fill="none" stroke="#738ea5" stroke-width="0.34"/>
+  <circle cx="12.00" cy="0" r="2.38" fill="#b3c4d2" stroke="#38526a" stroke-width="0.32"/>
+  <circle cx="40.00" cy="0" r="0.76" fill="#285e79"/>
+</svg>

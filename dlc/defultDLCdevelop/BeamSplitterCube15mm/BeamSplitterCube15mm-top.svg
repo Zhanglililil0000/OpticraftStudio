@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="-8.60 -8.60 17.20 17.20">
+  <title>BeamSplitterCube15mm · Beam Splitter / PBS · plan</title>
+  <desc>15 mm square, optical center at (0,0), the adhesive plane follows X=Y with +X to the right and +Y up.</desc>
+  <path d="M -7.5 7.5 H 7.5 V -7.5 Z" fill="#c6e1eb" fill-opacity="0.72"/>
+  <path d="M -7.5 7.5 V -7.5 H 7.5 Z" fill="#e1eef3" fill-opacity="0.75"/>
+  <rect x="-7.5" y="-7.5" width="15" height="15" fill="none" stroke="#395368" stroke-width="0.21"/>
+  <path d="M -7.5 7.5 L 7.5 -7.5" fill="none" stroke="#316e87" stroke-width="0.24"/>
+</svg>

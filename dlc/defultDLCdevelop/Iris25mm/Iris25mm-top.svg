@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="70" height="320"
+     viewBox="-5.05 -23.05 10.10 46.10">
+  <title>Iris25mm · ZXB-25M · plan</title>
+  <desc>Aligned millimeter geometry. The aperture axis is +X, to the right.
+        The top adjustment lever is on Z; the origin is the lower mounting axis.</desc>
+  <g stroke="#38526a" stroke-width="0.32" stroke-linejoin="round">
+    <rect x="-4.00" y="-22.00" width="8.00" height="44.00"
+          rx="0.38" fill="#dfe8f0"/>
+    <rect x="-2.19" y="-13.25" width="6.19" height="26.50"
+          rx="0.29" fill="#f3f7fa"/>
+    <path d="M 1.54 -18.94 V 18.94" stroke="#8196ab" stroke-width="0.26" fill="none"/>
+    <circle cx="-0.24" cy="0" r="1.51" fill="#91a5bb"/>
+  </g>
+</svg>

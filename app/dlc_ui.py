@@ -1,0 +1,190 @@
+"""DLC management and project dependency dialogs."""
+
+import sqlite3
+from pathlib import Path
+from xml.etree.ElementTree import ParseError
+from zipfile import BadZipFile
+
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
+from PySide6.QtWidgets import (
+    QDialog, QFileDialog, QHeaderView, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout,
+)
+
+from asset_library import identity
+from catalog_ui import USER_DATA, add_row, table
+from component_pack import load_pack
+from dlc_support import BUILTIN_PACK_ID, BUILTIN_PACK_NAME, dlc_name
+
+
+INSTALL_ERRORS = (OSError, ValueError, TypeError, KeyError, OverflowError, ImportError, RuntimeError,
+                  BadZipFile, ParseError, sqlite3.Error)
+
+
+def choose_dlc(catalog, parent, *, builtin_only=False):
+    title = "Install or Replace Built-in DLC" if builtin_only else "Install Component DLC"
+    filename, _ = QFileDialog.getOpenFileName(
+        parent, title, "", "Opticraft DLC (*.opticraft-dlc)",
+        options=QFileDialog.Option.DontUseNativeDialog,
+    )
+    if not filename:
+        return None
+    try:
+        pack = load_pack(Path(filename))
+        if builtin_only and identity(pack.manifest["pack_id"]) != BUILTIN_PACK_ID:
+            raise ValueError(f"Choose a built-in package with ID {BUILTIN_PACK_ID}.")
+        return pack.manifest, catalog.install_pack(pack)
+    except INSTALL_ERRORS as error:
+        QMessageBox.warning(parent, "Could Not Install DLC", str(error))
+        return None
+
+
+class DlcManager(QDialog):
+    changed = Signal()
+
+    def __init__(self, catalog, parent):
+        super().__init__(parent)
+        self.catalog = catalog
+        self.packages = {}
+        self.setWindowTitle("Manage DLCs")
+        self.resize(680, 415)
+        layout = QVBoxLayout(self)
+        install_actions = QHBoxLayout()
+        self.install = QPushButton("Install DLC…")
+        self.install.clicked.connect(self.install_package)
+        install_actions.addWidget(self.install)
+        self.replace_builtin = QPushButton("Install / Replace Built-in…")
+        self.replace_builtin.clicked.connect(lambda: self.install_package(builtin_only=True))
+        install_actions.addWidget(self.replace_builtin)
+        install_actions.addStretch()
+        layout.addLayout(install_actions)
+
+        self.listing = table(("DLC", "Package ID", "Status"))
+        header = self.listing.horizontalHeader()
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        self.listing.itemSelectionChanged.connect(self.update_actions)
+        layout.addWidget(self.listing, 1)
+
+        actions = QHBoxLayout()
+        self.toggle = QPushButton("Disable")
+        self.toggle.clicked.connect(self.toggle_package)
+        actions.addWidget(self.toggle)
+        self.remove = QPushButton("Remove DLC…")
+        self.remove.clicked.connect(self.remove_package)
+        actions.addWidget(self.remove)
+        actions.addStretch()
+        layout.addLayout(actions)
+
+        footer = QHBoxLayout()
+        self.status = QLabel()
+        self.status.setProperty("role", "secondary")
+        self.status.setWordWrap(True)
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
+        footer.addWidget(self.status, 1)
+        close = QPushButton("Close")
+        close.clicked.connect(self.accept)
+        footer.addWidget(close)
+        layout.addLayout(footer)
+        self.reload_packages()
+
+    def selected_pack(self):
+        item = self.listing.item(self.listing.currentRow(), 0)
+        return item.data(USER_DATA) if item is not None else None
+
+    def reload_packages(self, selected=None):
+        selected = selected or self.selected_pack() or BUILTIN_PACK_ID
+        self.packages = {BUILTIN_PACK_ID: None}
+        self.packages.update((row["pack_id"], row) for row in self.catalog.installed_packs())
+        with QSignalBlocker(self.listing):
+            self.listing.setRowCount(0)
+            for pack_id, package in self.packages.items():
+                name = dlc_name(pack_id, package["name"], package["publisher"]) if package else BUILTIN_PACK_NAME
+                status = ("Enabled" if package["enabled"] else "Disabled") if package else "Not installed"
+                add_row(self.listing, (name, pack_id, status), pack_id)
+                if pack_id == selected:
+                    self.listing.selectRow(self.listing.rowCount() - 1)
+        if self.listing.currentRow() < 0:
+            self.listing.selectRow(0)
+        self.update_actions()
+
+    def update_actions(self):
+        pack_id = self.selected_pack()
+        package = self.packages.get(pack_id)
+        self.toggle.setEnabled(package is not None)
+        self.toggle.setText("Disable" if package and package["enabled"] else "Enable")
+        self.remove.setEnabled(package is not None and pack_id != BUILTIN_PACK_ID)
+
+    def notify_change(self, pack_id, message):
+        self.reload_packages(pack_id)
+        self.status.setText(message)
+        self.changed.emit()
+
+    def install_package(self, *, builtin_only=False):
+        result = choose_dlc(self.catalog, self, builtin_only=builtin_only)
+        if result is None:
+            return
+        info, count = result
+        pack_id = identity(info["pack_id"])
+        name = dlc_name(pack_id, info.get("name"), info["publisher"])
+        message = f"Installed {name} · {count} models." if count else f"{name} is installed."
+        self.notify_change(pack_id, message)
+
+    def toggle_package(self):
+        pack_id = self.selected_pack()
+        package = self.packages.get(pack_id)
+        if package is None:
+            return
+        enabled = not package["enabled"]
+        try:
+            self.catalog.set_pack_enabled(pack_id, enabled)
+        except (ValueError, sqlite3.Error) as error:
+            QMessageBox.warning(self, "Could Not Change DLC Status", str(error))
+            return
+        name = dlc_name(pack_id, package["name"], package["publisher"])
+        self.notify_change(pack_id, f"{'Enabled' if enabled else 'Disabled'} {name}.")
+
+    def remove_package(self):
+        pack_id = self.selected_pack()
+        package = self.packages.get(pack_id)
+        if pack_id == BUILTIN_PACK_ID or package is None:
+            return
+        name = dlc_name(pack_id, package["name"], package["publisher"])
+        choice = QMessageBox.question(
+            self, "Remove DLC",
+            f"Remove {name} from Component Library?\n"
+            "Project references and local CAD changes will be kept.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No,
+        )
+        if choice != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            self.catalog.remove_pack(pack_id)
+        except (ValueError, sqlite3.Error) as error:
+            QMessageBox.warning(self, "Could Not Remove DLC", str(error))
+            return
+        self.notify_change(BUILTIN_PACK_ID, f"Removed {name} from Component Library.")
+
+
+class DlcRequirementsDialog(QDialog):
+    def __init__(self, missing, parent):
+        super().__init__(parent)
+        self.setWindowTitle("Project DLC Requirements")
+        self.resize(900, 360)
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel("Install or enable the following DLCs to restore the required models."))
+        self.listing = table(("DLC", "Status", "Required Models"))
+        self.listing.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        for name, status, parts in missing:
+            models = "\n".join(parts)
+            add_row(self.listing, (name, status, models))
+            self.listing.item(self.listing.rowCount() - 1, 2).setToolTip(models)
+        self.listing.resizeRowsToContents()
+        layout.addWidget(self.listing, 1)
+        actions = QHBoxLayout()
+        actions.addStretch()
+        manage = QPushButton("Manage DLCs…")
+        manage.clicked.connect(self.accept)
+        actions.addWidget(manage)
+        close = QPushButton("Continue")
+        close.clicked.connect(self.reject)
+        actions.addWidget(close)
+        layout.addLayout(actions)

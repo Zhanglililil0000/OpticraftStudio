@@ -1,0 +1,1005 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "category": "Shutters",
+      "spec_label": "SR475 Shutter",
+      "maker": "Stanford Research Systems",
+      "number": "SR475",
+      "symbol": "shutter",
+      "source": "components/shutters/sr475/reference/3DSR475.ply",
+      "mesh": "components/shutters/sr475/mesh.vtp",
+      "drawing": "components/shutters/sr475/top.svg",
+      "sha256": "e1e1b30337a15a0fca2606a1e26505096bfa21d857626981f9a967146aa8a48a",
+      "alignment": {
+        "anchor": [
+          0.0,
+          5.06,
+          -4.75
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Lens Mounts",
+      "spec_label": "CP33 Cage Plate",
+      "maker": "Thorlabs",
+      "number": "CP33",
+      "symbol": "lens",
+      "source": "components/lens-mounts/cp33/reference/CP33-Step.ply",
+      "mesh": "components/lens-mounts/cp33/mesh.vtp",
+      "drawing": "components/lens-mounts/cp33/top.svg",
+      "sha256": "e5e7ec534fd3d8358996d294ec4b2a0524e9ad6611040112af3a81856b38bbc5",
+      "alignment": {
+        "anchor": [
+          0,
+          0,
+          -20.32
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Rotation Mounts",
+      "spec_label": "CRM1T Cage Rotation Mount",
+      "maker": "Thorlabs",
+      "number": "CRM1T",
+      "symbol": "plate",
+      "source": "components/rotation-mounts/crm1t/reference/CRM1T-Step.ply",
+      "mesh": "components/rotation-mounts/crm1t/mesh.vtp",
+      "drawing": "components/rotation-mounts/crm1t/top.svg",
+      "sha256": "8bd4acdd08bc2997c015133cf733e8115ab6ddb52a5ceff82476ec32c0aa9799",
+      "alignment": {
+        "anchor": [
+          0,
+          0,
+          -22.4
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Mirror Mounts",
+      "spec_label": "DMM1 Mirror with Lab Column",
+      "maker": "Lab Custom",
+      "number": "DMM1_lab",
+      "symbol": "mirror",
+      "source": "components/mirror-mounts/dmm1-lab/reference/DMM1_lab.ply",
+      "mesh": "components/mirror-mounts/dmm1-lab/mesh.vtp",
+      "drawing": "components/mirror-mounts/dmm1-lab/top.svg",
+      "sha256": "b4b865e005eaaea7b82a1e9082974fe4c8247466888bff2191f715b2f771c754",
+      "alignment": {
+        "anchor": [
+          0,
+          0,
+          -25.4
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Irises",
+      "spec_label": "IDA12 Iris",
+      "maker": "Thorlabs",
+      "number": "IDA12",
+      "symbol": "aperture",
+      "source": "components/irises/ida12/reference/IDA12.ply",
+      "mesh": "components/irises/ida12/mesh.vtp",
+      "drawing": "components/irises/ida12/top.svg",
+      "sha256": "646a073c2a8aee611742e48ea02bd7d60b152777ce47eef32b7bc7f13d818e70",
+      "alignment": {
+        "anchor": [
+          0,
+          -12.83,
+          0
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Y"
+      }
+    },
+    {
+      "category": "Mirror Mounts",
+      "spec_label": "KM05 Mirror Mount",
+      "maker": "Thorlabs",
+      "number": "KM05",
+      "symbol": "mirror",
+      "source": "components/mirror-mounts/km05/reference/KM05.ply",
+      "mesh": "components/mirror-mounts/km05/mesh.vtp",
+      "drawing": "components/mirror-mounts/km05/top.svg",
+      "sha256": "122b7ca44a11987f698b3ed5d9f97d6d31dd15ac9987fad92cca75bd9f6b0832",
+      "alignment": {
+        "anchor": [
+          0,
+          0,
+          -14.73
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Mirror Mounts",
+      "spec_label": "KM100 Mirror Mount",
+      "maker": "Thorlabs",
+      "number": "KM100",
+      "symbol": "mirror",
+      "source": "components/mirror-mounts/km100/reference/KM100.ply",
+      "mesh": "components/mirror-mounts/km100/mesh.vtp",
+      "drawing": "components/mirror-mounts/km100/top.svg",
+      "sha256": "ff5526bac473a8392845ce504a5d1538863faf3264153a052761a6fc0388ac92",
+      "alignment": {
+        "anchor": [
+          0,
+          0,
+          -25.4
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Mounts",
+      "spec_label": "KM100PM Without Platform",
+      "maker": "Thorlabs",
+      "number": "KM100PM",
+      "symbol": "generic",
+      "source": "components/mounts/km100pm/reference/KM100PM_no_platform.ply",
+      "mesh": "components/mounts/km100pm/mesh.vtp",
+      "drawing": "components/mounts/km100pm/top.svg",
+      "sha256": "ae73a6129cbd6231501ccbc6fbc5c222f7a689de4ad59a52fe45eade7b72297e",
+      "alignment": {
+        "anchor": [
+          -18.51667434722185,
+          -10.340919017791748,
+          -7.3716206550598145
+        ],
+        "optical_point": [
+          -18.51667434722185,
+          -10.340919017791748,
+          18.861871480941772
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Mirror Mounts",
+      "spec_label": "KS1T Kinematic Mount",
+      "maker": "Thorlabs",
+      "number": "KS1T",
+      "symbol": "mirror",
+      "source": "components/mirror-mounts/ks1t/reference/KS1T.ply",
+      "mesh": "components/mirror-mounts/ks1t/mesh.vtp",
+      "drawing": "components/mirror-mounts/ks1t/top.svg",
+      "sha256": "06290c7f68b76b801c97f570d78c6971aff0da4e4ac335bc23be511997e4c3e8",
+      "alignment": {
+        "anchor": [
+          -23.452159523963928,
+          -0.11346054077148438,
+          -26.332162857055664
+        ],
+        "optical_point": [
+          -23.452159523963928,
+          -0.11346054077148438,
+          -0.08734321594238281
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Lens Mounts",
+      "spec_label": "LMR1 Lens Mount",
+      "maker": "Thorlabs",
+      "number": "LMR1",
+      "symbol": "lens",
+      "source": "components/lens-mounts/lmr1/reference/LMR1-Step.ply",
+      "mesh": "components/lens-mounts/lmr1/mesh.vtp",
+      "drawing": "components/lens-mounts/lmr1/top.svg",
+      "sha256": "bc898d0915e476fc258735fbce02e8e562a5a21c667a7d4de80edd5c17b8782e",
+      "alignment": {
+        "anchor": [
+          0,
+          0,
+          -22.1
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Choppers",
+      "spec_label": "MC2000B-EC Chopper Head",
+      "maker": "Thorlabs",
+      "number": "MC2000B-EC",
+      "symbol": "chopper",
+      "source": "components/choppers/mc2000b-ec/reference/MC2000B-EC-Chopper-Head-Step.ply",
+      "mesh": "components/choppers/mc2000b-ec/mesh.vtp",
+      "drawing": "components/choppers/mc2000b-ec/top.svg",
+      "sha256": "92adec4ce6c3742664f1a594ee1af9c7ab6be2ffa9b63e7a497694ec8be57d97",
+      "alignment": {
+        "anchor": [
+          0,
+          0,
+          -110.0141
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Mirror Mounts",
+      "spec_label": "MDI-HS Mirror Mount",
+      "maker": "Radiant Dyes",
+      "number": "MDI-HS-2-3030",
+      "symbol": "mirror",
+      "source": "components/mirror-mounts/mdi-hs-2-3030/reference/MDI-HS-2-3030.ply",
+      "mesh": "components/mirror-mounts/mdi-hs-2-3030/mesh.vtp",
+      "drawing": "components/mirror-mounts/mdi-hs-2-3030/top.svg",
+      "sha256": "7cac94dc2730bced6d41955c98196deed3526226f6c81ff0bfc75ac6cf7defaa",
+      "alignment": {
+        "anchor": [
+          -20.5,
+          2.35,
+          -26.5
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Mirror Mounts",
+      "spec_label": "M05 Mirror Mount",
+      "maker": "Newport",
+      "number": "M05",
+      "symbol": "mirror",
+      "source": "components/mirror-mounts/m05/reference/Newport-M05.ply",
+      "mesh": "components/mirror-mounts/m05/mesh.vtp",
+      "drawing": "components/mirror-mounts/m05/top.svg",
+      "sha256": "2ca9d8d47727fa300c1fdb604b1cc07f33fd0e0118b6eb0dd277e461fac80879",
+      "alignment": {
+        "anchor": [
+          -9.4,
+          0.0,
+          -12.66
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Fiber Couplers",
+      "spec_label": "Fiber Launcher and Adapter",
+      "maker": "Thorlabs",
+      "number": "PAF2-A4A + HCA3",
+      "symbol": "fiber",
+      "source": "components/fiber-couplers/paf2-a4a-hca3/reference/PAF2-A4A_on_HCA3.ply",
+      "mesh": "components/fiber-couplers/paf2-a4a-hca3/mesh.vtp",
+      "drawing": "components/fiber-couplers/paf2-a4a-hca3/top.svg",
+      "sha256": "81e2aadcceafabd9e3afea50299498a856027efd1efda4462375ee83cb01b87e",
+      "alignment": {
+        "anchor": [
+          0,
+          0,
+          -26.99
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Mirror Mounts",
+      "spec_label": "Polaris Half-Inch Mirror Mount",
+      "maker": "Thorlabs",
+      "number": "POLARIS-K05S1",
+      "symbol": "mirror",
+      "source": "components/mirror-mounts/polaris-k05s1/reference/POLARIS-K05S1.ply",
+      "mesh": "components/mirror-mounts/polaris-k05s1/mesh.vtp",
+      "drawing": "components/mirror-mounts/polaris-k05s1/top.svg",
+      "sha256": "f48532988620732508d5649be39b2d4e2dc606a3e27c95fea5e95bdd312ed627",
+      "alignment": {
+        "anchor": [
+          -4.2,
+          0.0,
+          -12.7
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Rotation Mounts",
+      "spec_label": "RSP05 Rotation Mount",
+      "maker": "Thorlabs",
+      "number": "RSP05",
+      "symbol": "plate",
+      "source": "components/rotation-mounts/rsp05/reference/RSP05.ply",
+      "mesh": "components/rotation-mounts/rsp05/mesh.vtp",
+      "drawing": "components/rotation-mounts/rsp05/top.svg",
+      "sha256": "b68d73540c3f4666c6722384dfe2e4eb00c68444a5b83c0c97509d27ca6ee5d3",
+      "alignment": {
+        "anchor": [
+          0,
+          0,
+          -13.98
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Rotation Mounts",
+      "spec_label": "RSP1 Rotation Mount",
+      "maker": "Thorlabs",
+      "number": "RSP1",
+      "symbol": "plate",
+      "source": "components/rotation-mounts/rsp1/reference/RSP1.ply",
+      "mesh": "components/rotation-mounts/rsp1/mesh.vtp",
+      "drawing": "components/rotation-mounts/rsp1/top.svg",
+      "sha256": "7c1fd6aa0f650a23d88a8f8da99b39dd85866751f8cef2457f4bcced981bf2a4",
+      "alignment": {
+        "anchor": [
+          0,
+          0,
+          -27.73
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Detectors",
+      "spec_label": "S121C Power Sensor",
+      "maker": "Thorlabs",
+      "number": "S121C",
+      "symbol": "detector",
+      "source": "components/detectors/s121c/reference/S121C-Step.ply",
+      "mesh": "components/detectors/s121c/mesh.vtp",
+      "drawing": "components/detectors/s121c/top.svg",
+      "sha256": "6873edad5aec11dbcda9240a52c2b60348b438f16d5d7cccc084c3fa2ce18be0",
+      "alignment": {
+        "anchor": [
+          6.349362329347059,
+          19.4164400100708,
+          -15.241483688354492
+        ],
+        "optical_point": [
+          6.349362329347059,
+          19.4164400100708,
+          -0.0014834403991699219
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Translation Stages",
+      "spec_label": "XR25P/M Left Micrometer",
+      "maker": "Thorlabs",
+      "number": "XR25P/M (left)",
+      "symbol": "translation_stage",
+      "source": "components/translation-stages/xr25p-m-left/reference/XR25P_M-Step-Left-Handed.ply",
+      "mesh": "components/translation-stages/xr25p-m-left/mesh.vtp",
+      "drawing": "components/translation-stages/xr25p-m-left/top.svg",
+      "sha256": "793b0023bcab67f774dba8b12ecf6f591a458dcc39836afb12ef1b0478e52b12",
+      "alignment": {
+        "anchor": [
+          0,
+          0,
+          -23.0
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Translation Stages",
+      "spec_label": "XR25P/M Right Micrometer",
+      "maker": "Thorlabs",
+      "number": "XR25P/M (right)",
+      "symbol": "translation_stage",
+      "source": "components/translation-stages/xr25p-m-right/reference/XR25P_M-Step-Right-Handed.ply",
+      "mesh": "components/translation-stages/xr25p-m-right/mesh.vtp",
+      "drawing": "components/translation-stages/xr25p-m-right/top.svg",
+      "sha256": "2bdfb510652dae3c4f2256591d380bc4d9462a59989a17ea23ab5439a75c48df",
+      "alignment": {
+        "anchor": [
+          0,
+          0,
+          -23.0
+        ],
+        "optical_point": [
+          0,
+          0,
+          0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Lightflow Mounts",
+      "spec_label": "LightFlow cagemount",
+      "maker": "LightFlow",
+      "number": "LF_cagemount",
+      "symbol": "generic",
+      "source": "components/lightflow-mounts/lf-cagemount/reference/LF_cagemount.ply",
+      "mesh": "components/lightflow-mounts/lf-cagemount/mesh.vtp",
+      "drawing": "components/lightflow-mounts/lf-cagemount/top.svg",
+      "sha256": "0e04bd3e59a0ef48588f7bb5a5093cb3285b008603da2f181e93ca8c61fe176e",
+      "alignment": {
+        "anchor": [
+          -0.002809286117553711,
+          -0.0030717849731445312,
+          -6.615227706981489E-14
+        ],
+        "optical_point": [
+          -0.002809286117553711,
+          -0.0030717849731445312,
+          -6.615227706981489E-14
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Lightflow Mounts",
+      "spec_label": "LightFlow halfinchpbsmount",
+      "maker": "LightFlow",
+      "number": "LF_halfinchpbsmount",
+      "symbol": "generic",
+      "source": "components/lightflow-mounts/lf-halfinchpbsmount/reference/LF_halfinchpbsmount.ply",
+      "mesh": "components/lightflow-mounts/lf-halfinchpbsmount/mesh.vtp",
+      "drawing": "components/lightflow-mounts/lf-halfinchpbsmount/top.svg",
+      "sha256": "bb4c9515ccacbbc255354ade4b993872d760626a6e955e7f7505806804e4e1b9",
+      "alignment": {
+        "anchor": [
+          0.004923343658447266,
+          -0.003025054931640625,
+          0.0
+        ],
+        "optical_point": [
+          0.004923343658447266,
+          -0.003025054931640625,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Lightflow Mounts",
+      "spec_label": "LightFlow IntraactionAOM-ATM",
+      "maker": "LightFlow",
+      "number": "LF_IntraactionAOM-ATM",
+      "symbol": "generic",
+      "source": "components/lightflow-mounts/lf-intraactionaom-atm/reference/LF_IntraactionAOM-ATM.ply",
+      "mesh": "components/lightflow-mounts/lf-intraactionaom-atm/mesh.vtp",
+      "drawing": "components/lightflow-mounts/lf-intraactionaom-atm/top.svg",
+      "sha256": "8d5bd31c77b0abdf6a8ca7631133089abbcac0f716bc7c8d810cfbfcfd6e9ceb",
+      "alignment": {
+        "anchor": [
+          0.0,
+          8.585172653198242,
+          0.0004356403078418225
+        ],
+        "optical_point": [
+          0.0,
+          8.585172653198242,
+          0.0004356403078418225
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Lightflow Mounts",
+      "spec_label": "LightFlow irismount",
+      "maker": "LightFlow",
+      "number": "LF_irismount",
+      "symbol": "generic",
+      "source": "components/lightflow-mounts/lf-irismount/reference/LF_irismount.ply",
+      "mesh": "components/lightflow-mounts/lf-irismount/mesh.vtp",
+      "drawing": "components/lightflow-mounts/lf-irismount/top.svg",
+      "sha256": "42d3bc252146eea9691ef9d9407cbef1513d2c00eef8e88be989c132c30afdc3",
+      "alignment": {
+        "anchor": [
+          -0.0025877952575683594,
+          -11.528732478618622,
+          1.960237527853792E-13
+        ],
+        "optical_point": [
+          -0.0025877952575683594,
+          -11.528732478618622,
+          1.960237527853792E-13
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Lightflow Mounts",
+      "spec_label": "LightFlow newport M05",
+      "maker": "LightFlow",
+      "number": "LF_newport_M05",
+      "symbol": "generic",
+      "source": "components/lightflow-mounts/lf-newport-m05/reference/LF_newport_M05.ply",
+      "mesh": "components/lightflow-mounts/lf-newport-m05/mesh.vtp",
+      "drawing": "components/lightflow-mounts/lf-newport-m05/top.svg",
+      "sha256": "644d6df26493df3ae5165831ac9315f6d9cae27e36c7c9da1f84429bd6f72b20",
+      "alignment": {
+        "anchor": [
+          -9.40479588508606,
+          -0.0034694671630859375,
+          0.0
+        ],
+        "optical_point": [
+          -9.40479588508606,
+          -0.0034694671630859375,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Lightflow Mounts",
+      "spec_label": "LightFlow polarismount",
+      "maker": "LightFlow",
+      "number": "LF_polarismount",
+      "symbol": "generic",
+      "source": "components/lightflow-mounts/lf-polarismount/reference/LF_polarismount.ply",
+      "mesh": "components/lightflow-mounts/lf-polarismount/mesh.vtp",
+      "drawing": "components/lightflow-mounts/lf-polarismount/top.svg",
+      "sha256": "48956cd85e17d8bd2de47659b7fd8cd73232f3076c17610af7da212e82cc5005",
+      "alignment": {
+        "anchor": [
+          -8.020076751708984,
+          0.0019750595092773438,
+          -0.0004805280768778175
+        ],
+        "optical_point": [
+          -8.020076751708984,
+          0.0019750595092773438,
+          -0.0004805280768778175
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Lightflow Mounts",
+      "spec_label": "LightFlow RSP05",
+      "maker": "LightFlow",
+      "number": "LF_RSP05",
+      "symbol": "generic",
+      "source": "components/lightflow-mounts/lf-rsp05/reference/LF_RSP05.ply",
+      "mesh": "components/lightflow-mounts/lf-rsp05/mesh.vtp",
+      "drawing": "components/lightflow-mounts/lf-rsp05/top.svg",
+      "sha256": "6eba98e6e6b0a2f5a44518238f94ec37202b0e5552412d8fe112149825cd572c",
+      "alignment": {
+        "anchor": [
+          -0.6441469192504883,
+          0.0041599273681640625,
+          0.0
+        ],
+        "optical_point": [
+          -0.6441469192504883,
+          0.0041599273681640625,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Lightflow Mounts",
+      "spec_label": "LightFlow SRSshutter-new",
+      "maker": "LightFlow",
+      "number": "LF_SRSshutter-new",
+      "symbol": "generic",
+      "source": "components/lightflow-mounts/lf-srsshutter-new/reference/LF_SRSshutter-new.ply",
+      "mesh": "components/lightflow-mounts/lf-srsshutter-new/mesh.vtp",
+      "drawing": "components/lightflow-mounts/lf-srsshutter-new/top.svg",
+      "sha256": "95df7dcec937bcb6a5855c3eed3b990cbf49959e14b203d1f4d67541934a4e4d",
+      "alignment": {
+        "anchor": [
+          0.0,
+          4.949999809265137,
+          1.8310546465727384E-06
+        ],
+        "optical_point": [
+          0.0,
+          4.949999809265137,
+          1.8310546465727384E-06
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Olego Mounts",
+      "spec_label": "Olego CP33",
+      "maker": "Olego",
+      "number": "Olego_CP33",
+      "symbol": "generic",
+      "source": "components/olego-mounts/olego-cp33/reference/Olego_CP33.ply",
+      "mesh": "components/olego-mounts/olego-cp33/mesh.vtp",
+      "drawing": "components/olego-mounts/olego-cp33/top.svg",
+      "sha256": "6634a904fe0202820b526ee6f7af002bfc13a77249a80c903019ce2ffa1ec3f7",
+      "alignment": {
+        "anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "optical_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Olego Mounts",
+      "spec_label": "Olego LMR1",
+      "maker": "Olego",
+      "number": "Olego_LMR1",
+      "symbol": "generic",
+      "source": "components/olego-mounts/olego-lmr1/reference/Olego_LMR1.ply",
+      "mesh": "components/olego-mounts/olego-lmr1/mesh.vtp",
+      "drawing": "components/olego-mounts/olego-lmr1/top.svg",
+      "sha256": "4c881ecafc6e144d24f852467f6f90f7d5525f8b6ad657c50707e0258c613f32",
+      "alignment": {
+        "anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "optical_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Olego Mounts",
+      "spec_label": "Olego M05",
+      "maker": "Olego",
+      "number": "Olego_M05",
+      "symbol": "generic",
+      "source": "components/olego-mounts/olego-m05/reference/Olego_M05.ply",
+      "mesh": "components/olego-mounts/olego-m05/mesh.vtp",
+      "drawing": "components/olego-mounts/olego-m05/top.svg",
+      "sha256": "3b85770218717ab88279b7d3322939f84915bde000e1e4238a3a656d147903da",
+      "alignment": {
+        "anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "optical_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Olego Mounts",
+      "spec_label": "Olego M05 0deg",
+      "maker": "Olego",
+      "number": "Olego_M05_0deg",
+      "symbol": "generic",
+      "source": "components/olego-mounts/olego-m05-0deg/reference/Olego_M05_0deg.ply",
+      "mesh": "components/olego-mounts/olego-m05-0deg/mesh.vtp",
+      "drawing": "components/olego-mounts/olego-m05-0deg/top.svg",
+      "sha256": "319c49dee0fe1a0c89fed235cc07273f101409b0b2aa4e5d91ab85449cfdb57a",
+      "alignment": {
+        "anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "optical_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Olego Mounts",
+      "spec_label": "Olego MDI HS",
+      "maker": "Olego",
+      "number": "Olego_MDI_HS",
+      "symbol": "generic",
+      "source": "components/olego-mounts/olego-mdi-hs/reference/Olego_MDI_HS.ply",
+      "mesh": "components/olego-mounts/olego-mdi-hs/mesh.vtp",
+      "drawing": "components/olego-mounts/olego-mdi-hs/top.svg",
+      "sha256": "63e4e0e88d626a6d1448ca7b260c4d5b65ab3028a914331ce1d331061cf38d69",
+      "alignment": {
+        "anchor": [
+          1.9073486328125E-06,
+          -9.5367431640625E-07,
+          0.0
+        ],
+        "optical_point": [
+          1.9073486328125E-06,
+          -9.5367431640625E-07,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Olego Mounts",
+      "spec_label": "Olego PBS 0.5in",
+      "maker": "Olego",
+      "number": "Olego_PBS_0.5in",
+      "symbol": "generic",
+      "source": "components/olego-mounts/olego-pbs-0-5in/reference/Olego_PBS_0.5in.ply",
+      "mesh": "components/olego-mounts/olego-pbs-0-5in/mesh.vtp",
+      "drawing": "components/olego-mounts/olego-pbs-0-5in/top.svg",
+      "sha256": "14a38e47a22798b08810129cbf62ac527e69bf03cf476b035dfa40013fc52fd6",
+      "alignment": {
+        "anchor": [
+          -4.76837158203125E-07,
+          0.0,
+          0.0
+        ],
+        "optical_point": [
+          -4.76837158203125E-07,
+          0.0,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Olego Mounts",
+      "spec_label": "Olego polaris 0.5inch mirror",
+      "maker": "Olego",
+      "number": "Olego_polaris_0.5inch_mirror",
+      "symbol": "generic",
+      "source": "components/olego-mounts/olego-polaris-0-5inch-mirror/reference/Olego_polaris_0.5inch_mirror.ply",
+      "mesh": "components/olego-mounts/olego-polaris-0-5inch-mirror/mesh.vtp",
+      "drawing": "components/olego-mounts/olego-polaris-0-5inch-mirror/top.svg",
+      "sha256": "bbcbeb9e0159fa43725aa57b167fce997efd4e9e9793fc950c6780f5ae5141c9",
+      "alignment": {
+        "anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "optical_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Olego Mounts",
+      "spec_label": "Olego RSP05",
+      "maker": "Olego",
+      "number": "Olego_RSP05",
+      "symbol": "generic",
+      "source": "components/olego-mounts/olego-rsp05/reference/Olego_RSP05.ply",
+      "mesh": "components/olego-mounts/olego-rsp05/mesh.vtp",
+      "drawing": "components/olego-mounts/olego-rsp05/top.svg",
+      "sha256": "82fcb5b50f58ccb9ac10d80adac2bb058ab7577560f10df489bea237b6101247",
+      "alignment": {
+        "anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "optical_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Olego Mounts",
+      "spec_label": "Olego SR475",
+      "maker": "Olego",
+      "number": "Olego_SR475",
+      "symbol": "generic",
+      "source": "components/olego-mounts/olego-sr475/reference/Olego_SR475.ply",
+      "mesh": "components/olego-mounts/olego-sr475/mesh.vtp",
+      "drawing": "components/olego-mounts/olego-sr475/top.svg",
+      "sha256": "29732f1945fbba96b53a7fd30b96155c88191cf2dabb895a71a542ed0aa1fa7f",
+      "alignment": {
+        "anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "optical_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Olego Mounts",
+      "spec_label": "Olego PD36A2 mount",
+      "maker": "Olego",
+      "number": "PD36A2_mount",
+      "symbol": "generic",
+      "source": "components/olego-mounts/pd36a2-mount/reference/PD36A2_mount.ply",
+      "mesh": "components/olego-mounts/pd36a2-mount/mesh.vtp",
+      "drawing": "components/olego-mounts/pd36a2-mount/top.svg",
+      "sha256": "0fd11357ac51d219d84ed986350159e76d09367db8e26e2bcb800fa9e497d937",
+      "alignment": {
+        "anchor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "optical_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Mount Hardware",
+      "spec_label": "insulationlayer",
+      "maker": "Lab Custom",
+      "number": "insulationlayer",
+      "symbol": "generic",
+      "source": "components/mount-hardware/insulationlayer/reference/insulationlayer.STL",
+      "mesh": "components/mount-hardware/insulationlayer/mesh.vtp",
+      "drawing": "components/mount-hardware/insulationlayer/top.svg",
+      "sha256": "cd2eda104e98253e81e191e811e2ee97160d79b0b83043854f3c781d5120eac3",
+      "alignment": {
+        "anchor": [
+          70.0,
+          3.5,
+          0.0
+        ],
+        "optical_point": [
+          70.0,
+          3.5,
+          0.0
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    },
+    {
+      "category": "Mount Hardware",
+      "spec_label": "Left D-Shaped Mirror Mount",
+      "maker": "Lab Custom",
+      "number": "Left D-Shaped Mirror Mount",
+      "symbol": "generic",
+      "source": "components/mount-hardware/left-d-shaped-mirror-mount/reference/Left D-Shaped Mirror Mount.STL",
+      "mesh": "components/mount-hardware/left-d-shaped-mirror-mount/mesh.vtp",
+      "drawing": "components/mount-hardware/left-d-shaped-mirror-mount/top.svg",
+      "sha256": "03375ca84ba5a6e7fd162c8b5798e8aa46b848834c7b59ef409e9c7dd44917f3",
+      "alignment": {
+        "anchor": [
+          4.786100942641497,
+          23.704289436340332,
+          1.534819631388018E-07
+        ],
+        "optical_point": [
+          4.786100942641497,
+          23.704289436340332,
+          1.534819631388018E-07
+        ],
+        "forward": "+X",
+        "up": "+Z"
+      }
+    }
+  ]
+}

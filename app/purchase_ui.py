@@ -1,0 +1,47 @@
+"""Editable project purchase details shared by the optic and mount panels."""
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import QFormLayout, QLineEdit, QPlainTextEdit, QWidget
+
+from purchase_part import PurchasePart
+
+
+class PropertyText(QPlainTextEdit):
+    editingFinished = Signal()
+
+    def focusOutEvent(self, event):
+        super().focusOutEvent(event)
+        if event.reason() != Qt.FocusReason.PopupFocusReason:
+            self.editingFinished.emit()
+
+
+class PurchaseFields(QWidget):
+    def __init__(self, *, schematic=False):
+        super().__init__()
+        form = QFormLayout(self)
+        form.setContentsMargins(0, 0, 0, 0)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        self.brand = QLineEdit()
+        self.number = QLineEdit()
+        self.parameters = PropertyText()
+        self.parameters.setTabChangesFocus(True)
+        self.parameters.setFixedHeight(62)
+        self.parameters.setPlaceholderText("Text shown on the schematic" if schematic else "Optional details")
+        form.addRow("Brand", self.brand)
+        form.addRow("Part Number", self.number)
+        form.addRow("Parameters", self.parameters)
+        self.editors = self.brand, self.number, self.parameters
+
+    def set_part(self, part):
+        part = part or PurchasePart()
+        if self.brand.text() != part.maker:
+            self.brand.setText(part.maker)
+        if self.number.text() != part.number:
+            self.number.setText(part.number)
+        if self.parameters.toPlainText() != part.parameters:
+            self.parameters.setPlainText(part.parameters)
+
+    def value(self):
+        return PurchasePart(self.brand.text().strip(), self.number.text().strip(),
+                            specifications=self.parameters.toPlainText().strip())
