@@ -2,6 +2,8 @@
 
 | 需要确定的问题 | 文档 |
 | --- | --- |
+| 基础版清理、归档与发布边界 | [文件清理清单](baseline-cleanup.md) |
+| 笼式、光纤、立体光路与光束模拟 | [后续开发计划](roadmap.md) |
 | Layout 与 3D 的实现顺序和验收条件 | [Layout 与 3D 开发方案](layout-3d-plan.md) |
 | 台面功能标准与基础 DLC 的几何标定 | [台面工作流与模型标定](layout-workflow.md) |
 | 草图、台面和三维视图各自负责什么，修改如何同步 | [程序设计规则](program-design.md) |

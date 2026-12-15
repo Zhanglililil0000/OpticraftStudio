@@ -18,10 +18,9 @@ The distributable application includes `start.cmd`, `app/`, `assets/` and the Op
 | Maintenance | Read-only layout, component search / selection, named measurement points, append-only average power and pulse energy history. |
 | Persistence | Project records open independently of the global catalog. CAD geometry resolves through the local catalog by brand and part number. Missing geometry falls back to a visible proxy. |
 
-## Next development sequence
+## Current development plan
 
-1. Add optic and mount slots, mechanical compatibility rules and a calibrated mirror assembly.
-2. Add project-level model revision selection and verify older projects with missing DLCs.
+See the [roadmap and architecture review](docs/roadmap.md) and [baseline cleanup inventory](docs/baseline-cleanup.md). The workflow table above and dated entries below are historical checkpoints. The current operating instructions are in the [user guide](docs/user-guide.md).
 
 ## Verification targets
 

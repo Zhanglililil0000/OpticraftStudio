@@ -56,6 +56,7 @@ py -3.13 -m venv .venv
 - [完整操作指南](docs/user-guide.md)涵盖快捷键、平移台、光路长度、工程图、采购信息和维护记录。
 - [DLC 制作指南](docs/dlc-authoring.md)介绍如何用 `start_dlc_editor.cmd` 制作模型包。
 - [开发文档](docs/README.md)和[代码目录](docs/user-guide.md#目录)介绍模块分工、设计与验收标准。
+- [后续开发计划](docs/roadmap.md)与[基础版文件清理清单](docs/baseline-cleanup.md)供维护者查阅。
 
 在项目根目录运行回归测试。调试新元件库时，可用第二条命令指定一个新的数据库文件并跳过内置包安装。`--empty` 不会清空已有数据库。
 
