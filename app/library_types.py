@@ -67,6 +67,16 @@ class PartType(NamedTuple):
 
 
 PART_TYPES = {
+    "optics.filter": PartType("Filter", "Filters", "filter"),
+    "optics.convex_mirror": PartType("Convex Mirror", "Mirrors", "convex_mirror"),
+    "optics.concave_mirror": PartType("Concave Mirror", "Mirrors", "concave_mirror"),
+    "optics.roof_mirror": PartType("Hollow Roof Mirror", "Retroreflectors", "roof_mirror"),
+    "optics.parabolic_mirror": PartType("Parabolic Mirror", "Mirrors", "parabolic_mirror"),
+    "optics.right_angle_prism": PartType("Right-Angle Prism Reflector", "Retroreflectors", "right_angle_prism"),
+    "optics.prism": PartType("Prism", "Prisms", "prism"),
+    "optics.window": PartType("Optical Window", "Windows", "window"),
+    "optics.cylindrical_lens": PartType("Cylindrical Lens", "Lenses", "cylindrical_lens"),
+    "optics.mask": PartType("Mask", "Masks", "mask"),
     "optics.mirror": PartType("Mirror", "Mirrors", "mirror"),
     "optics.lens": PartType("Lens", "Lenses", "lens"),
     "optics.beam_splitter": PartType("Beam Splitter", "Beam Splitters", "splitter"),
@@ -90,6 +100,7 @@ PART_TYPES = {
     "general.beam_entry": PartType("Beam Entry", "Beam Entries", "beam_entry"),
     "optomechanics.translation_stage": PartType("Translation Stage", "Translation Stages", "translation_stage"),
     "optomechanics.mirror_mount": PartType("Mirror Mount", "Mirror Mounts", None),
+    "optomechanics.platform": PartType("Optical Platform", "Optical Platforms", None),
     "optomechanics.lens_mount": PartType("Lens Mount", "Lens Mounts", None),
     "optomechanics.rotation_mount": PartType("Rotation Mount", "Rotation Mounts", None),
     "optomechanics.component": PartType("Other Optomechanics", "Other Optomechanics", None),
@@ -99,13 +110,21 @@ PART_TYPES = {
 
 SCHEMATIC_GROUPS = {
     "Sources and Detection": ("source", "beam_entry", "detector", "beam_dump", "fiber"),
-    "Beam Optics": ("lens", "mirror", "splitter", "pbs", "hwp", "qwp", "plate", "aperture", "grating", "cvbg",
-                    "aom", "shutter", "chopper"),
+    "Mirrors and Retroreflectors": ("mirror", "convex_mirror", "concave_mirror", "parabolic_mirror",
+                                    "roof_mirror", "right_angle_prism"),
+    "Lenses, Filters and Windows": ("lens", "cylindrical_lens", "window", "filter"),
+    "Prisms and Gratings": ("prism", "grating", "cvbg"),
+    "Splitting and Polarization": ("splitter", "pbs", "hwp", "qwp", "plate"),
+    "Beam Control": ("aperture", "mask", "aom", "shutter", "chopper"),
     "Samples and Stages": ("crystal", "nonlinear_crystal", "cuvette", "translation_stage", "generic"),
 }
 TYPES_BY_SYMBOL = {definition.symbol: key for key, definition in PART_TYPES.items() if definition.symbol is not None}
+MOUNTABLE_MIRRORS = {"mirror", "convex_mirror", "concave_mirror"}
+PLATFORM_OPTICS = {"prism", "splitter", "pbs", "roof_mirror", "right_angle_prism", "crystal", "nonlinear_crystal"}
 MOUNT_TYPES_BY_SYMBOL = {
-    "mirror": "optomechanics.mirror_mount",
+    **dict.fromkeys(PLATFORM_OPTICS, "optomechanics.platform"),
+    "filter": "optomechanics.lens_mount",
+    **dict.fromkeys(MOUNTABLE_MIRRORS, "optomechanics.mirror_mount"),
     "lens": "optomechanics.lens_mount",
     "plate": "optomechanics.rotation_mount",
     "hwp": "optomechanics.rotation_mount",
@@ -120,7 +139,8 @@ def optic_type_matches_symbol(type_id, symbol):
 
 TYPE_GROUPS = {
     "Sources and Detection": tuple(TYPES_BY_SYMBOL[symbol] for symbol in SCHEMATIC_GROUPS["Sources and Detection"]),
-    "Beam Optics": tuple(TYPES_BY_SYMBOL[symbol] for symbol in SCHEMATIC_GROUPS["Beam Optics"]),
+    "Beam Optics": tuple(TYPES_BY_SYMBOL[symbol] for group, symbols in SCHEMATIC_GROUPS.items()
+                         if group not in ("Sources and Detection", "Samples and Stages") for symbol in symbols),
     "Samples and General": tuple(TYPES_BY_SYMBOL[symbol] for symbol in SCHEMATIC_GROUPS["Samples and Stages"]
                                  if symbol != "translation_stage"),
     "Optomechanics": tuple(key for key in PART_TYPES if key.startswith("optomechanics.")),

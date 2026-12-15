@@ -8,11 +8,24 @@ from PySide6.QtWidgets import QLabel, QLineEdit, QPushButton, QTreeWidget, QTree
 
 from catalog import normalize
 from catalog_ui import USER_DATA, heading
-from dlc_support import preferred_dlc_model
+from dlc_support import BUILTIN_PACK_ID, preferred_dlc_model
 from library_types import SCHEMATIC_GROUPS as GROUPS
 from library_types import TYPES_BY_SYMBOL
 from schematic_drag import start_component_drag
-from schematic_symbols import SYMBOLS, category_icon
+from schematic_symbols import SEARCH_ALIASES, SYMBOLS, category_icon
+
+
+# Palette shortcuts select actual CAD variants without creating new optical types.
+VARIANTS = {
+    "opticraftstudio.defaults.plano-convex-lens-1inch": ("Lens (1 inch)", "一英寸 1寸"),
+    "opticraftstudio.defaults.plano-convex-lens-2inch": ("Lens (2 inch)", "两英寸 二英寸 两寸 2寸 50.8"),
+    "opticraftstudio.defaults.cylindrical-lens": ("Cylindrical Lens (V)", "竖直 竖放"),
+    "opticraftstudio.defaults.cylindrical-lens-horizontal": ("Cylindrical Lens (H)", "水平 横放"),
+}
+
+
+def variant_info(model):
+    return VARIANTS.get(model.part_id) if model.pack_id == BUILTIN_PACK_ID else None
 
 
 class PaletteTree(QTreeWidget):
@@ -96,18 +109,29 @@ class ComponentPalette(QWidget):
     def refresh_symbols(self, query):
         previous = self.selected_symbol()
         tokens = [token for word in query.split() if (token := normalize(word))]
-        first = selected = None
+        search = normalize(query)
+        first = selected = exact = None
         self.tree.blockSignals(True)
         self.tree.clear()
-        titles = {key: model.component_kind.name if model.component_kind else SYMBOLS[key][0]
-                  for key, model in self.models.items()}
+        titles = {}
+        for key, model in self.models.items():
+            variant = variant_info(model)
+            if variant:
+                titles[key] = variant[0]
+            else:
+                titles[key] = model.component_kind.name if model.component_kind else SYMBOLS[key][0]
         counts = Counter(normalize(title) for title in titles.values())
         for title, symbols in GROUPS.items():
             matches = []
             for key, model in self.models.items():
-                symbol = model.symbol if model.component_kind else key
-                text = normalize(" ".join((key, titles[key], model.spec_label, model.pack_name)))
-                if symbol in symbols and all(token in text for token in tokens):
+                symbol = model.symbol if model.component_kind or variant_info(model) else key
+                if symbol not in symbols:
+                    continue
+                aliases = SEARCH_ALIASES.get(symbol, "")
+                variant = variant_info(model)
+                hint = variant[1] if variant else ""
+                text = normalize(" ".join((key, titles[key], model.spec_label, model.pack_name, aliases, hint)))
+                if all(token in text for token in tokens):
                     matches.append((key, model, symbol))
             if not matches:
                 continue
@@ -129,9 +153,13 @@ class ComponentPalette(QWidget):
                 item.setSizeHint(0, QSize(0, 30))
                 if first is None:
                     first = item
+                if tokens and exact is None and search in (normalize(titles[key]), normalize(SEARCH_ALIASES.get(symbol, ""))):
+                    exact = item
                 if key == previous:
                     selected = item
             group.setExpanded(bool(tokens) or title in self.groups_open)
+        if exact is not None:
+            selected = exact
         if selected is None and tokens:
             selected = first
         if selected is not None and selected.parent().isExpanded():
@@ -148,6 +176,9 @@ class ComponentPalette(QWidget):
         models = self.catalog.drawing_models() if self.catalog is not None else ()
         defaults = tuple(model for model in models if model.component_kind is None)
         self.models = {key: model for key in TYPES_BY_SYMBOL if (model := preferred_dlc_model(defaults, key)) is not None}
+        for model in defaults:
+            if variant_info(model) and model != self.models.get(model.symbol):
+                self.models[model.part_id] = model
         custom = sorted((model for model in models if model.component_kind and model.symbol),
                         key=lambda model: (model.component_kind.name.casefold(), model.pack_id, model.spec_label.casefold()))
         for model in custom:
@@ -163,7 +194,7 @@ class ComponentPalette(QWidget):
             return None
         if model.component_kind is not None:
             return {**model.snapshot(), "symbol": model.symbol, "component_kind": model.component_kind}
-        return {**model.snapshot(), "symbol": key}
+        return {**model.snapshot(), "symbol": model.symbol if variant_info(model) else key}
 
     def drag_current(self):
         if snapshot := self.snapshot():

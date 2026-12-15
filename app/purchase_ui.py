@@ -27,7 +27,10 @@ class PurchaseFields(QWidget):
         self.parameters = PropertyText()
         self.parameters.setTabChangesFocus(True)
         self.parameters.setFixedHeight(62)
-        self.parameters.setPlaceholderText("Text shown on the schematic" if schematic else "Optional details")
+        self.parameters.setPlaceholderText("Optional details")
+        if schematic:
+            self.number.setToolTip("View > Schematic Labels > Part Number")
+            self.parameters.setToolTip("View > Schematic Labels > Parameters")
         form.addRow("Brand", self.brand)
         form.addRow("Part Number", self.number)
         form.addRow("Parameters", self.parameters)

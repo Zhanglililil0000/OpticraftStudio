@@ -6,7 +6,7 @@ from sqlite3 import Row
 import numpy as np
 
 from cad_assets import Alignment, place_points
-from library_types import model_key
+from library_types import MOUNTABLE_MIRRORS, model_key
 from mirror_assembly import (OPTICAL_PORT_FRAMES, MountModel, assembly_fit, geometry_parameters,
                              metadata_for, positive_number, source_frame)
 from placement_geometry import mounting_origin
@@ -111,7 +111,7 @@ def resolve_geometry(part, assets):
                 return ComponentGeometry(bodies, (0., 0., 0.), stage_travel=travel,
                                          stage_deck_mm=height if positive_number(height) else None)
             return ComponentGeometry(optic_only, optical_point, "Stage travel requires the calibrated DLC mesh.")
-    surface = source_frame(optic.asset, "reflecting_surface") if optic is not None and symbol == "mirror" else None
+    surface = source_frame(optic.asset, "reflecting_surface") if optic is not None and symbol in MOUNTABLE_MIRRORS else None
     if surface is not None:
         optical_point = tuple(optic.transform(surface[0]))
     if part.mount is None:
@@ -128,7 +128,7 @@ def resolve_geometry(part, assets):
         return ComponentGeometry((mount,), None, note)
     seat = source_frame(mount.asset, "optic_seat")
     back_face = source_frame(optic.asset, "back_face")
-    if seat is None or back_face is None or (symbol == "mirror" and surface is None):
+    if seat is None or back_face is None or (symbol in MOUNTABLE_MIRRORS and surface is None):
         return ComponentGeometry((mount,), None, "The selected CAD files need calibrated assembly faces.")
 
     seat_point, seat_normal, seat_up = seat

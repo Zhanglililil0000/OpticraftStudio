@@ -14,6 +14,8 @@ from PySide6.QtGui import QActionGroup, QKeySequence, QSurfaceFormat, QUndoStack
 from PySide6.QtWidgets import (QApplication, QFileDialog, QLabel, QMainWindow, QMessageBox, QProgressDialog,
                                QPushButton, QStyle, QTabWidget, QToolBar, QToolButton)
 
+from reflectors import RETROREFLECTORS
+from schematic_marks import MarkItem
 from appearance import apply_appearance
 from beam_path_ui import BeamPathsDialog
 from beam_ui import BeamItem, beam_style
@@ -49,6 +51,7 @@ class MainWindow(QMainWindow):
         self.catalog = catalog
         self.project = Project()
         self.path = None
+        self.mark_items = {}
         self.items = {}
         self.beam_items = {}
         self.beam_source = None
@@ -105,6 +108,9 @@ class MainWindow(QMainWindow):
         self.rotate_action = edit_menu.addAction("Rotate Symbol 45°", QKeySequence("R"), self.rotate_selection)
         self.reverse_action = edit_menu.addAction("Reverse Beam", self.reverse_beam)
 
+        self.text_action = edit_menu.addAction("Text Box", lambda: self.begin_mark("text"))
+        self.box_action = edit_menu.addAction("Dashed Box", lambda: self.begin_mark("box"))
+
         view_menu = self.menuBar().addMenu("&View")
         parts_action = view_menu.addAction("Parts List…", self.show_parts_list)
         view_menu.addSeparator()
@@ -122,6 +128,13 @@ class MainWindow(QMainWindow):
         overview_action = view_menu.addAction("Schematic Overview")
         overview_action.setCheckable(True)
         overview_action.setChecked(True)
+        self.label_menu = view_menu.addMenu("Schematic Labels")
+        self.show_part_number = self.label_menu.addAction("Part Number")
+        self.show_parameters = self.label_menu.addAction("Parameters")
+        for action in (self.show_part_number, self.show_parameters):
+            action.setCheckable(True)
+            action.setChecked(action is self.show_part_number)
+            action.toggled.connect(self.refresh_label_display)
 
         layout_menu = self.menuBar().addMenu("&Layout")
         self.arrange_action = layout_menu.addAction("Arrange from Schematic", self.arrange_layout)
@@ -151,6 +164,7 @@ class MainWindow(QMainWindow):
 
         self.schematic = SchematicWorkspace(catalog)
         canvas = self.schematic.canvas
+        canvas.markChanged.connect(self.change_mark)
         for action in (self.cut_action, self.copy_action, self.paste_action,
                        self.duplicate_action, self.select_all_action, self.delete_action, self.connect_action,
                        self.rotate_action, self.fit_action, self.zoom_in, self.zoom_out):
@@ -270,7 +284,9 @@ class MainWindow(QMainWindow):
         for action, icon in ((self.undo_action, "SP_ArrowBack"), (self.redo_action, "SP_ArrowForward")):
             action.setIcon(self.style().standardIcon(getattr(QStyle.StandardPixmap, icon)))
             toolbar.widgetForAction(action).setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
-        schematic = self.add_toolbar_group(toolbar, ((self.select_action, "Select"), (self.connect_action, "Beam")))
+        schematic = self.add_toolbar_group(toolbar, (
+            (self.select_action, "Select"), (self.connect_action, "Beam"),
+            (self.text_action, "Text"), (self.box_action, "Dashed Box")))
         wavelength_label = QLabel("New Beam")
         wavelength_label.setBuddy(self.schematic.wavelength)
         self.schematic.wavelength.setAccessibleName("New Beam Wavelength")
@@ -454,6 +470,7 @@ class MainWindow(QMainWindow):
         self.schematic.canvas.cancel_drag()
         with QSignalBlocker(self.schematic.scene):
             self.schematic.scene.clear()
+        self.mark_items.clear()
         self.items.clear()
         self.beam_items.clear()
         self.project = project
@@ -475,6 +492,14 @@ class MainWindow(QMainWindow):
     def refresh_schematic(self, selection, skipped_placements=()):
         scene = self.schematic.scene
         with QSignalBlocker(scene):
+            for key in self.mark_items.keys() - self.project.marks.keys():
+                scene.removeItem(self.mark_items.pop(key))
+            for key, mark in self.project.marks.items():
+                if key not in self.mark_items:
+                    self.mark_items[key] = MarkItem(mark)
+                    scene.addItem(self.mark_items[key])
+                elif self.mark_items[key].mark != mark:
+                    self.mark_items[key].set_mark(mark)
             for key in self.items.keys() - self.project.components.keys():
                 scene.removeItem(self.items.pop(key))
             for key, part in self.project.components.items():
@@ -500,25 +525,46 @@ class MainWindow(QMainWindow):
         if skipped_placements:
             self.statusBar().showMessage("Restored components whose original positions are outside the current table were left unplaced.", 7000)
 
+    def begin_mark(self, mode):
+        self.cancel_drawing()
+        canvas = self.schematic.canvas
+        canvas.scene().clearSelection()
+        canvas.mark_tool.mode = mode
+        canvas.reset_pointer()
+        canvas.setFocus()
+        self.statusBar().showMessage("Click to place text. Esc to cancel." if mode == "text" else
+                                     "Drag to draw a dashed box. Esc to cancel.")
+        self.update_selection()
+
+    def change_mark(self, mark):
+        self.commit_schematic("Edit Annotation", marks={**self.project.marks, mark.id: mark},
+                              selection=((), ()))
+        self.mark_items[mark.id].setSelected(True)
+        self.schematic.canvas.setFocus()
+
+    def selected_marks(self):
+        return {item.mark.id for item in self.schematic.scene.selectedItems() if isinstance(item, MarkItem)}
+
     def selected_ids(self):
         selected = self.schematic.scene.selectedItems()
         return (tuple(item.part.id for item in selected if isinstance(item, ComponentItem)),
                 tuple(item.beam.id for item in selected if isinstance(item, BeamItem)))
 
-    def commit_schematic(self, description, *, components=None, beams=None, selection=None, orient=False):
+    def commit_schematic(self, description, *, components=None, beams=None, selection=None, orient=False, marks=None):
         if components is None:
             components = self.project.components
         if beams is None:
             beams = self.project.beams
         if orient:
             components = orient_schematic_edit(self.project, components, beams)
-        if components == self.project.components and beams == self.project.beams:
+        optics_changed = components != self.project.components or beams != self.project.beams
+        if not optics_changed and (marks is None or marks == self.project.marks):
             return
         before = self.selected_ids()
         self.project_history.push(SchematicEdit(
             self.project, description, components, beams,
             (before, before if selection is None else selection), self.refresh_schematic,
-            aim=self.layout_workspace.aim_project,
+            aim=self.layout_workspace.aim_project if optics_changed else None, marks=marks,
         ))
 
     def step_history(self, *, redo=False):
@@ -624,6 +670,8 @@ class MainWindow(QMainWindow):
         editing = schematic_active and not drawing
         one_component = editing and len(components) == 1 and not beams
         one_beam = editing and len(beams) == 1 and not components
+        self.text_action.setEnabled(schematic_active)
+        self.box_action.setEnabled(schematic_active)
         self.select_action.setEnabled(schematic_active)
         self.select_action.setChecked(editing)
         self.connect_action.setEnabled(schematic_active and len(self.items) >= 2)
@@ -637,11 +685,11 @@ class MainWindow(QMainWindow):
         self.schematic.snap.setEnabled(schematic_active)
         for action in (self.cut_action, self.copy_action, self.duplicate_action, self.rotate_action):
             action.setEnabled(editing and bool(components))
-        self.delete_action.setEnabled(editing and bool(components or beams))
+        self.delete_action.setEnabled(editing and bool(components or beams or self.selected_marks()))
         self.component_properties_action.setEnabled(one_component)
         self.beam_properties_action.setEnabled(one_beam)
         self.reverse_action.setEnabled(one_beam)
-        self.select_all_action.setEnabled(editing and bool(self.items))
+        self.select_all_action.setEnabled(editing and bool(self.items or self.mark_items))
         editing_project = self.tabs.currentWidget() is not self.maintenance_workspace
         self.undo_action.setEnabled(editing_project and self.project_history.canUndo())
         self.redo_action.setEnabled(editing_project and self.project_history.canRedo())
@@ -651,7 +699,7 @@ class MainWindow(QMainWindow):
         export_target = "Layout" if layout_active else "Schematic"
         for action, extension in ((self.export_png, "PNG"), (self.export_svg, "SVG")):
             action.setText(f"Export {export_target} {extension}…")
-            action.setEnabled(layout_active or (editing and bool(self.items)))
+            action.setEnabled(layout_active or (editing and bool(self.items or self.mark_items)))
         self.paste_action.setEnabled(editing)
         self.schematic.inspector.show_selection(
             self.project.components[components[0]] if one_component else None,
@@ -670,6 +718,7 @@ class MainWindow(QMainWindow):
         browser_action.setEnabled(schematic_active)
         grid_action.setEnabled(schematic_active)
         overview_action.setEnabled(schematic_active)
+        self.label_menu.setEnabled(schematic_active)
         self.drawing_hint.setText(SCHEMATIC_HINT if schematic_active else "")
         self.refresh_active_workspace()
         self.update_selection()
@@ -705,7 +754,7 @@ class MainWindow(QMainWindow):
 
     def select_all(self):
         with QSignalBlocker(self.schematic.scene):
-            for item in (*self.items.values(), *self.beam_items.values()):
+            for item in (*self.items.values(), *self.beam_items.values(), *self.mark_items.values()):
                 item.setSelected(True)
         self.update_selection()
 
@@ -731,6 +780,8 @@ class MainWindow(QMainWindow):
 
     def cut_selection(self):
         if self.copy_selection():
+            for key in self.selected_marks():
+                self.mark_items[key].setSelected(False)
             self.delete_components()
 
     def paste_selection(self):
@@ -779,8 +830,10 @@ class MainWindow(QMainWindow):
         kept_components = {key: part for key, part in self.project.components.items() if key not in components}
         kept_beams = {key: beam for key, beam in self.project.beams.items()
                       if key not in beams and beam.source not in components and beam.target not in components}
-        self.commit_schematic("Delete Selection", components=kept_components, beams=kept_beams, selection=((), ()),
-                              orient=True)
+        removed = self.selected_marks()
+        marks = {key: mark for key, mark in self.project.marks.items() if key not in removed}
+        self.commit_schematic("Delete Selection", components=kept_components, beams=kept_beams,
+                              selection=((), ()), orient=bool(components or beams), marks=marks)
 
     def move_selection(self, positions):
         components = self.project.components.copy()
@@ -871,7 +924,16 @@ class MainWindow(QMainWindow):
         for pair, items in groups.items():
             forward = [item for item in items if item.beam.source == pair[0]]
             reverse = [item for item in items if item.beam.source == pair[1]]
-            if forward and reverse:
+            separate_ports = any(self.items[key].key in RETROREFLECTORS for key in pair)
+            if separate_ports:
+                # Never average the two ports, even on a reciprocal connection.
+                for direction in (forward, reverse):
+                    for index, item in enumerate(direction):
+                        item.shared_path = False
+                        item.offset = (index - (len(direction) - 1) / 2) * 36
+                        item.arrow_fraction = 0.55
+                        item.update_geometry()
+            elif forward and reverse:
                 for direction in (forward, reverse):
                     for index, item in enumerate(direction):
                         item.shared_path = True
@@ -889,24 +951,30 @@ class MainWindow(QMainWindow):
         self.refresh_beam_paths()
 
     def update_incident_beams(self, part_id):
-        affected = {part_id}
         for item in self.beam_items.values():
             if part_id in (item.beam.source, item.beam.target):
                 item.update_geometry()
-                affected.update((item.beam.source, item.beam.target))
-        self.position_component_labels(affected)
+        # Moving one symbol can displace labels on unrelated branches.
+        self.position_component_labels()
 
-    def position_component_labels(self, affected=None):
-        keys = self.items.keys() if affected is None else self.items.keys() & affected
-        strokes = {key: [] for key in keys}
+    def refresh_label_display(self):
+        self.position_component_labels()
+        self.schematic.canvas.update_extent()
+
+    def position_component_labels(self):
+        strokes = {key: [] for key in self.items}
         for item in self.beam_items.values():
             endpoints = strokes.keys() & (item.beam.source, item.beam.target)
             if endpoints and not item.trace.isEmpty():
                 shape = item.shape()
                 for key in endpoints:
                     strokes[key].append(shape)
-        for key, beam_strokes in strokes.items():
-            self.items[key].position_labels(beam_strokes)
+        occupied = [item.mapRectToScene(item.body.boundingRect()) for item in self.items.values()]
+        number = self.show_part_number.isChecked()
+        parameters = self.show_parameters.isChecked()
+        for key, item in self.items.items():
+            item.set_label_details(number, parameters)
+            occupied.append(item.position_labels(strokes[key], occupied))
 
     def edit_selected_component(self):
         selected, _ = self.selected_ids()

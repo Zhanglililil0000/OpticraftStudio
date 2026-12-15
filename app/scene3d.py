@@ -84,6 +84,10 @@ HOUSING = Material("#3b4651", 0.12, 0.48)
 METAL = Material("#95a6b5", 0.4, 0.38)
 STAGE_BASE = Material("#4b5560", 0.52, 0.39)
 MIRROR = Material("#c8d8df", 0.55, 0.15)
+PRISM = Material("#86c9e7", 0.02, 0.10, 0.43)
+WINDOW = Material("#b5e7f1", 0.0, 0.08, 0.31)
+FILTER = Material("#128679", 0.04, 0.16, 0.69)
+GRATING = Material("#c4cbd4", 0.38, 0.22, anisotropy=0.65)
 GLASS = Material("#91c7d7", 0.0, 0.17, 0.58)
 COLORED = Material("#e2eaf0", 0.05, 0.37)
 PLACED_OPTICS = False
@@ -126,16 +130,25 @@ def enable_studio_reflections(renderer):
 
 
 def piece_material(part, piece, mesh):
+    symbol = component_symbol(part) if piece.model is part else None
+    return model_material(symbol, mesh, seated=piece.seated, stage_base=piece.stage_group == 0)
+
+
+def model_material(symbol, mesh, *, seated=False, stage_base=False):
+    """Keep library and assembled previews consistent, preserving supplied CAD colours."""
     if face_colors(mesh) is not None:
-        return COLORED
-    if piece.model is not part:
-        return HOUSING
-    symbol = component_symbol(part)
-    if piece.stage_group == 0:
+        return GRATING if symbol == "grating" else COLORED
+    if stage_base:
         return STAGE_BASE
-    if symbol == "mirror":
+    if symbol in {"mirror", "convex_mirror", "concave_mirror", "parabolic_mirror", "roof_mirror"}:
         return MIRROR
-    if piece.seated or symbol in {"lens", "pbs", "splitter", "crystal", "nonlinear_crystal"}:
+    if symbol in {"prism", "right_angle_prism"}:
+        return PRISM
+    if symbol == "filter":
+        return FILTER
+    if symbol == "window":
+        return WINDOW
+    if seated or symbol in {"lens", "cylindrical_lens", "pbs", "splitter", "crystal", "nonlinear_crystal"}:
         return GLASS
     if symbol in {"translation_stage", "cvbg", "grating"}:
         return METAL

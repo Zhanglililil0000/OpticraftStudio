@@ -12,6 +12,8 @@ from PySide6.QtWidgets import (
 
 from beam_ui import BeamItem, beam_style, parse_wavelength
 from project import SCHEMATIC_CARD_SIZE
+from reflectors import RETROREFLECTORS, RETURN_PITCH_MM
+from schematic_marks import MarkItem, MarkTool
 from schematic_drag import dragged_component
 from schematic_overview import SchematicOverview
 from schematic_palette import ComponentPalette
@@ -44,7 +46,7 @@ class SchematicScene(QGraphicsScene):
     def drawing_bounds(self):
         bounds = QRectF()
         for item in self.items():
-            if item.isVisible() and isinstance(item.parentItem() or item, (ComponentItem, BeamItem)):
+            if item.isVisible() and isinstance(item.parentItem() or item, (ComponentItem, BeamItem, MarkItem)):
                 bounds = bounds.united(item.sceneBoundingRect())
         return bounds
 
@@ -76,6 +78,7 @@ class SchematicScene(QGraphicsScene):
 class SchematicGlyph(QGraphicsItem):
     def __init__(self, key, angle=0):
         super().__init__()
+        self.axis_letter = None
         self.set_glyph(key, angle)
 
     def set_glyph(self, key, angle):
@@ -84,7 +87,16 @@ class SchematicGlyph(QGraphicsItem):
         self.angle = angle
         self.renderer = symbol_renderer(key)
         self.body = QPainterPath()
-        if key == "translation_stage":
+        if key in RETROREFLECTORS:
+            # The stored grid point is the entrance. SVG ports (-8,-8) and
+            # (-8,+8) span half the viewBox, independent of the display zoom.
+            pitch = RETURN_PITCH_MM
+            self.symbol_rect = QRectF(-pitch/2, -pitch/2, 2*pitch, 2*pitch)
+            self.body.addRoundedRect(self.symbol_rect.adjusted(7, 2, -3, -2), 4, 4)
+            transform = QTransform().translate(SYMBOL_CENTER.x(), SYMBOL_CENTER.y()).rotate(angle)
+            self.body = transform.map(self.body)
+            self.glyph_bounds = transform.mapRect(self.symbol_rect).adjusted(-2, -2, 2, 2)
+        elif key == "translation_stage":
             self.symbol_rect = STAGE_SYMBOL_RECT
             self.body.addRoundedRect(STAGE_BODY_RECT, 3, 3)
             self.body = QTransform().translate(SYMBOL_CENTER.x(), SYMBOL_CENTER.y()).rotate(angle).map(self.body)
@@ -93,6 +105,14 @@ class SchematicGlyph(QGraphicsItem):
             self.symbol_rect = SYMBOL_RECT
             self.body.addEllipse(SYMBOL_CENTER, 25, 25)
             self.glyph_bounds = ROTATED_SYMBOL_BOUNDS
+        self.update()
+
+    def set_axis_letter(self, part):
+        ref = getattr(part, "model_revision", None)
+        self.axis_letter = None
+        if self.key == "cylindrical_lens" and ref and ref.pack_id == "opticraftstudio.defaults":
+            self.axis_letter = {"opticraftstudio.defaults.cylindrical-lens": "V",
+                                "opticraftstudio.defaults.cylindrical-lens-horizontal": "H"}.get(ref.part_id)
         self.update()
 
     def boundingRect(self):
@@ -104,6 +124,19 @@ class SchematicGlyph(QGraphicsItem):
         painter.rotate(self.angle)
         self.renderer.render(painter, self.symbol_rect)
         painter.restore()
+        if self.axis_letter:
+            # Keep the cylinder axis readable even when the beam changes direction.
+            painter.save()
+            painter.translate(SYMBOL_CENTER + QPointF(12, -21))
+            painter.setPen(QPen(QColor("#244c77"), 1.7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            if self.axis_letter == "H":
+                painter.drawLine(0, 0, 0, 8)
+                painter.drawLine(6, 0, 6, 8)
+                painter.drawLine(0, 4, 6, 4)
+            else:
+                painter.drawLine(0, 0, 3, 8)
+                painter.drawLine(3, 8, 6, 0)
+            painter.restore()
 
     def symbol_center(self):
         return self.mapToScene(SYMBOL_CENTER)
@@ -136,10 +169,10 @@ class ComponentItem(SchematicGlyph):
         self.prepareGeometryChange()
         self.part = part
         self.set_glyph(component_symbol(part), part.schematic_angle_deg)
+        self.set_axis_letter(part)
         self.setZValue(-3 if self.key == "translation_stage" else 0)
         self.title.setText(QFontMetrics(self.title.font()).elidedText(part.display_label, Qt.TextElideMode.ElideRight, 130))
-        self.subtitle.setText(part.schematic_parameters)
-        self.subtitle.setVisible(bool(part.schematic_parameters))
+        self.set_label_details(True, False)
         self.position_labels()
         tooltip = "\n".join(value for value in (part.caption, part.category, part.model_description, part.notes) if value)
         self.setToolTip(tooltip)
@@ -160,10 +193,23 @@ class ComponentItem(SchematicGlyph):
     def label_items(self):
         return (item for item in self.childItems() if item.isVisible())
 
-    def position_labels(self, beam_strokes=()):
+    def set_label_details(self, number, parameters):
+        purchase = self.part.optic_purchase
+        lines = []
+        if number and purchase and purchase.number:
+            lines.append(purchase.number)
+        if parameters and self.part.schematic_parameters:
+            lines.append(self.part.schematic_parameters)
+        text = "\n".join(lines)
+        if text != self.subtitle.text() or bool(text) != self.subtitle.isVisible():
+            self.prepareGeometryChange()
+            self.subtitle.setText(text)
+            self.subtitle.setVisible(bool(text))
+
+    def position_labels(self, beam_strokes=(), occupied=()):
         labels = list(self.label_items())
         if not labels:
-            return
+            return QRectF()
         width = max(label.boundingRect().width() for label in labels)
         height = sum(label.boundingRect().height() for label in labels)
         body = self.body.boundingRect().translated(-SYMBOL_CENTER)
@@ -173,13 +219,26 @@ class ComponentItem(SchematicGlyph):
             QPointF(body.left() - 3 - width, -height / 2),
             QPointF(-width / 2, body.top() - 4 - height),
         )
-        placement = SYMBOL_CENTER + preferred[0]
-        for offset in preferred:
-            candidate = SYMBOL_CENTER + offset
-            area = QRectF(self.mapToScene(candidate), self.mapToScene(candidate + QPointF(width, height)))
-            if not any(stroke.intersects(area.adjusted(-2, -2, 2, 2)) for stroke in beam_strokes):
-                placement = candidate
+        # Prefer nearby positions clear of both text and incident beams.
+        # If all directions are blocked, expand vertically until a row is free.
+        row = 0
+        while True:
+            free = []
+            for offset in preferred:
+                dy = row * (height + 5) * (-1 if offset.y() < -height / 2 else 1)
+                candidate = SYMBOL_CENTER + offset + QPointF(0, dy)
+                area = self.mapRectToScene(QRectF(candidate.x(), candidate.y(), width, height))
+                padded = area.adjusted(-2, -2, 2, 2)
+                if any(rect.intersects(padded) for rect in occupied):
+                    continue
+                crosses = any(stroke.intersects(padded) for stroke in beam_strokes)
+                free.append((crosses, candidate, area))
+                if not crosses:
+                    break
+            if free:
+                _, placement, area = free[-1] if not free[-1][0] else free[0]
                 break
+            row += 1
         for label in labels:
             size = label.boundingRect().size()
             position = placement + QPointF((width - size.width()) / 2, 0)
@@ -187,6 +246,7 @@ class ComponentItem(SchematicGlyph):
                 self.prepareGeometryChange()
                 label.setPos(position)
             placement += QPointF(0, size.height())
+        return area
 
     def paint(self, painter, option, widget=None):
         if self.isSelected():
@@ -199,7 +259,7 @@ class ComponentItem(SchematicGlyph):
 
     def beam_anchor(self, *, outgoing):
         x, y = beam_port(self.key, outgoing)
-        offset = QPointF(x, y) * (self.symbol_rect.width() / 32)
+        offset = self.symbol_rect.center() + QPointF(x, y) * (self.symbol_rect.width() / 32)
         return self.mapToScene(SYMBOL_CENTER + QTransform().rotate(self.angle).map(offset))
 
     def itemChange(self, change, value):
@@ -211,6 +271,7 @@ class ComponentItem(SchematicGlyph):
 
 
 class SchematicView(QGraphicsView):
+    markChanged = Signal(object)
     componentPicked = Signal(str)
     componentActivated = Signal(str)
     beamActivated = Signal(str)
@@ -224,6 +285,7 @@ class SchematicView(QGraphicsView):
 
     def __init__(self, scene):
         super().__init__(scene)
+        self.mark_tool = MarkTool(self)
         self.connecting = False
         self.snap_spacing = SNAP_SPACINGS[0]
         self.placement_preview = None
@@ -355,6 +417,7 @@ class SchematicView(QGraphicsView):
         if snapshot is not None:
             part = SimpleNamespace(**{"symbol": "auto", **snapshot})
             self.placement_preview = SchematicGlyph(component_symbol(part))
+            self.placement_preview.set_axis_letter(part)
             self.placement_preview.setOpacity(0.55)
             self.placement_preview.setZValue(3)
             self.scene().addItem(self.placement_preview)
@@ -363,7 +426,7 @@ class SchematicView(QGraphicsView):
         self.reset_pointer()
 
     def is_drawing(self):
-        return self.connecting or self.direct_connection or self.placement_preview is not None
+        return self.mark_tool.mode is not None or self.connecting or self.direct_connection or self.placement_preview is not None
 
     def reset_pointer(self):
         self.port_component = None
@@ -434,6 +497,8 @@ class SchematicView(QGraphicsView):
         body = item.body.boundingRect()
         if (body.width() - 4) * scale < 20:
             return None
+        if item.key in RETROREFLECTORS:
+            return self.mapFromScene(item.beam_anchor(outgoing=True))
         edge = item.mapToScene(QPointF(body.right() - 3, SYMBOL_CENTER.y()))
         return self.mapFromScene(edge) + QPoint(8, 0)
 
@@ -463,6 +528,7 @@ class SchematicView(QGraphicsView):
                 painter.restore()
 
     def cancel_gestures(self):
+        self.mark_tool.cancel()
         self.component_drag = None
         if self.direct_connection:
             self.direct_connection = False
@@ -572,6 +638,11 @@ class SchematicView(QGraphicsView):
             event.accept()
             return
         if button == Qt.MouseButton.LeftButton:
+            top = self.itemAt(point)
+            if self.mark_tool.mode or (not self.is_drawing() and isinstance(top, MarkItem)):
+                self.mark_tool.press(self.mapToScene(point), top)
+                event.accept()
+                return
             item = self.item_under(point)
             if self.placement_preview is not None:
                 beam = self.beam_under(point)
@@ -614,6 +685,10 @@ class SchematicView(QGraphicsView):
             self.horizontalScrollBar().setValue(self.horizontalScrollBar().value() - offset.x())
             self.verticalScrollBar().setValue(self.verticalScrollBar().value() - offset.y())
             self.pan_from = point
+        if self.mark_tool.item is not None:
+            self.mark_tool.move(self.mapToScene(point))
+            event.accept()
+            return
         if self.is_drawing() or self.pan_from is not None:
             self.update_previews(point, event.modifiers())
             event.accept()
@@ -646,6 +721,10 @@ class SchematicView(QGraphicsView):
         return None
 
     def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton and self.mark_tool.item is not None:
+            self.mark_tool.finish(self.mapToScene(event.position().toPoint()))
+            event.accept()
+            return
         if event.button() == Qt.MouseButton.MiddleButton and self.pan_from is not None:
             self.pan_from = None
             self.update_cursor()
@@ -696,6 +775,12 @@ class SchematicView(QGraphicsView):
                 item.setPos(item.part.x, item.part.y)
 
     def mouseDoubleClickEvent(self, event):
+        top = self.itemAt(event.position().toPoint())
+        if isinstance(top, MarkItem) and event.button() == Qt.MouseButton.LeftButton and not self.is_drawing():
+            if top.mark.text:
+                self.mark_tool.edit_text(top.mark)
+            event.accept()
+            return
         if event.button() == Qt.MouseButton.LeftButton and not self.is_drawing():
             item = self.item_under(event.position().toPoint())
             if isinstance(item, BeamItem):

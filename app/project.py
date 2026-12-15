@@ -13,7 +13,7 @@ from PySide6.QtCore import QIODevice, QSaveFile
 
 from dlc_support import DlcRequirement
 from hole_grid import HoleGrid
-from library_types import (MOUNT_TYPES_BY_SYMBOL, PART_TYPES, TYPES_BY_SYMBOL, DlcComponentType, ModelRevision,
+from library_types import (MOUNTABLE_MIRRORS, MOUNT_TYPES_BY_SYMBOL, PART_TYPES, TYPES_BY_SYMBOL, DlcComponentType, ModelRevision,
                            has_model, model_key)
 from mirror_assembly import MountModel, assembly_models
 from optical_parameters import LEGACY_APERTURE_FIELD, legacy_parameter_text, validate_optical_parameters
@@ -28,10 +28,10 @@ DEFAULT_BEAM_HEIGHT_MM = 60.0
 MOUNT_REFERENCE = "mount"
 OPTICAL_REFERENCE = "optical"
 BEAM_EXIT_PORTS = {"auto": "Default", "reflected": "Reflected", "transmitted": "Transmitted"}
-LAYOUT_INLINE_SYMBOLS = {"lens", "hwp", "qwp", "aperture", "plate"}
+LAYOUT_INLINE_SYMBOLS = {"lens", "cylindrical_lens", "hwp", "qwp", "aperture", "plate"}
 LAYOUT_SPLITTER_SYMBOLS = {"splitter", "pbs"}
 LAYOUT_AIM_FIELDS = {
-    "auto_aim_mirrors": {"mirror"},
+    "auto_aim_mirrors": MOUNTABLE_MIRRORS,
     "auto_align_components": LAYOUT_INLINE_SYMBOLS | LAYOUT_SPLITTER_SYMBOLS,
 }
 LAYOUT_AIM_SYMBOLS = set.union(*LAYOUT_AIM_FIELDS.values())
@@ -272,7 +272,7 @@ def schematic_payload(components, beams):
         if mount := record.pop("mount"):
             mount.pop("model_revision")
             reference = part.mount.model_revision
-            if component_symbol(part) == "mirror":
+            if component_symbol(part) in MOUNTABLE_MIRRORS:
                 if reference is not None:
                     bindings["mount"] = reference.to_data()
                 mounts[part.id] = mount
@@ -308,8 +308,32 @@ def schematic_payload(components, beams):
     return data
 
 
+@dataclass(frozen=True)
+class SchematicMark:
+    id: str
+    x: float
+    y: float
+    text: str = ""
+    width: float = 120
+    height: float = 80
+
+    @classmethod
+    def from_data(cls, data):
+        try:
+            mark = cls(**data)
+        except TypeError as error:
+            raise ValueError("Invalid schematic annotation.") from error
+        if (not isinstance(mark.id, str) or not mark.id.strip() or not isinstance(mark.text, str)
+                or any(type(v) not in (float, int) or not math.isfinite(v)
+                       for v in (mark.x, mark.y, mark.width, mark.height))
+                or min(mark.width, mark.height) <= 0):
+            raise ValueError("Invalid schematic annotation.")
+        return mark
+
+
 class Project:
     def __init__(self):
+        self.marks = {}
         self.components = {}
         self.dlc_requirements = {}
         self.beams = {}
@@ -480,11 +504,22 @@ class Project:
 
     @classmethod
     def load(cls, path):
-        return cls.from_data(json.loads(Path(path).read_text(encoding="utf-8")))
+        # JSON normally keeps only the last occurrence, losing earlier placements on save.
+        def unique_fields(pairs):
+            fields = {}
+            for key, value in pairs:
+                if key in fields:
+                    raise ValueError(f"Duplicate project field: {key!r}")
+                fields[key] = value
+            return fields
+
+        content = Path(path).read_text(encoding="utf-8-sig")
+        return cls.from_data(json.loads(content, object_pairs_hook=unique_fields))
 
     @classmethod
     def from_data(cls, data):
-        if (not isinstance(data, dict) or data.get("version") not in (1, 2, 3)
+        if (not isinstance(data, dict) or type(data.get("version")) is not int
+                or data["version"] not in (1, 2, 3)
                 or not isinstance(data.get("components"), list)):
             raise ValueError("Unrecognized project file format.")
         annotations = data.get("schematic_annotations", {})
@@ -509,6 +544,14 @@ class Project:
         if not isinstance(revisions, dict):
             raise ValueError("The project contains invalid model references.")
         project = cls()
+        marks = data.get("schematic_marks", [])
+        if not isinstance(marks, list):
+            raise ValueError("Invalid schematic annotations.")
+        for entry in marks:
+            mark = SchematicMark.from_data(entry)
+            if mark.id in project.marks:
+                raise ValueError("Duplicate schematic annotation.")
+            project.marks[mark.id] = mark
         dependencies = data.get("dlc_requirements", [])
         if not isinstance(dependencies, list):
             raise ValueError("The project contains invalid DLC requirements.")
@@ -712,6 +755,7 @@ class Project:
     def save(self, path, *, dlc_requirements=None):
         data = {
             "version": 3,
+            "schematic_marks": [asdict(mark) for mark in self.marks.values()],
             **schematic_payload(self.components.values(), self.beams.values()),
             "layout": {
                 "width_mm": self.board_width_mm,

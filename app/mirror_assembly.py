@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from math import dist, isclose, isfinite
 
-from library_types import MOUNT_TYPES_BY_SYMBOL, PART_TYPES, TYPES_BY_SYMBOL, ModelRevision, optic_type_matches_symbol
+from library_types import MOUNTABLE_MIRRORS, MOUNT_TYPES_BY_SYMBOL, PART_TYPES, TYPES_BY_SYMBOL, ModelRevision, optic_type_matches_symbol
 
 MIRROR_TYPE = "optics.mirror"
 OPTICAL_PORT_FRAMES = {
@@ -16,7 +16,7 @@ OPTICAL_PORT_FRAMES = {
 FRAMES = {
     **{TYPES_BY_SYMBOL[symbol]: ("back_face",) for symbol in MOUNT_TYPES_BY_SYMBOL},
     **{type_id: ("optic_seat",) for type_id in MOUNT_TYPES_BY_SYMBOL.values()},
-    MIRROR_TYPE: ("back_face", "reflecting_surface"),
+    **{TYPES_BY_SYMBOL[s]: ("back_face", "reflecting_surface") for s in MOUNTABLE_MIRRORS},
 }
 PENDING_FRAME = {"status": "needs_calibration"}
 
@@ -82,6 +82,18 @@ def assembly_fit(symbol, optic, mount):
         return False, f"Choose a model classified as {PART_TYPES[mount_type].name}."
     optic = geometry_parameters(metadata_for(optic))
     mount = geometry_parameters(metadata_for(mount))
+    if mount_type == "optomechanics.platform":
+        width, depth = mount.get("platform_width_mm"), mount.get("platform_depth_mm")
+        required = optic.get("platform_contact_mm")
+        if not (positive_number(width) and positive_number(depth) and isinstance(required, list)
+                and len(required) == 2 and all(positive_number(v) for v in required)):
+            return None, "Verify the bottom face and platform dimensions."
+        if required[0] > width or required[1] > depth:
+            return False, "This optic requires a larger support area."
+        span = optic.get("body_span_mm", 0)
+        if positive_number(span) and span > depth:
+            return True, f"Centered on the platform. Overhang: {(span-depth)/2:.2f} mm per side."
+        return True, "The bottom face fits the platform."
     shape, seat_shape = optic.get("shape"), mount.get("optic_shape")
     if shape and seat_shape and shape != seat_shape:
         return False, f"This mount expects a {seat_shape} optic."

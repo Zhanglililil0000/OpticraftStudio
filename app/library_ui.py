@@ -68,6 +68,7 @@ class LibraryDetails(QWidget):
 
     def set_model(self, model, entry=None):
         self.model = model
+        self.preview_symbol = entry.symbol if entry else None
         drawing = None
         if model is None:
             self.details.setPlainText("Select a model to view its details.")
@@ -130,17 +131,20 @@ class LibraryDetails(QWidget):
             try:
                 from cad_assets import Alignment, decode_mesh
                 from project import Placement
-                from scene3d import add_cad_mesh, make_plotter, world_mesh
+                from scene3d import add_cad_mesh, make_plotter, model_material, world_mesh
 
                 asset = self.catalog.cad_asset(model["model_id"], model["revision"])
                 alignment = Alignment.from_json(asset["alignment"])
                 mesh = world_mesh(decode_mesh(asset["mesh"]), alignment, Placement(0, 0, 0))
+                mesh = mesh.compute_normals(cell_normals=False, split_vertices=True, feature_angle=40)
                 if self.plotter is None:
                     self.plotter = make_plotter(self.mesh_page)
                     self.mesh_layout.addWidget(self.plotter.interactor, 1)
                 self.plotter.clear()
                 self.plotter.set_background("#ffffff")
-                add_cad_mesh(self.plotter, mesh, color="#7893ab")
+                material = model_material(self.preview_symbol, mesh)
+                actor = add_cad_mesh(self.plotter, mesh, color=material.color, opacity=material.opacity)
+                material.apply(actor, False)
                 self.plotter.add_axes()
                 self.plotter.view_isometric()
                 self.plotter.reset_camera()

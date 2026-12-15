@@ -1,22 +1,29 @@
 """Align schematic symbols to edited beam connections in screen coordinates."""
 
 from dataclasses import replace
-from math import atan2, degrees, hypot, sqrt
+from math import atan2, cos, degrees, hypot, radians, sin, sqrt
 
+from reflectors import RETROREFLECTORS, RETURN_PITCH_MM
 from schematic_symbols import component_symbol
 
 
 INLINE_SYMBOLS = {
+    "filter", "window", "mask", "cylindrical_lens",
     "lens", "plate", "hwp", "qwp", "aperture", "crystal", "nonlinear_crystal",
     "cuvette", "cvbg", "aom", "chopper", "shutter",
 }
 SOURCE_SYMBOLS = {"source", "beam_entry"}
-RECEIVER_SYMBOLS = {"detector", "beam_dump", "grating"}
+MIRROR_SYMBOLS = {"mirror", "convex_mirror", "concave_mirror", "parabolic_mirror"}
+RECEIVER_SYMBOLS = RETROREFLECTORS | {"detector", "beam_dump", "grating"}
 SPLITTER_SYMBOLS = {"splitter", "pbs"}
 
 
 def _travel_direction(source, target):
     dx, dy = target.x - source.x, target.y - source.y
+    if component_symbol(source) in RETROREFLECTORS:
+        angle = radians(source.schematic_angle_deg)
+        dx += RETURN_PITCH_MM * sin(angle)
+        dy -= RETURN_PITCH_MM * cos(angle)
     length = hypot(dx, dy)
     return (dx / length, dy / length) if length > 1e-9 else None
 
@@ -79,7 +86,7 @@ def _splitter_angle(incoming, outgoing):
 def _symbol_angle(symbol, incoming, outgoing):
     if not (incoming or outgoing):
         return None
-    if symbol == "mirror":
+    if symbol in MIRROR_SYMBOLS:
         return _mirror_angle(incoming, outgoing)
     if symbol in SPLITTER_SYMBOLS:
         return _splitter_angle(incoming, outgoing)
@@ -118,10 +125,26 @@ def orient_schematic_edit(project, components, beams):
             affected.update(prior_endpoints)
             affected.update(endpoints)
 
+    # Orient a return optic from its input first, so downstream components
+    # see the rotated exit instead of aiming at the entrance.
+    for beam in beams.values():
+        if beam.source in affected and component_symbol(components[beam.source]) in RETROREFLECTORS:
+            affected.add(beam.target)
     rays = {key: ([], []) for key in affected & components.keys() if components[key].auto_orient}
     if not rays:
         return components
-    mirrors = {key for key in rays if component_symbol(components[key]) == "mirror"}
+    components = components.copy()
+    inputs = {}
+    for beam in beams.values():
+        if beam.target in rays and component_symbol(components[beam.target]) in RETROREFLECTORS:
+            direction = _travel_direction(components[beam.source], components[beam.target])
+            if direction:
+                inputs.setdefault(beam.target, []).append(direction)
+    for key, directions in inputs.items():
+        direction = _common_direction(directions)
+        if direction:
+            components[key] = replace(components[key], schematic_angle_deg=round(_angle(direction), 2))
+    mirrors = {key for key in rays if component_symbol(components[key]) in MIRROR_SYMBOLS}
     marked = {beam.source for beam in beams.values() if beam.exit_port == "reflected"}
     for beam in beams.values():
         if beam.source not in rays and beam.target not in rays:

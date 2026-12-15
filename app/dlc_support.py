@@ -6,7 +6,7 @@ from pathlib import Path
 
 from asset_library import identity
 from component_pack import load_pack
-from library_types import (MOUNT_TYPES_BY_SYMBOL, PART_TYPES, TYPES_BY_SYMBOL, DlcComponentType, ModelRevision,
+from library_types import (MOUNTABLE_MIRRORS, MOUNT_TYPES_BY_SYMBOL, PART_TYPES, TYPES_BY_SYMBOL, DlcComponentType, ModelRevision,
                            has_model, model_key, optic_type_matches_symbol)
 from mirror_assembly import MountModel, assembly_fit, source_frame
 from schematic_symbols import component_symbol
@@ -79,7 +79,8 @@ def preferred_dlc_model(models, symbol):
     return min(
         (model for model in models if optic_type_matches_symbol(model.type_id, symbol)),
         key=lambda model: (model.type_id != TYPES_BY_SYMBOL[symbol], model.pack_id != BUILTIN_PACK_ID,
-                           not model.is_default, identity(model.spec_label), model.pack_id),
+                           not model.is_default, model.part_id == "opticraftstudio.defaults.cylindrical-lens-horizontal",
+                           identity(model.spec_label), model.pack_id),
         default=None,
     )
 
@@ -93,7 +94,8 @@ def preferred_builtin_mount(catalog, part):
     models = sorted(
         (model for model in catalog.drawing_models()
          if model.pack_id == BUILTIN_PACK_ID and model.type_id == mount_type),
-        key=lambda model: (not model.is_default, model.part_id),
+        key=lambda model: (symbol == "filter" and model.part_id != BUILTIN_PACK_ID + ".fixed-lens-mount-1inch",
+                           not model.is_default, model.part_id),
     )
     mounts = tuple(MountModel("", "", model.model_revision, model.spec_label) for model in models)
     if not mounts:
@@ -101,7 +103,7 @@ def preferred_builtin_mount(catalog, part):
     records = catalog.model_records_for_parts((part, *mounts))
     optic = records.get(model_key(part))
     if (source_frame(optic, "back_face") is None
-            or (symbol == "mirror" and source_frame(optic, "reflecting_surface") is None)):
+            or (symbol in MOUNTABLE_MIRRORS and source_frame(optic, "reflecting_surface") is None)):
         return None
     for mount in mounts:
         record = records.get(model_key(mount))

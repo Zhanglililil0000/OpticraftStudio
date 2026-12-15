@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
 from beam_ui import parse_wavelength
 from cad_assignment_ui import cad_status
 from catalog_ui import heading
-from dlc_support import preferred_dlc_model
+from dlc_support import BUILTIN_PACK_ID, preferred_builtin_mount, preferred_dlc_model
 from library_types import (MOUNT_TYPES_BY_SYMBOL, TYPES_BY_SYMBOL, DlcComponentType, has_model, model_key,
                            optic_type_matches_symbol)
 from mirror_assembly import MountModel, assembly_fit
@@ -485,6 +485,13 @@ class ComponentFields(QWidget):
                     self.refresh_models()
                     return
                 compatible, message = self.fit_summary(part, mount, records)
+                if (compatible is False and model_changed and mount == self.part.mount
+                        and mount.model_revision and mount.model_revision.pack_id == BUILTIN_PACK_ID
+                        and not self.part.mount_purchase):
+                    replacement = preferred_builtin_mount(self.catalog, part)
+                    if replacement is not None:
+                        self.applied.emit(replace(part, mount=replacement))
+                        return
                 if compatible is False:
                     self.failed.emit(message)
                     self.refresh_models()

@@ -13,7 +13,7 @@ import pyvista as pv
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 from catalog import Catalog
-from dlc_support import BUILTIN_PACK_ID, install_builtin_file, preferred_builtin_mount
+from dlc_support import BUILTIN_PACK_ID, install_builtin_file, preferred_builtin_mount, preferred_dlc_model
 from hole_grid import HoleGrid
 from library_types import model_key
 from project import Component, Placement, Project
@@ -44,7 +44,8 @@ class PurchaseAndMountTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             catalog = Catalog(Path(directory) / "catalog.sqlite3")
             install_builtin_file(catalog)
-            models = {model.symbol: model for model in catalog.drawing_models() if model.symbol}
+            available = catalog.drawing_models()
+            models = {m.symbol: preferred_dlc_model(available, m.symbol) for m in available if m.symbol}
             mounts = {"mirror": "mirror-mount-1inch", "hwp": "rotation-mount-1inch",
                       "qwp": "rotation-mount-1inch", "lens": "fixed-lens-mount-1inch"}
             for symbol, part_id in mounts.items():

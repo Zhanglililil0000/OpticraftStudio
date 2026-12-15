@@ -15,6 +15,7 @@ from hole_grid import HOLE_PITCHES_MM, HoleGrid
 from layout_arrange import aim_optics, placement_bounds, plan_schematic_layout, stage_slot
 from layout_history import LayoutEdit
 from mirror_assembly import assembly_models
+from library_types import MOUNTABLE_MIRRORS
 from placement_geometry import carriage_center, carry_stage_payloads, mounting_origin, optical_placement, rotate_xy
 from project import LAYOUT_AIM_SYMBOLS, OPTICAL_REFERENCE, Placement, can_mount_on_stage, placed_stage_payloads
 from schematic_symbols import component_symbol
@@ -173,7 +174,7 @@ class LayoutWorkspace(QWidget):
         tracked = self.project.auto_aim_components.intersection(optics) if optics else set()
         with QSignalBlocker(self.auto_aim):
             mixed = bool(tracked) and len(tracked) < len(optics)
-            mirrors_only = optics and all(component_symbol(self.project.components[member]) == "mirror"
+            mirrors_only = optics and all(component_symbol(self.project.components[member]) in MOUNTABLE_MIRRORS
                                           for member in optics)
             self.auto_aim.setText("Auto Aim from Beams" if mirrors_only else "Auto Align from Beams")
             self.auto_aim.setTristate(mixed)

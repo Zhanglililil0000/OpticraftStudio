@@ -4,9 +4,11 @@ from statistics import fmean
 
 from PySide6.QtCore import QPointF, QRectF
 
-from hole_grid import axis_indices
+from hole_grid import nearest_axis_position
+from library_types import MOUNTABLE_MIRRORS
 from placement_geometry import POST_RADIUS_MM, mounting_origin, optical_placement, rotate_xy
 from project import LAYOUT_AIM_SYMBOLS, OPTICAL_REFERENCE, PLACEHOLDER_XY_BOUNDS, Placement
+from reflectors import RETROREFLECTORS
 from schematic_symbols import component_symbol
 
 
@@ -45,80 +47,55 @@ def stage_slot(deck, footprint, occupied):
     return QPointF(x, y)
 
 
-def nearby_grid(bounds, desired, width, height, grid):
-    spacing = grid.pitch_mm
-    origin_x, origin_y = grid.origin_x_mm, grid.origin_y_mm
-    columns = axis_indices(max(0, -bounds.left()), min(width, width - bounds.right()), origin_x, spacing)
-    rows = axis_indices(max(0, -bounds.top()), min(height, height - bounds.bottom()), origin_y, spacing)
-    if not columns or not rows:
-        return
-    left, right = columns.start, columns.stop - 1
-    bottom, top = rows.start, rows.stop - 1
-    x, y = desired
-    x, y = (x - origin_x) / spacing, (y - origin_y) / spacing
-    column = min(max(round(x), left), right)
-    row = min(max(round(y), bottom), top)
-    yield round(origin_x + column * spacing, 9), round(origin_y + row * spacing, 9)
-    radius = max(column - left, right - column, row - bottom, top - row)
-    for distance in range(1, radius + 1):
-        ring = []
-        for xx in range(max(left, column - distance), min(right, column + distance) + 1):
-            ring.extend((xx, yy) for yy in (row - distance, row + distance) if bottom <= yy <= top)
-        for yy in range(max(bottom, row - distance + 1), min(top, row + distance - 1) + 1):
-            ring.extend((xx, yy) for xx in (column - distance, column + distance) if left <= xx <= right)
-        ring.sort(key=lambda cell: (cell[0] - x) ** 2 + (cell[1] - y) ** 2)
-        for xx, yy in ring:
-            yield round(origin_x + xx * spacing, 9), round(origin_y + yy * spacing, 9)
-
-
 def arrange_unplaced(project, footprints, optical_points=None, posts=(), yaws=None):
-    pending = [part for part in project.components.values() if part.id not in project.placements]
+    """Translate the sketch as one rigid group. Leave conflicts to Table Check."""
+    pending = [p for p in project.components.values() if p.id not in project.placements]
     if not pending:
         return {}
     width, height = project.board_width_mm, project.board_height_mm
-    margin = min(50, min(width, height) / 10)
-    parts = project.components
-    points = optical_points or {}
-    yaws = yaws or {}
-    xlo, xhi = min(part.x for part in parts.values()), max(part.x for part in parts.values())
-    ylo, yhi = min(part.y for part in parts.values()), max(part.y for part in parts.values())
-    scales = [available / span for available, span in
-              ((width - 2 * margin, xhi - xlo), (height - 2 * margin, yhi - ylo)) if span]
-    scale = min(scales, default=1)
-    sketch = {part.id: ((part.x - (xlo + xhi) / 2) * scale, ((ylo + yhi) / 2 - part.y) * scale)
-              for part in parts.values()}
-    center_x, center_y = width / 2, height / 2
-    if project.placements:
-        placed = {key: optical_placement(pose, points.get(key)) for key, pose in project.placements.items()}
-        center_x = fmean(pose.x_mm - sketch[key][0] for key, pose in placed.items())
-        center_y = fmean(pose.y_mm - sketch[key][1] for key, pose in placed.items())
-
-    def bounds(key, pose):
-        x, y, _ = mounting_origin(pose, points.get(key))
-        outline = placement_bounds(footprints.get(key, ()), pose.yaw_deg).translated(x, y)
-        if key in posts:
-            radius = POST_RADIUS_MM
-            outline = outline.united(QRectF(x - radius, y - radius, 2 * radius, 2 * radius))
-        return outline
-
-    def clearance(rect, x, y):
-        return rect.translated(x, y).adjusted(-2.5, -2.5, 2.5, 2.5)
-
-    occupied = [clearance(bounds(key, pose), 0, 0)
-                for key, pose in project.placements.items()]
-    proposals = {}
+    points, yaws = optical_points or {}, yaws or {}
+    poses, bounds = {}, {}
     for part in pending:
-        dx, dy = sketch[part.id]
-        yaw = yaws.get(part.id, 0)
-        local = bounds(part.id, Placement(0, 0, yaw, OPTICAL_REFERENCE))
-        for x, y in nearby_grid(local, (center_x + dx, center_y + dy), width, height, project.hole_grid):
-            area = clearance(local, x, y)
-            if any(area.intersects(other) for other in occupied):
-                continue
-            proposals[part.id] = Placement(x, y, yaw, OPTICAL_REFERENCE)
-            occupied.append(area)
-            break
-    return proposals
+        key = part.id
+        # Schematic Y increases downwards. The table uses millimetres and Y up.
+        initial = -part.schematic_angle_deg if component_symbol(part) in RETROREFLECTORS else 0
+        pose = Placement(part.x, -part.y, yaws.get(key, initial), OPTICAL_REFERENCE)
+        x, y, _ = mounting_origin(pose, points.get(key))
+        area = placement_bounds(footprints.get(key, ()), pose.yaw_deg).translated(x, y)
+        if key in posts:
+            r = POST_RADIUS_MM
+            area = area.united(QRectF(x-r, y-r, 2*r, 2*r))
+        poses[key], bounds[key] = pose, area
+
+    if project.placements:
+        # Estimate one translation from the existing optical references, never move them.
+        fixed = {k: optical_placement(p, points.get(k)) for k, p in project.placements.items()}
+        dx = fmean(p.x_mm - project.components[k].x for k, p in fixed.items())
+        dy = fmean(p.y_mm + project.components[k].y for k, p in fixed.items())
+    else:
+        grid = project.hole_grid
+
+        def shift(values, low, high, size, origin):
+            start, end = min(values), max(values)
+            low, high = min(start, low), max(end, high)
+            # An oversized sketch starts at the low edge. Never shrink distances.
+            if high - low > size:
+                return -low
+            center = (size - start - end) / 2
+            first = values[0]
+            snap = nearest_axis_position(center + first, first - low, first + size - high,
+                                         origin, grid.pitch_mm)
+            return snap - first if snap is not None else max(-low, min(center, size - high))
+
+        dx = shift([p.x_mm for p in poses.values()], min(b.left() for b in bounds.values()),
+                   max(b.right() for b in bounds.values()), width, grid.origin_x_mm)
+        dy = shift([p.y_mm for p in poses.values()], min(b.top() for b in bounds.values()),
+                   max(b.bottom() for b in bounds.values()), height, grid.origin_y_mm)
+
+    board = QRectF(-1e-7, -1e-7, width + 2e-7, height + 2e-7)
+    return {k: Placement(round(p.x_mm + dx, 9), round(p.y_mm + dy, 9), p.yaw_deg, OPTICAL_REFERENCE)
+            for k, p in poses.items() if board.contains(bounds[k].translated(dx, dy))
+            and 0 <= round(p.x_mm + dx, 9) <= width and 0 <= round(p.y_mm + dy, 9) <= height}
 
 
 def aim_optics(project, geometries, placements, keys):
@@ -140,7 +117,7 @@ def aim_optics(project, geometries, placements, keys):
         for key in optics:
             previous = placed[key]
             try:
-                if symbols[key] == "mirror":
+                if symbols[key] in MOUNTABLE_MIRRORS:
                     aimed[key] = mirror_placement(project, geometries, key, previous, placements=placed)
                 else:
                     aimed[key], warning = align_placement(project, geometries, key, previous, placements=placed)
@@ -159,7 +136,7 @@ def plan_schematic_layout(project, footprints, geometries, posts):
     points = {key: geometry.optical_point for key, geometry in geometries.items()}
     proposals = arrange_unplaced(project, footprints, points, posts)
     tracked = project.auto_aim_components | {key for key in proposals
-                                             if component_symbol(project.components[key]) == "mirror"}
+                                             if component_symbol(project.components[key]) in MOUNTABLE_MIRRORS}
     keys = tracked & proposals.keys()
     aimed, pending = aim_optics(project, geometries, {**project.placements, **proposals}, keys)
     if aimed:

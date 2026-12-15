@@ -11,9 +11,11 @@ from schematic_symbols import component_symbol
 
 
 class SchematicEdit(QUndoCommand):
-    def __init__(self, project, description, components, beams, selections, changed, *, aim=None):
+    def __init__(self, project, description, components, beams, selections, changed, *, aim=None, marks=None):
         super().__init__(description)
         self.project = project
+        self.before_marks = project.marks.copy()
+        self.after_marks = self.before_marks if marks is None else marks.copy()
         self.before = (project.components.copy(), project.beams.copy(), selections[0])
         self.after = (components.copy(), beams.copy(), selections[1])
         self.before_auto_aim = project.auto_aim_components.copy()
@@ -42,6 +44,7 @@ class SchematicEdit(QUndoCommand):
         restored = components.keys() - project.components.keys()
         for key in project.components.keys() - components.keys():
             self.removed_placements[key] = project.placements.pop(key, None)
+        project.marks = (self.after_marks if redo else self.before_marks).copy()
         project.components = components.copy()
         project.beams = beams.copy()
         project.auto_aim_components = (self.after_auto_aim if redo else self.before_auto_aim).copy()

@@ -1,0 +1,94 @@
+"""Two independent reflector ports survive snapping, rotations and CAD transforms."""
+from dataclasses import replace
+from math import dist
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+
+from PySide6.QtCore import QPointF, Qt
+from PySide6.QtWidgets import QApplication
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+from catalog import Catalog
+from dlc_support import install_builtin_file
+from hole_grid import HoleGrid
+from layout_arrange import arrange_unplaced
+from main import MainWindow
+from project import Beam, Project, OPTICAL_REFERENCE, Placement
+from scene3d import TableScene
+from schematic_orientation import orient_schematic_edit
+from schematic_ui import SYMBOL_CENTER
+
+
+class ReflectorTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        cls.app = QApplication.instance() or QApplication([])
+        directory = TemporaryDirectory()
+        cls.addClassCleanup(directory.cleanup)
+        cls.catalog = Catalog(Path(directory.name) / "catalog.sqlite3")
+        install_builtin_file(cls.catalog)
+        cls.models = {m.symbol: m for m in cls.catalog.drawing_models()}
+
+    def setUp(self):
+        self.w = MainWindow(self.catalog)
+        self.addCleanup(self.w.close)
+        self.addCleanup(self.w.project_history.setClean)
+
+    def diagram(self, symbol, angle=0):
+        p = Project()
+        p.hole_grid = HoleGrid(25.4)
+        for key, kind, x, y in (("a", "beam_entry", -127, 0), ("b", symbol, 0, 0),
+                                ("c", "beam_entry", -152.4, 25.4)):
+            if angle == 90:
+                x, y = -y, x
+            pt = self.w.schematic.canvas.snapped(QPointF(x, y) - SYMBOL_CENTER, Qt.KeyboardModifier.NoModifier)
+            part = p.make_component(dict(self.models[kind].snapshot(), symbol=kind), pt.toTuple())
+            p.components[key] = replace(part, id=key)
+        p.store_beam(Beam("in", "a", "b"))
+        p.store_beam(Beam("out", "b", "c", exit_port="reflected"))
+        p.components = orient_schematic_edit(Project(), p.components, p.beams)
+        self.w.set_project(p)
+        return p
+
+    def test_orthogonal_and_reciprocal(self):
+        for symbol in ("roof_mirror", "right_angle_prism"):
+            for angle in (0, 90):
+                p = self.diagram(symbol, angle)
+                axis = 0 if angle else 1
+                layout = arrange_unplaced(p, {})
+                self.assertEqual(layout["b"].yaw_deg, -angle)
+                across = "x_mm" if angle else "y_mm"
+                self.assertAlmostEqual(abs(getattr(layout["b"], across) - getattr(layout["c"], across)), 25.4)
+                a, b = [self.w.beam_items[k].trace for k in ("in", "out")]
+                for path in (a, b):
+                    self.assertAlmostEqual(path.pointAtPercent(0).toTuple()[axis],
+                                           path.pointAtPercent(1).toTuple()[axis])
+                self.assertAlmostEqual(dist(a.pointAtPercent(1).toTuple(), b.pointAtPercent(0).toTuple()), 25.4)
+                p.store_beam(Beam("back", "b", "a"))
+                self.w.refresh_beams()
+                start = self.w.beam_items["back"].trace.pointAtPercent(0)
+                self.assertAlmostEqual(dist(a.pointAtPercent(1).toTuple(), start.toTuple()), 25.4)
+
+    def test_layout_and_3d(self):
+        for symbol in ("roof_mirror", "right_angle_prism"):
+            for yaw in (0, 90, 180, -90, 45):
+                p = self.diagram(symbol)
+                for k in p.components:
+                    p.place(k, Placement(254, 254, yaw, OPTICAL_REFERENCE))
+                view = self.w.layout_workspace.view
+                self.w.layout_workspace.set_project(p)
+                incoming = view.beam_line(p.beams["in"]).p2()
+                outgoing = view.beam_line(p.beams["out"]).p1()
+                self.assertAlmostEqual(dist(incoming.toTuple(), outgoing.toTuple()), 25.4)
+                scene = SimpleNamespace(geometries=view.geometries, placements=p.placements,
+                                        optical_heights={"b": 60})
+                for port, expected in (("input", incoming), ("auto", outgoing), ("reflected", outgoing)):
+                    x, y, z = TableScene.beam_contact(scene, "b", port)
+                    self.assertAlmostEqual(x, expected.x())
+                    self.assertAlmostEqual(y, p.board_height_mm - expected.y())
+                    self.assertAlmostEqual(z, 60)
