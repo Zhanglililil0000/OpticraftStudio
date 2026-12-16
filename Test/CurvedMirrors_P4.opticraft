@@ -1,0 +1,443 @@
+{
+  "version": 3,
+  "schematic_marks": [],
+  "components": [
+    {
+      "id": "IN1",
+      "category": "Beam Entries",
+      "spec_label": "Beam Entry",
+      "maker": "",
+      "number": "",
+      "x": 0,
+      "y": 220,
+      "beam_parameters": {
+        "nm": 800,
+        "diameter": 2
+      }
+    },
+    {
+      "id": "M1",
+      "category": "Mirrors",
+      "spec_label": "Concave Mirror",
+      "maker": "",
+      "number": "",
+      "x": 200,
+      "y": 220,
+      "beam_parameters": {
+        "radius": 200
+      }
+    },
+    {
+      "id": "D1",
+      "category": "Detectors",
+      "spec_label": "Detector Probe",
+      "maker": "",
+      "number": "",
+      "x": 200,
+      "y": 0
+    },
+    {
+      "id": "IN2",
+      "category": "Beam Entries",
+      "spec_label": "Beam Entry",
+      "maker": "",
+      "number": "",
+      "x": 410,
+      "y": 220,
+      "beam_parameters": {
+        "nm": 800,
+        "diameter": 2
+      }
+    },
+    {
+      "id": "M2",
+      "category": "Mirrors",
+      "spec_label": "Parabolic Mirror",
+      "maker": "",
+      "number": "",
+      "x": 610,
+      "y": 220,
+      "beam_parameters": {
+        "rfl": 100,
+        "oaa": 90
+      }
+    },
+    {
+      "id": "D2",
+      "category": "Detectors",
+      "spec_label": "Detector Probe",
+      "maker": "",
+      "number": "",
+      "x": 610,
+      "y": 0
+    },
+    {
+      "id": "IN3",
+      "category": "Beam Entries",
+      "spec_label": "Beam Entry",
+      "maker": "",
+      "number": "",
+      "x": 820,
+      "y": 220,
+      "beam_parameters": {
+        "nm": 800,
+        "diameter": 2
+      }
+    },
+    {
+      "id": "M3",
+      "category": "Mirrors",
+      "spec_label": "Convex Mirror",
+      "maker": "",
+      "number": "",
+      "x": 1020,
+      "y": 220,
+      "beam_parameters": {
+        "radius": 300
+      }
+    },
+    {
+      "id": "D3",
+      "category": "Detectors",
+      "spec_label": "Detector Probe",
+      "maker": "",
+      "number": "",
+      "x": 1020,
+      "y": 0
+    }
+  ],
+  "beams": [
+    {
+      "id": "INM1",
+      "source": "IN1",
+      "target": "M1",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "MD1",
+      "source": "M1",
+      "target": "D1",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "INM2",
+      "source": "IN2",
+      "target": "M2",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "MD2",
+      "source": "M2",
+      "target": "D2",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "INM3",
+      "source": "IN3",
+      "target": "M3",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "MD3",
+      "source": "M3",
+      "target": "D3",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    }
+  ],
+  "schematic_annotations": {
+    "IN1": {
+      "label": "IN1",
+      "symbol": "beam_entry"
+    },
+    "M1": {
+      "label": "M1",
+      "symbol": "concave_mirror"
+    },
+    "D1": {
+      "label": "D1",
+      "symbol": "detector"
+    },
+    "IN2": {
+      "label": "IN2",
+      "symbol": "beam_entry"
+    },
+    "M2": {
+      "label": "M2",
+      "symbol": "parabolic_mirror"
+    },
+    "D2": {
+      "label": "D2",
+      "symbol": "detector"
+    },
+    "IN3": {
+      "label": "IN3",
+      "symbol": "beam_entry"
+    },
+    "M3": {
+      "label": "M3",
+      "symbol": "convex_mirror"
+    },
+    "D3": {
+      "label": "D3",
+      "symbol": "detector"
+    }
+  },
+  "mirror_mounts": {
+    "M1": {
+      "maker": "",
+      "number": "",
+      "name": "MirrorMount1inch"
+    },
+    "M3": {
+      "maker": "",
+      "number": "",
+      "name": "MirrorMount1inch"
+    }
+  },
+  "purchase_parts": {
+    "IN1": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "800 nm · waist Ø 2 mm"
+      }
+    },
+    "M1": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Concave |R| = 200 mm"
+      }
+    },
+    "D1": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "800 nm monitor"
+      }
+    },
+    "IN2": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "800 nm · waist Ø 2 mm"
+      }
+    },
+    "M2": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Ideal OAP, RFL 100 mm, OAA 90 deg"
+      }
+    },
+    "D2": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "800 nm monitor"
+      }
+    },
+    "IN3": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "800 nm · waist Ø 2 mm"
+      }
+    },
+    "M3": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Convex |R| = 300 mm"
+      }
+    },
+    "D3": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "800 nm monitor"
+      }
+    }
+  },
+  "model_references": {
+    "IN1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-entry",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "M1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.concave-mirror",
+        "pack_id": "opticraftstudio.defaults"
+      },
+      "mount": {
+        "part_id": "opticraftstudio.defaults.mirror-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "D1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.detector-probe",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "IN2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-entry",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "M2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.parabolic-mirror",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "D2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.detector-probe",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "IN3": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-entry",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "M3": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.convex-mirror",
+        "pack_id": "opticraftstudio.defaults"
+      },
+      "mount": {
+        "part_id": "opticraftstudio.defaults.mirror-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "D3": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.detector-probe",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    }
+  },
+  "layout": {
+    "width_mm": 650,
+    "height_mm": 350,
+    "beam_height_mm": 100,
+    "hole_grid": {
+      "pitch_mm": 25.0,
+      "origin_x_mm": 0.0,
+      "origin_y_mm": 0.0,
+      "edge_margin_mm": 0.0
+    },
+    "placements": {
+      "IN1": {
+        "x_mm": 50.0,
+        "y_mm": 100.0,
+        "yaw_deg": -2.7380035702205134,
+        "reference": "optical"
+      },
+      "M1": {
+        "x_mm": 175.0,
+        "y_mm": 100.0,
+        "yaw_deg": 132.2619964297795,
+        "reference": "optical"
+      },
+      "D1": {
+        "x_mm": 175.0,
+        "y_mm": 300.0,
+        "yaw_deg": 87.26199642977949,
+        "reference": "optical"
+      },
+      "IN2": {
+        "x_mm": 250,
+        "y_mm": 75,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "M2": {
+        "x_mm": 375,
+        "y_mm": 75,
+        "yaw_deg": 135.0,
+        "reference": "optical"
+      },
+      "D2": {
+        "x_mm": 375.0,
+        "y_mm": 300.0,
+        "yaw_deg": 90.0,
+        "reference": "optical"
+      },
+      "IN3": {
+        "x_mm": 425.0,
+        "y_mm": 75.0,
+        "yaw_deg": -2.7380035702205134,
+        "reference": "optical"
+      },
+      "M3": {
+        "x_mm": 575.0,
+        "y_mm": 75.0,
+        "yaw_deg": 132.2619964297795,
+        "reference": "optical"
+      },
+      "D3": {
+        "x_mm": 575.0,
+        "y_mm": 300.0,
+        "yaw_deg": 87.26199642977949,
+        "reference": "optical"
+      }
+    }
+  },
+  "measurements": [],
+  "feature_extensions": {
+    "beam-propagation": {
+      "probes": []
+    }
+  },
+  "dlc_requirements": [
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.beam-entry"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.concave-mirror"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.mirror-mount-1inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.detector-probe"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.parabolic-mirror"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.convex-mirror"
+    }
+  ]
+}

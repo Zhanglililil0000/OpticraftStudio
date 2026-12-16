@@ -23,7 +23,7 @@ QUERIES = {
     "filter": "滤镜", "convex_mirror": "凸面镜", "concave_mirror": "凹面镜",
     "roof_mirror": "中空屋脊", "parabolic_mirror": "抛物面镜", "prism": "Prism",
     "window": "窗口片", "grating": "光栅", "chopper": "斩波器", "shutter": "快门",
-    "right_angle_prism": "直角棱镜", "cylindrical_lens": "柱透镜", "mask": "Mask",
+    "cylindrical_lens": "柱透镜", "mask": "Mask",
 }
 
 
@@ -49,8 +49,7 @@ class DefaultOpticsTests(unittest.TestCase):
                 self.assertTrue(decode_mesh(catalog.cad_asset(model.model_id)["mesh"]).n_cells)
                 part = window.add_component(palette.snapshot(), (i % 5 * 140, i // 5 * 120))
                 self.assertEqual(part.symbol, key)
-        for key in ("roof_mirror", "right_angle_prism"):
-            self.assertNotEqual(beam_port(key, False), beam_port(key, True))
+        self.assertNotEqual(beam_port("roof_mirror", False), beam_port("roof_mirror", True))
         window.project.save(root / "sample.opticraft")
         self.assertEqual(Project.load(root / "sample.opticraft").components, window.project.components)
         export_schematic(window.schematic.scene, root / "drawing.svg")

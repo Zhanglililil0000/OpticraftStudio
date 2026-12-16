@@ -56,39 +56,37 @@ class ReflectorTests(unittest.TestCase):
         return p
 
     def test_orthogonal_and_reciprocal(self):
-        for symbol in ("roof_mirror", "right_angle_prism"):
-            for angle in (0, 90):
-                p = self.diagram(symbol, angle)
-                axis = 0 if angle else 1
-                layout = arrange_unplaced(p, {})
-                self.assertEqual(layout["b"].yaw_deg, -angle)
-                across = "x_mm" if angle else "y_mm"
-                self.assertAlmostEqual(abs(getattr(layout["b"], across) - getattr(layout["c"], across)), 25.4)
-                a, b = [self.w.beam_items[k].trace for k in ("in", "out")]
-                for path in (a, b):
-                    self.assertAlmostEqual(path.pointAtPercent(0).toTuple()[axis],
-                                           path.pointAtPercent(1).toTuple()[axis])
-                self.assertAlmostEqual(dist(a.pointAtPercent(1).toTuple(), b.pointAtPercent(0).toTuple()), 25.4)
-                p.store_beam(Beam("back", "b", "a"))
-                self.w.refresh_beams()
-                start = self.w.beam_items["back"].trace.pointAtPercent(0)
-                self.assertAlmostEqual(dist(a.pointAtPercent(1).toTuple(), start.toTuple()), 25.4)
+        for angle in (0, 90):
+            p = self.diagram("roof_mirror", angle)
+            axis = 0 if angle else 1
+            layout = arrange_unplaced(p, {})
+            self.assertEqual(layout["b"].yaw_deg, -angle)
+            across = "x_mm" if angle else "y_mm"
+            self.assertAlmostEqual(abs(getattr(layout["b"], across) - getattr(layout["c"], across)), 25.4)
+            a, b = [self.w.beam_items[k].trace for k in ("in", "out")]
+            for path in (a, b):
+                self.assertAlmostEqual(path.pointAtPercent(0).toTuple()[axis],
+                                       path.pointAtPercent(1).toTuple()[axis])
+            self.assertAlmostEqual(dist(a.pointAtPercent(1).toTuple(), b.pointAtPercent(0).toTuple()), 25.4)
+            p.store_beam(Beam("back", "b", "a"))
+            self.w.refresh_beams()
+            start = self.w.beam_items["back"].trace.pointAtPercent(0)
+            self.assertAlmostEqual(dist(a.pointAtPercent(1).toTuple(), start.toTuple()), 25.4)
 
     def test_layout_and_3d(self):
-        for symbol in ("roof_mirror", "right_angle_prism"):
-            for yaw in (0, 90, 180, -90, 45):
-                p = self.diagram(symbol)
-                for k in p.components:
-                    p.place(k, Placement(254, 254, yaw, OPTICAL_REFERENCE))
-                view = self.w.layout_workspace.view
-                self.w.layout_workspace.set_project(p)
-                incoming = view.beam_line(p.beams["in"]).p2()
-                outgoing = view.beam_line(p.beams["out"]).p1()
-                self.assertAlmostEqual(dist(incoming.toTuple(), outgoing.toTuple()), 25.4)
-                scene = SimpleNamespace(geometries=view.geometries, placements=p.placements,
-                                        optical_heights={"b": 60})
-                for port, expected in (("input", incoming), ("auto", outgoing), ("reflected", outgoing)):
-                    x, y, z = TableScene.beam_contact(scene, "b", port)
-                    self.assertAlmostEqual(x, expected.x())
-                    self.assertAlmostEqual(y, p.board_height_mm - expected.y())
-                    self.assertAlmostEqual(z, 60)
+        for yaw in (0, 90, 180, -90, 45):
+            p = self.diagram("roof_mirror")
+            for k in p.components:
+                p.place(k, Placement(254, 254, yaw, OPTICAL_REFERENCE))
+            view = self.w.layout_workspace.view
+            self.w.layout_workspace.set_project(p)
+            incoming = view.beam_line(p.beams["in"]).p2()
+            outgoing = view.beam_line(p.beams["out"]).p1()
+            self.assertAlmostEqual(dist(incoming.toTuple(), outgoing.toTuple()), 25.4)
+            scene = SimpleNamespace(geometries=view.geometries, placements=p.placements,
+                                    optical_heights={"b": 60})
+            for port, expected in (("input", incoming), ("auto", outgoing), ("reflected", outgoing)):
+                x, y, z = TableScene.beam_contact(scene, "b", port)
+                self.assertAlmostEqual(x, expected.x())
+                self.assertAlmostEqual(y, p.board_height_mm - expected.y())
+                self.assertAlmostEqual(z, 60)

@@ -1,0 +1,551 @@
+{
+  "version": 3,
+  "schematic_marks": [],
+  "components": [
+    {
+      "id": "P1",
+      "category": "Beam Entries",
+      "spec_label": "Beam Entry",
+      "maker": "",
+      "number": "",
+      "x": -1.8000000000000114,
+      "y": -3.6000000000000014,
+      "beam_parameters": {
+        "nm": 800,
+        "diameter": 2
+      }
+    },
+    {
+      "id": "L1",
+      "category": "Lenses",
+      "spec_label": "2-inch Plano-Convex Lens",
+      "maker": "",
+      "number": "",
+      "x": 201.39999999999998,
+      "y": -3.6000000000000014,
+      "beam_parameters": {
+        "f": 100
+      }
+    },
+    {
+      "id": "X1",
+      "category": "Crystals",
+      "spec_label": "10 mm Optical Crystal",
+      "maker": "",
+      "number": "",
+      "x": 430.0,
+      "y": -3.6000000000000014,
+      "beam_parameters": {
+        "process": 1,
+        "thickness": 10,
+        "depth": 5,
+        "n_a": 1.6,
+        "n_out": 1.7
+      }
+    },
+    {
+      "id": "P2",
+      "category": "Beam Entries",
+      "spec_label": "Beam Entry",
+      "maker": "",
+      "number": "",
+      "x": 0,
+      "y": 200,
+      "beam_parameters": {
+        "nm": 800,
+        "diameter": 2
+      }
+    },
+    {
+      "id": "L2",
+      "category": "Lenses",
+      "spec_label": "2-inch Plano-Convex Lens",
+      "maker": "",
+      "number": "",
+      "x": 210,
+      "y": 200,
+      "beam_parameters": {
+        "f": 100
+      }
+    },
+    {
+      "id": "P3",
+      "category": "Beam Entries",
+      "spec_label": "Beam Entry",
+      "maker": "",
+      "number": "",
+      "x": 210,
+      "y": 365,
+      "beam_parameters": {
+        "nm": 1200,
+        "diameter": 1.5
+      }
+    },
+    {
+      "id": "X2",
+      "category": "Crystals",
+      "spec_label": "10 mm Optical Crystal",
+      "maker": "",
+      "number": "",
+      "x": 420,
+      "y": 200,
+      "beam_parameters": {
+        "process": 2,
+        "thickness": 10,
+        "depth": 5,
+        "n_a": 1.6,
+        "n_b": 1.55,
+        "n_out": 1.68,
+        "reference": 0
+      }
+    },
+    {
+      "id": "D2",
+      "category": "Detectors",
+      "spec_label": "Detector Probe",
+      "maker": "",
+      "number": "",
+      "x": 690,
+      "y": 200
+    },
+    {
+      "id": "68c9864bfcd24ae88cd1d675ac45653a",
+      "category": "Lenses",
+      "spec_label": "2-inch Plano-Convex Lens",
+      "maker": "",
+      "number": "",
+      "x": 607.8,
+      "y": -3.6000000000000014,
+      "beam_parameters": {
+        "f": 100
+      }
+    },
+    {
+      "id": "86c38c4fb2d044f483c71b0c57d5cb14",
+      "category": "Detectors",
+      "spec_label": "Detector Probe",
+      "maker": "",
+      "number": "",
+      "x": 709.4,
+      "y": -3.6000000000000014
+    }
+  ],
+  "beams": [
+    {
+      "id": "P1L1",
+      "source": "P1",
+      "target": "L1",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "L1X1",
+      "source": "L1",
+      "target": "X1",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "P2L2",
+      "source": "P2",
+      "target": "L2",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "L2X2",
+      "source": "L2",
+      "target": "X2",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "P3X2",
+      "source": "P3",
+      "target": "X2",
+      "name": "",
+      "wavelength_nm": 1200,
+      "exit_port": "auto"
+    },
+    {
+      "id": "X2D2",
+      "source": "X2",
+      "target": "D2",
+      "name": "",
+      "wavelength_nm": 480,
+      "exit_port": "auto"
+    },
+    {
+      "id": "5cbf38c7d4ea4c6192c6c4d1f2dee649",
+      "source": "X1",
+      "target": "68c9864bfcd24ae88cd1d675ac45653a",
+      "name": "",
+      "wavelength_nm": null,
+      "exit_port": "auto"
+    },
+    {
+      "id": "c71bfeafed9b4718b59ca3f7acb511e5",
+      "source": "68c9864bfcd24ae88cd1d675ac45653a",
+      "target": "86c38c4fb2d044f483c71b0c57d5cb14",
+      "name": "",
+      "wavelength_nm": null,
+      "exit_port": "auto"
+    }
+  ],
+  "schematic_annotations": {
+    "P1": {
+      "label": "P1",
+      "symbol": "beam_entry"
+    },
+    "L1": {
+      "label": "L1",
+      "symbol": "lens"
+    },
+    "X1": {
+      "label": "X1",
+      "symbol": "crystal"
+    },
+    "P2": {
+      "label": "P2",
+      "symbol": "beam_entry"
+    },
+    "L2": {
+      "label": "L2",
+      "symbol": "lens"
+    },
+    "P3": {
+      "label": "P3",
+      "symbol": "beam_entry"
+    },
+    "X2": {
+      "label": "X2",
+      "symbol": "crystal"
+    },
+    "D2": {
+      "label": "D2",
+      "symbol": "detector"
+    },
+    "68c9864bfcd24ae88cd1d675ac45653a": {
+      "label": "L3",
+      "symbol": "lens"
+    },
+    "86c38c4fb2d044f483c71b0c57d5cb14": {
+      "label": "D1",
+      "symbol": "detector"
+    }
+  },
+  "optic_mounts": {
+    "L1": {
+      "maker": "",
+      "number": "",
+      "name": "2-inch Lens Mount",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.lens-mount-2inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "X1": {
+      "maker": "",
+      "number": "",
+      "name": "Square Optical Platform 48.6 mm",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.square-platform-486",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "L2": {
+      "maker": "",
+      "number": "",
+      "name": "2-inch Lens Mount",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.lens-mount-2inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "X2": {
+      "maker": "",
+      "number": "",
+      "name": "Square Optical Platform 48.6 mm",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.square-platform-486",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "68c9864bfcd24ae88cd1d675ac45653a": {
+      "maker": "",
+      "number": "",
+      "name": "2-inch Lens Mount",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.lens-mount-2inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    }
+  },
+  "purchase_parts": {
+    "P1": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "800 nm · waist Ø 2 mm"
+      }
+    },
+    "L1": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Thin lens f = +100 mm"
+      }
+    },
+    "X1": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "SHG · illustrative n only"
+      }
+    },
+    "P2": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "800 nm · waist Ø 2 mm"
+      }
+    },
+    "L2": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Thin lens f = +100 mm"
+      }
+    },
+    "P3": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "1200 nm · waist Ø 1.5 mm"
+      }
+    },
+    "X2": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "SFG · illustrative n only"
+      }
+    },
+    "D2": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "480 nm output"
+      }
+    },
+    "68c9864bfcd24ae88cd1d675ac45653a": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Thin lens f = +100 mm"
+      }
+    }
+  },
+  "model_references": {
+    "P1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-entry",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "L1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.plano-convex-lens-2inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "X1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.optical-crystal-10mm",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "P2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-entry",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "L2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.plano-convex-lens-2inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "P3": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-entry",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "X2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.optical-crystal-10mm",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "D2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.detector-probe",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "68c9864bfcd24ae88cd1d675ac45653a": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.plano-convex-lens-2inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "86c38c4fb2d044f483c71b0c57d5cb14": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.detector-probe",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    }
+  },
+  "layout": {
+    "width_mm": 800.0,
+    "height_mm": 350.0,
+    "beam_height_mm": 60.0,
+    "hole_grid": {
+      "pitch_mm": 25.0,
+      "origin_x_mm": 0.0,
+      "origin_y_mm": 0.0,
+      "edge_margin_mm": 0.0
+    },
+    "placements": {
+      "P1": {
+        "x_mm": 55,
+        "y_mm": 275,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "L1": {
+        "x_mm": 155,
+        "y_mm": 275,
+        "yaw_deg": 0.0,
+        "reference": "optical"
+      },
+      "X1": {
+        "x_mm": 225,
+        "y_mm": 275,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "P2": {
+        "x_mm": 55,
+        "y_mm": 125,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "L2": {
+        "x_mm": 155,
+        "y_mm": 125,
+        "yaw_deg": 0.0,
+        "reference": "optical"
+      },
+      "P3": {
+        "x_mm": 75,
+        "y_mm": 50,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "X2": {
+        "x_mm": 225,
+        "y_mm": 125,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "D2": {
+        "x_mm": 385.7,
+        "y_mm": 125,
+        "yaw_deg": 0.0,
+        "reference": "optical"
+      },
+      "68c9864bfcd24ae88cd1d675ac45653a": {
+        "x_mm": 500.0,
+        "y_mm": 275.0,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "86c38c4fb2d044f483c71b0c57d5cb14": {
+        "x_mm": 750.0,
+        "y_mm": 275.0,
+        "yaw_deg": 0.0,
+        "reference": "optical"
+      }
+    }
+  },
+  "measurements": [],
+  "feature_extensions": {
+    "beam-propagation": {
+      "probes": [
+        {
+          "id": "in",
+          "name": "Before",
+          "edge": "L1X1",
+          "visit": 2,
+          "anchor": "end",
+          "mm": 0
+        },
+        {
+          "id": "out",
+          "name": "After",
+          "edge": "X1D1",
+          "visit": 3,
+          "anchor": "offset",
+          "mm": 0
+        },
+        {
+          "id": "sfg",
+          "name": "SFG exit",
+          "edge": "X2D2",
+          "visit": 3,
+          "anchor": "end",
+          "mm": 0
+        }
+      ]
+    }
+  },
+  "dlc_requirements": [
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.beam-entry"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.plano-convex-lens-2inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.lens-mount-2inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.optical-crystal-10mm"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.square-platform-486"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.detector-probe"
+    }
+  ]
+}

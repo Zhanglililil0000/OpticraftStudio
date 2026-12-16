@@ -1,4 +1,5 @@
 """Distances, mounting and rendering for the 1.4.0 default optics."""
+from dataclasses import replace
 from pathlib import Path
 import os
 import sys
@@ -14,7 +15,7 @@ from component_geometry import resolve_geometry
 from dlc_support import install_builtin_file
 from layout_arrange import arrange_unplaced
 from main import MainWindow
-from mirror_assembly import assembly_models
+from mirror_assembly import MountModel, assembly_models
 from project import Project
 from scene3d import decode_mesh, face_colors, model_material
 from schematic_palette import ComponentPalette
@@ -63,6 +64,19 @@ class OpticsUpgradeTests(unittest.TestCase):
             np.testing.assert_allclose(geometry.optical_point, (15.2, 0, 25.4), atol=1e-6)
         project.save(self.root / "mirrors.opticraft")
         self.assertEqual(Project.load(self.root / "mirrors.opticraft").components, project.components)
+
+    def test_one_inch_mount_options(self):
+        mirror = self.place("convex mirror")
+        models = {m.part_id: m for m in self.catalog.drawing_models()}
+        for suffix, point in [("e", (21.1, 0, 25.4)), ("e-r", (21.1, 0, 25.4)),
+                              ("c", (19.5, 0, 15.88))]:
+            model = models["opticraftstudio.defaults.ocs-mm1-" + suffix]
+            mount = MountModel("", "", model.model_revision, model.spec_label)
+            part = replace(mirror, mount=mount)
+            assets = self.catalog.cad_assets_for_parts(assembly_models([part]))
+            geometry = resolve_geometry(part, assets)
+            self.assertTrue(geometry.pieces[-1].seated)
+            np.testing.assert_allclose(geometry.optical_point, point, atol=1e-6)
 
     def test_lens_sizes_and_axes(self):
         lens = self.place("2 inch")

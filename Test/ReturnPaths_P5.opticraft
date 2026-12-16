@@ -1,0 +1,570 @@
+{
+  "version": 3,
+  "schematic_marks": [],
+  "components": [
+    {
+      "id": "IN1",
+      "category": "Optics",
+      "spec_label": "Beam Entry",
+      "maker": "OpticraftStudio",
+      "number": "BeamEntry",
+      "x": -350,
+      "y": 175,
+      "beam_parameters": {
+        "nm": 1064,
+        "diameter": 1,
+        "diameter_s": 1.5
+      }
+    },
+    {
+      "id": "PBS3",
+      "category": "Optics",
+      "spec_label": "15 mm PBS Cube",
+      "maker": "OpticraftStudio",
+      "number": "PBSCube15mm",
+      "x": -300,
+      "y": 175
+    },
+    {
+      "id": "PBS1",
+      "category": "Optics",
+      "spec_label": "15 mm PBS Cube",
+      "maker": "OpticraftStudio",
+      "number": "PBSCube15mm",
+      "x": -175,
+      "y": 50
+    },
+    {
+      "id": "PBS2",
+      "category": "Optics",
+      "spec_label": "15 mm PBS Cube",
+      "maker": "OpticraftStudio",
+      "number": "PBSCube15mm",
+      "x": 175,
+      "y": 50
+    },
+    {
+      "id": "M1",
+      "category": "Optics",
+      "spec_label": "1-inch Mirror",
+      "maker": "OpticraftStudio",
+      "number": "Mirror1inch",
+      "x": -300,
+      "y": 50
+    },
+    {
+      "id": "M2",
+      "category": "Optics",
+      "spec_label": "1-inch Mirror",
+      "maker": "OpticraftStudio",
+      "number": "Mirror1inch",
+      "x": 300,
+      "y": 175
+    },
+    {
+      "id": "M3",
+      "category": "Optics",
+      "spec_label": "1-inch Mirror",
+      "maker": "OpticraftStudio",
+      "number": "Mirror1inch",
+      "x": 300,
+      "y": 50
+    },
+    {
+      "id": "QWP1",
+      "category": "Optics",
+      "spec_label": "1-inch Quarter-Wave Plate",
+      "maker": "OpticraftStudio",
+      "number": "QuarterWavePlate1inch",
+      "x": -100,
+      "y": 50
+    },
+    {
+      "id": "QWP2",
+      "category": "Optics",
+      "spec_label": "1-inch Quarter-Wave Plate",
+      "maker": "OpticraftStudio",
+      "number": "QuarterWavePlate1inch",
+      "x": 100,
+      "y": 50
+    },
+    {
+      "id": "CVBG1",
+      "category": "Optics",
+      "spec_label": "CVBG Module",
+      "maker": "Lab Custom",
+      "number": "CVBGmodule",
+      "x": 0,
+      "y": 50,
+      "component_kind": {
+        "pack_id": "whfgroup.lab-components",
+        "type_id": "whfgroup.cvbg",
+        "name": "CVBG Module",
+        "base_type": "optics.cvbg_module"
+      }
+    },
+    {
+      "id": "RR",
+      "category": "Optics",
+      "spec_label": "Hollow Roof Mirror",
+      "maker": "OpticraftStudio",
+      "number": "RoofMirror",
+      "x": -175,
+      "y": -175
+    },
+    {
+      "id": "BD1",
+      "category": "Optics",
+      "spec_label": "Beam Dump",
+      "maker": "OpticraftStudio",
+      "number": "BeamDump",
+      "x": -149.6,
+      "y": -50
+    },
+    {
+      "id": "BD2",
+      "category": "Optics",
+      "spec_label": "Beam Dump",
+      "maker": "OpticraftStudio",
+      "number": "BeamDump",
+      "x": 175,
+      "y": -175
+    }
+  ],
+  "beams": [
+    {
+      "id": "IN1-PBS3",
+      "source": "IN1",
+      "target": "PBS3",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "PBS3-M1",
+      "source": "PBS3",
+      "target": "M1",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "M1-PBS1",
+      "source": "M1",
+      "target": "PBS1",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "PBS1-QWP1",
+      "source": "PBS1",
+      "target": "QWP1",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "QWP1-CVBG1",
+      "source": "QWP1",
+      "target": "CVBG1",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "CVBG1-QWP1",
+      "source": "CVBG1",
+      "target": "QWP1",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "QWP1-PBS1",
+      "source": "QWP1",
+      "target": "PBS1",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "PBS1-RR",
+      "source": "PBS1",
+      "target": "RR",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "RR-BD1",
+      "source": "RR",
+      "target": "BD1",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "PBS3-M2",
+      "source": "PBS3",
+      "target": "M2",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "M2-M3",
+      "source": "M2",
+      "target": "M3",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "M3-PBS2",
+      "source": "M3",
+      "target": "PBS2",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "PBS2-QWP2",
+      "source": "PBS2",
+      "target": "QWP2",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "QWP2-CVBG1",
+      "source": "QWP2",
+      "target": "CVBG1",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "CVBG1-QWP2",
+      "source": "CVBG1",
+      "target": "QWP2",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "QWP2-PBS2",
+      "source": "QWP2",
+      "target": "PBS2",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    },
+    {
+      "id": "PBS2-BD2",
+      "source": "PBS2",
+      "target": "BD2",
+      "name": "",
+      "wavelength_nm": 1064,
+      "exit_port": "auto"
+    }
+  ],
+  "schematic_annotations": {
+    "IN1": {
+      "label": "IN1",
+      "symbol": "beam_entry"
+    },
+    "PBS3": {
+      "label": "PBS3",
+      "symbol": "pbs"
+    },
+    "PBS1": {
+      "label": "PBS1",
+      "symbol": "pbs"
+    },
+    "PBS2": {
+      "label": "PBS2",
+      "symbol": "pbs",
+      "schematic_angle_deg": -180
+    },
+    "M1": {
+      "label": "M1",
+      "symbol": "mirror",
+      "schematic_angle_deg": 45
+    },
+    "M2": {
+      "label": "M2",
+      "symbol": "mirror",
+      "schematic_angle_deg": -135
+    },
+    "M3": {
+      "label": "M3",
+      "symbol": "mirror",
+      "schematic_angle_deg": 135
+    },
+    "QWP1": {
+      "label": "QWP1",
+      "symbol": "qwp"
+    },
+    "QWP2": {
+      "label": "QWP2",
+      "symbol": "qwp",
+      "schematic_angle_deg": -180
+    },
+    "CVBG1": {
+      "label": "CVBG1",
+      "symbol": "cvbg"
+    },
+    "RR": {
+      "label": "RR",
+      "symbol": "roof_mirror",
+      "schematic_angle_deg": -90
+    },
+    "BD1": {
+      "label": "BD1",
+      "symbol": "beam_dump",
+      "schematic_angle_deg": 90
+    },
+    "BD2": {
+      "label": "BD2",
+      "symbol": "beam_dump",
+      "schematic_angle_deg": -90
+    }
+  },
+  "model_references": {
+    "IN1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-entry",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "PBS3": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.pbs-cube-15mm",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 3
+      }
+    },
+    "PBS1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.pbs-cube-15mm",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 3
+      }
+    },
+    "PBS2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.pbs-cube-15mm",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 3
+      }
+    },
+    "M1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "M2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "M3": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "QWP1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.quarter-wave-plate-1inch",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "QWP2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.quarter-wave-plate-1inch",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 1
+      }
+    },
+    "CVBG1": {
+      "model": {
+        "part_id": "whfgroup.cvbg-module",
+        "pack_id": "whfgroup.lab-components",
+        "revision": 3
+      }
+    },
+    "RR": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.roof-mirror",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 3
+      }
+    },
+    "BD1": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-dump",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 2
+      }
+    },
+    "BD2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-dump",
+        "pack_id": "opticraftstudio.defaults",
+        "revision": 2
+      }
+    }
+  },
+  "layout": {
+    "width_mm": 800,
+    "height_mm": 500,
+    "beam_height_mm": 60.0,
+    "hole_grid": {
+      "pitch_mm": 25.0,
+      "origin_x_mm": 0.0,
+      "origin_y_mm": 0.0,
+      "edge_margin_mm": 0.0
+    },
+    "placements": {
+      "IN1": {
+        "x_mm": 50,
+        "y_mm": 75,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "PBS3": {
+        "x_mm": 100,
+        "y_mm": 75,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "PBS1": {
+        "x_mm": 225,
+        "y_mm": 200,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "PBS2": {
+        "x_mm": 575,
+        "y_mm": 200,
+        "yaw_deg": 180,
+        "reference": "optical"
+      },
+      "M1": {
+        "x_mm": 100,
+        "y_mm": 200,
+        "yaw_deg": -45,
+        "reference": "optical"
+      },
+      "M2": {
+        "x_mm": 700,
+        "y_mm": 75,
+        "yaw_deg": 135,
+        "reference": "optical"
+      },
+      "M3": {
+        "x_mm": 700,
+        "y_mm": 200,
+        "yaw_deg": -135,
+        "reference": "optical"
+      },
+      "QWP1": {
+        "x_mm": 300,
+        "y_mm": 200,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "QWP2": {
+        "x_mm": 500,
+        "y_mm": 200,
+        "yaw_deg": 180,
+        "reference": "optical"
+      },
+      "CVBG1": {
+        "x_mm": 400,
+        "y_mm": 200,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "RR": {
+        "x_mm": 225,
+        "y_mm": 425,
+        "yaw_deg": 90,
+        "reference": "optical"
+      },
+      "BD1": {
+        "x_mm": 250.4,
+        "y_mm": 300,
+        "yaw_deg": -90,
+        "reference": "optical"
+      },
+      "BD2": {
+        "x_mm": 575,
+        "y_mm": 425,
+        "yaw_deg": 90,
+        "reference": "optical"
+      }
+    }
+  },
+  "measurements": [],
+  "dlc_requirements": [
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "version": "sha256:a9ca3e547a65094ccd92072376599b3ce70c3ea002acc6b5bd030983ae413d85",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.beam-entry",
+      "revision": 1
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "version": "sha256:a9ca3e547a65094ccd92072376599b3ce70c3ea002acc6b5bd030983ae413d85",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.pbs-cube-15mm",
+      "revision": 3
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "version": "sha256:a9ca3e547a65094ccd92072376599b3ce70c3ea002acc6b5bd030983ae413d85",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.mirror-1inch",
+      "revision": 1
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "version": "sha256:a9ca3e547a65094ccd92072376599b3ce70c3ea002acc6b5bd030983ae413d85",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.quarter-wave-plate-1inch",
+      "revision": 1
+    },
+    {
+      "pack_id": "whfgroup.lab-components",
+      "version": "sha256:f9bac71d69a331e33e0b8cb7d668d25d6b1db25bf074df264f5666d05a37f083",
+      "publisher": "WHFGroup",
+      "part_id": "whfgroup.cvbg-module",
+      "revision": 3
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "version": "sha256:a9ca3e547a65094ccd92072376599b3ce70c3ea002acc6b5bd030983ae413d85",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.roof-mirror",
+      "revision": 3
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "version": "sha256:a9ca3e547a65094ccd92072376599b3ce70c3ea002acc6b5bd030983ae413d85",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.beam-dump",
+      "revision": 2
+    }
+  ]
+}

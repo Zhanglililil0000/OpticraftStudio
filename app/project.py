@@ -58,6 +58,7 @@ class Component:
     optic_purchase: PurchasePart | None = None
     mount_purchase: PurchasePart | None = None
     component_kind: DlcComponentType | None = None
+    beam_parameters: dict | None = None
 
     @property
     def display_label(self):
@@ -251,6 +252,8 @@ def schematic_payload(components, beams):
     optic_mounts, purchases = {}, {}
     for part in components:
         record = asdict(part)
+        if part.beam_parameters is None:
+            record.pop("beam_parameters")
         purchase = {}
         for slot in ("optic", "mount"):
             name = f"{slot}_purchase"
@@ -333,6 +336,7 @@ class SchematicMark:
 
 class Project:
     def __init__(self):
+        self.feature_extensions = {}
         self.marks = {}
         self.components = {}
         self.dlc_requirements = {}
@@ -544,6 +548,10 @@ class Project:
         if not isinstance(revisions, dict):
             raise ValueError("The project contains invalid model references.")
         project = cls()
+        extensions = data.get("feature_extensions", {})
+        if not isinstance(extensions, dict):
+            raise ValueError("Invalid project feature extensions.")
+        project.feature_extensions = extensions
         marks = data.get("schematic_marks", [])
         if not isinstance(marks, list):
             raise ValueError("Invalid schematic annotations.")
@@ -602,6 +610,11 @@ class Project:
                                     "auto_orient": orientation.get(key, True) if isinstance(key, str) else True})
             except TypeError as error:
                 raise ValueError("The project contains invalid component fields.") from error
+            params = part.beam_parameters
+            if params is not None and (not isinstance(params, dict) or any(
+                    type(v) not in (float, int) or abs(v) > 1e9 or not math.isfinite(v)
+                    for v in params.values())):
+                raise ValueError("Invalid optical beam parameters.")
             if (any(not isinstance(value, str) for value in
                     (part.id, part.category, part.spec_label, part.maker, part.number,
                      part.label, part.notes, part.symbol))
@@ -750,7 +763,35 @@ class Project:
         if reference is not None and (not isinstance(reference, str) or reference not in project.beam_paths):
             raise ValueError("The project contains an invalid reference beam path.")
         project.beam_path_reference = reference
+        project.import_path_optics()
         return project
+
+    def import_path_optics(self):
+        """Read P1/P2 values only when all routes agree. Explicit clears stay empty."""
+        feature = self.feature_extensions.get("beam-propagation")
+        if not isinstance(feature, dict) or not isinstance(feature.get("paths"), dict):
+            return
+        candidates = defaultdict(lambda: defaultdict(set))
+        for key, cfg in feature["paths"].items():
+            path = self.beam_paths.get(key)
+            if not path or not path.component_ids or not isinstance(cfg, dict):
+                continue
+            for field in ("nm", "diameter", "waist_mm"):
+                value = cfg.get(field, 0 if field == "waist_mm" else None)
+                if type(value) in (int, float) and abs(value) <= 1e9:
+                    candidates[path.component_ids[0]][field].add(value)
+            for group, field in (("lenses", "f"), ("apertures", "aperture")):
+                if isinstance(cfg.get(group), dict):
+                    for k, value in cfg[group].items():
+                        if type(value) in (int, float) and abs(value) <= 1e9:
+                            candidates[k][field].add(value)
+        for k, fields in candidates.items():
+            part = self.components.get(k)
+            if part and part.beam_parameters is None and component_symbol(part) in ("source", "beam_entry", "lens"):
+                part.beam_parameters = {name: next(iter(values)) for name, values in fields.items()
+                                        if len(values) == 1}
+                if any(len(values)>1 for values in fields.values()):
+                    part.beam_parameters["conflict"] = 1
 
     def save(self, path, *, dlc_requirements=None):
         data = {
@@ -781,6 +822,8 @@ class Project:
                 data["layout"][field] = keys
         if self.maintenance_notes:
             data["maintenance_notes"] = [asdict(note) for note in self.maintenance_notes]
+        if self.feature_extensions:
+            data["feature_extensions"] = self.feature_extensions
         if self.beam_paths:
             data["beam_paths"] = [asdict(path) for path in self.beam_paths.values()]
         if self.beam_path_reference is not None:

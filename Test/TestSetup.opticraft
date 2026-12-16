@@ -1,5 +1,6 @@
 {
   "version": 3,
+  "schematic_marks": [],
   "components": [
     {
       "id": "df6ee626a328421ab2db20467381bd67",
@@ -8,7 +9,12 @@
       "maker": "OpticraftStudio",
       "number": "BeamEntry",
       "x": -306.6,
-      "y": -29.0
+      "y": -29.0,
+      "beam_parameters": {
+        "nm": 1064.0,
+        "diameter": 5.0,
+        "waist_mm": 0.0
+      }
     },
     {
       "id": "1d93977e43854e81aa43a8b592173556",
@@ -247,7 +253,7 @@
       "optic": {
         "maker": "LokiLab",
         "number": "HWP1064",
-        "specifications": "HR@1064nm"
+        "specifications": "HR@1064"
       }
     },
     "4c874d91c330471088da05d5289ff9c2": {

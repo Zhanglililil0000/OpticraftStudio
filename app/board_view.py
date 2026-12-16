@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 
 from asset_library import aligned_top_view, svg_renderer
 from beam_ui import beam_style
+from feature_loader import EmptyOverlay
 from catalog_ui import USER_DATA
 from hole_grid import GRID_TOLERANCE_MM, nearest_axis_position
 from library_types import model_key
@@ -160,7 +161,10 @@ class BoardPart(QGraphicsItem):
         for body, renderer, drawing, seated in self.layers:
             painter.setPen(stroke("#64757b"))
             painter.setBrush(QColor("#b5d5df" if seated else "#c9d0d1"))
-            painter.drawPath(body)
+            # Filled plans preserve gaps between adjusters. Keep the convex
+            # outline for picking, clearance checks and selection highlighting.
+            if renderer is None or not renderer.elementExists("opticraft-filled-plan"):
+                painter.drawPath(body)
             if renderer is not None:
                 renderer.render(painter, drawing)
         if not self.layers:
@@ -186,7 +190,7 @@ class BoardText(QGraphicsSimpleTextItem):
         self.setFont(font)
         self.setBrush(QColor(color))
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations)
-        self.setZValue(5)
+        self.setZValue(5.5)
 
     def set_pixel_size(self, pixels):
         font = self.font()
@@ -198,7 +202,9 @@ class BoardText(QGraphicsSimpleTextItem):
 class BoardBeam(QGraphicsLineItem):
     def __init__(self):
         super().__init__()
-        self.setZValue(1)
+        # Selected stage payloads reach layer 5. Draw through their mount
+        # artwork to the optical port, below labels and interaction markers.
+        self.setZValue(5.25)
         self.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
         self.arrow = QGraphicsPolygonItem(QPolygonF([QPointF(5, 0), QPointF(-4, -3), QPointF(-4, 3)]), self)
         self.arrow.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations)
@@ -346,6 +352,8 @@ class BoardView(QGraphicsView):
     statusChanged = Signal(str)
     dimensionPointPicked = Signal(object)
     dimensionPickCancelled = Signal()
+    probePicked = Signal(object)
+    envelopeScaleChanged = Signal()
 
     def __init__(self, *, editable=False, catalog=None, aim_preview=None, keep_table_fit=False):
         super().__init__()
@@ -373,6 +381,7 @@ class BoardView(QGraphicsView):
         self.footprint_cache = {}
         self.part_items = {}
         self.beam_items = {}
+        self.envelope = EmptyOverlay(self)
         self.part_labels = {}
         self.length_labels = {}
         self.dimension_items = {}
@@ -728,6 +737,8 @@ class BoardView(QGraphicsView):
             for part_id in (beam.source, beam.target):
                 self.incident.setdefault(part_id, []).append(key)
 
+        self.envelope.refresh()
+
     def beam_line(self, beam, previews=None):
         previews = previews or {}
         points = [self.optical_board_position(
@@ -832,6 +843,7 @@ class BoardView(QGraphicsView):
             return
         if visible is None:
             visible = self.mapToScene(self.viewport().rect()).boundingRect()
+        self.envelope.draw(zoom_only=True)
         bodies = {key: item.ink_bounds() for key, item in self.part_items.items()}
         labels = QPainterPath()
         labels.setFillRule(Qt.FillRule.WindingFill)
@@ -974,6 +986,20 @@ class BoardView(QGraphicsView):
                 event.accept()
                 return
             key = self.pick_part(position)
+            if not self.editable and key is None and self.envelope.spans:
+                hits = []
+                for index, span in enumerate(self.envelope.spans):
+                    line = self.envelope.segments[span.key]
+                    delta = self.mapToScene(position) - line.p1()
+                    x = QPointF.dotProduct(delta, line.p2() - line.p1()) / span.length
+                    if 0 <= x <= span.length:
+                        distance = (position - self.mapFromScene(line.pointAt(x / span.length))).manhattanLength()
+                        if distance <= 7:
+                            hits.append((index, round(x, 6)))
+                if hits:
+                    self.probePicked.emit(hits[0] if len(hits) == 1 else (-1, 0))
+                    event.accept()
+                    return
             if key is None:
                 self.backgroundPicked.emit()
             if key is not None or self.editable:
@@ -1139,6 +1165,7 @@ class BoardView(QGraphicsView):
             beam = self.project.beams.get(beam_id)
             if beam is not None and {beam.source, beam.target} <= self.project.placements.keys() | poses.keys():
                 self.beam_items[beam_id].move_ends(self.beam_line(beam, poses))
+        self.envelope.refresh(poses)
         self.sync_dimensions(poses)
         self.update_clashes(poses)
         self.update_optical_marker()

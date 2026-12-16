@@ -24,7 +24,7 @@ class PlatformTests(unittest.TestCase):
             install_builtin_file(c)
             models = {m.symbol: m for m in c.drawing_models()}
             project = Project()
-            for symbol in ("prism", "splitter", "pbs", "roof_mirror", "right_angle_prism", "crystal", "filter"):
+            for symbol in ("prism", "splitter", "pbs", "roof_mirror", "crystal", "filter"):
                 with self.subTest(symbol=symbol):
                     part = project.add(dict(models[symbol].snapshot(), symbol=symbol))
                     part.mount = preferred_builtin_mount(c, part)
@@ -47,10 +47,33 @@ class PlatformTests(unittest.TestCase):
                     contacts = {k: table_point(v, pose, g.optical_point, 60) for k, v in g.ports.items()}
                     for pt in contacts.values():
                         self.assertAlmostEqual(pt[2], 60)
-                    if symbol in ("roof_mirror", "right_angle_prism"):
+                    if symbol == "roof_mirror":
                         self.assertAlmostEqual(dist(contacts["input"], contacts["output"]), 25.4)
                     if symbol in ("pbs", "splitter"):
                         self.assertIn("reflected", contacts)
             path = Path(tmp) / "seated.opticraft"
             project.save(path)
             self.assertEqual(Project.load(path).components, project.components)
+
+    def test_stage_plate_and_retired_prism(self):
+        from dataclasses import replace
+        from mirror_assembly import MountModel
+        from schematic_symbols import SYMBOLS
+        with TemporaryDirectory() as tmp:
+            catalog = Catalog(Path(tmp) / "library.sqlite3")
+            install_builtin_file(catalog)
+            models = catalog.drawing_models()
+            self.assertNotIn("right_angle_prism", SYMBOLS)
+            self.assertFalse(any(m.symbol=="right_angle_prism" for m in models))
+            self.assertTrue(any(m.symbol=="prism" for m in models))
+            plate = next(m for m in models if m.part_id.endswith(".square-platform-486-low"))
+            mirror = next(m for m in models if m.symbol=="roof_mirror")
+            part = Project().make_component(mirror.snapshot())
+            part = replace(part, mount=MountModel("", "", plate.model_revision, plate.spec_label))
+            g = resolve_geometry(part, catalog.cad_assets_for_parts(assembly_models([part])))
+            base, optic = g.pieces
+            points = base.transform(decode_mesh(base.asset["mesh"]).points)
+            np.testing.assert_allclose([points[:,2].min(), points[:,2].max()], [0,12], atol=1e-5)
+            self.assertTrue(optic.seated)
+            self.assertAlmostEqual(g.optical_point[2],24.7)
+            self.assertAlmostEqual(dist(g.ports["input"], g.ports["output"]),25.4)

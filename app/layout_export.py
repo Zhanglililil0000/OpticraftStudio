@@ -23,6 +23,9 @@ def make_export_view(view):
     export_view.shapes = view.shapes
     export_view.show_dimensions = True
     export_view.show_lengths = view.show_lengths
+    export_view.envelope = type(view.envelope)(export_view)
+    export_view.envelope.config = view.envelope.config
+    export_view.envelope.scale = f"{view.envelope.factor}×"
     export_view.render_project(view.project, ())
     export_view.scene().setBackgroundBrush(QColor("#ffffff"))
     export_view.annotations.stop()
@@ -36,6 +39,8 @@ def export_area(view):
     for item, _ in view.dimension_items.values():
         if item.isVisible():
             bounds = bounds.united(QRectF(item.line().p1(), item.line().p2()).normalized())
+    for item in view.envelope.items:
+        bounds = bounds.united(item.sceneBoundingRect())
     margin = DRAWING_MARGIN_MM
     bounds.adjust(-margin, -margin, margin, margin)
     bounds.setWidth(max(bounds.width(), SCALE_BAR_MM + 30))
@@ -89,6 +94,10 @@ def write_layout(view, destination, *, vector):
         view.update_annotations(area, scale, printing=True)
         view.scene().render(painter, QRectF(0, 0, area.width() * scale, area.height() * scale), area)
         draw_scale_bar(painter, area.height(), scale)
+        if view.envelope.spans:
+            painter.drawText(QPointF((DRAWING_MARGIN_MM + SCALE_BAR_MM + 30) * scale,
+                                     (area.height() + FOOTER_HEIGHT_MM / 2 + 1) * scale),
+                             f"Beam Ø {view.envelope.factor}×")
     finally:
         if painter.isActive():
             painter.end()

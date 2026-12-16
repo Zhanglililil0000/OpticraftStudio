@@ -2,6 +2,7 @@
 
 | 技能 | 用途 |
 | --- | --- |
+| [design-opticraft-path](design-opticraft-path/SKILL.md) | 使用现有元件设计光路、布局、对准并检查项目 |
 | [build-opticraft-dlc](build-opticraft-dlc/SKILL.md) | 让 agent 把 STEP、STP、STL 或 PLY 制作成可安装的 DLC，或为现有 DLC 增加型号与修订 |
 
 在本项目会话中可以说“使用 `build-opticraft-dlc`，把这些 STEP 文件加入课题组 DLC，另存为新版本并验证安装”。提供模型文件、目标包和已知的品牌、料号、分类或安装基准即可。

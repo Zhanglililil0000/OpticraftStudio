@@ -1,0 +1,29 @@
+# Beam Propagation 0.9.0
+
+本目录是功能包的开发源。发布文件位于 [BeamPropagation.opticraft-dlc](../BeamPropagation.opticraft-dlc)。模型包的 CAD 编辑器不处理功能包。
+
+| 文件 | 职责 |
+| --- | --- |
+| manifest.json | 功能标识、API 与版本 |
+| gaussian_beam.py | 空气中圆高斯束、薄透镜、分支与观察点读数 |
+| media.py | 平面介质传输、父束选择、交叉 SHG 场乘积、频率转换与生成面 q 参数重建 |
+| network.py | 从元件参数和有向连线按 T/S 两轴计算曲面镜、共用透镜、双程 PBS、CVBG 原路返回和回射器内部段，返回局部问题 |
+| beam_surface.py | 从 T/S 直径生成椭圆截面、三维网格及观察环 |
+| beam_overlay.py | Layout 和 Maintenance 包络、标记、显示倍率及单入射准直求解 |
+| beam_profile.py | 光斑直径曲线、焦点、观察点和透镜比较 |
+| beam_simulation_ui.py | 分支分析、焦距试算及观察点编辑 |
+| test_gaussian_beam.py | 安装包回归用例，由 Test/test_gaussian_beam.py 接入全量测试 |
+
+从仓库根目录执行以下命令。测试使用构建后的包。
+
+```powershell
+& D:\Anaconda\envs\py313\python.exe dlc/BeamPropagationDevelop/build.py
+$env:QT_QPA_PLATFORM = "offscreen"
+& D:\Anaconda\envs\py313\python.exe -m unittest discover -s Test
+```
+
+build.py 对固定文件列表生成确定性 ZIP，同时将包的 SHA-256 写入 app/trusted_features.py。只对已审核的本地源运行构建。修改代码后重新构建，重启主程序，并通过 Manage DLCs → Install / Update Feature 安装、启用。发布时同步提供匹配的主程序校验记录。当前仅支持此功能包，无法在旧主程序上任意加载新版本代码。
+
+安装将校验通过的归档复制至本机 catalog.sqlite3 同级的 features 目录。停用保留本地包，移除只删除已安装副本。运行时无需本开发目录。项目扩展数据随 .opticraft 保留。
+
+[验收示例与限制](../../docs/beam-propagation-plan.md)

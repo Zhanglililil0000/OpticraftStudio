@@ -120,7 +120,6 @@ def build(source, target):
         "optics.crystal": ([0,0,0], [10,10], 10),
         "optics.prism": ([0,3.3925,-10], [24,20.785], 20.785),
         "optics.roof_mirror": ([2,0,-12.7], [29.4,SIDE], 50.8),
-        "optics.right_angle_prism": ([12.7,0,-12.7], [25.4,SIDE], 50.8),
     }
     with ZipFile(source) as old, TemporaryDirectory() as tmp:
         manifest = json.loads(old.read("manifest.json"))

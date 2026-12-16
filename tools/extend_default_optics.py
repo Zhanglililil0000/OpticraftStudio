@@ -50,7 +50,6 @@ def models():
     h = RETURN_PITCH_MM / 2
     yield "roof_mirror", slab([(-h, -2*h), (h, 0), (-h, 2*h),
                                (4-h, 2*h), (h+4, 0), (4-h, -2*h)], 2*h)
-    yield "right_angle_prism", slab([(0, -2*h), (2*h, 0), (0, 2*h)], 2*h)
     yield "prism", slab([(-12, -7), (12, -7), (0, 13.785)])
     yield "cylindrical_lens", slab([(3, -10), (3, 10)] +
                                    [(16 - np.sqrt(19**2-y*y), y) for y in np.linspace(10, -10, 41)])

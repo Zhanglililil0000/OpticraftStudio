@@ -1,0 +1,225 @@
+{
+  "version": 3,
+  "schematic_marks": [],
+  "components": [
+    {
+      "id": "d9841c0ad1254c7ea8545941ded8ea3c",
+      "category": "Beam Entries",
+      "spec_label": "Beam Entry",
+      "maker": "",
+      "number": "",
+      "x": 0,
+      "y": 0,
+      "beam_parameters": {
+        "nm": 800.0,
+        "diameter": 2.0,
+        "waist_mm": 0
+      }
+    },
+    {
+      "id": "fc7440a7245947d9b2f2d0b47d999ba3",
+      "category": "Lenses",
+      "spec_label": "2-inch Plano-Convex Lens",
+      "maker": "",
+      "number": "",
+      "x": 255,
+      "y": 0,
+      "beam_parameters": {
+        "f": 100.0,
+        "aperture": 22.0
+      }
+    },
+    {
+      "id": "27d86a81980a40c28e78caf2ff671e02",
+      "category": "Detectors",
+      "spec_label": "Detector Probe",
+      "maker": "",
+      "number": "",
+      "x": 510,
+      "y": 0
+    }
+  ],
+  "beams": [
+    {
+      "id": "leg0",
+      "source": "d9841c0ad1254c7ea8545941ded8ea3c",
+      "target": "fc7440a7245947d9b2f2d0b47d999ba3",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "leg1",
+      "source": "fc7440a7245947d9b2f2d0b47d999ba3",
+      "target": "27d86a81980a40c28e78caf2ff671e02",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    }
+  ],
+  "schematic_annotations": {
+    "d9841c0ad1254c7ea8545941ded8ea3c": {
+      "label": "Input",
+      "notes": "800 nm, 2 mm waist diameter at entry",
+      "symbol": "beam_entry"
+    },
+    "fc7440a7245947d9b2f2d0b47d999ba3": {
+      "label": "L1",
+      "notes": "Thin lens, f = +100 mm, assumed 22 mm clear aperture",
+      "symbol": "lens"
+    },
+    "27d86a81980a40c28e78caf2ff671e02": {
+      "label": "D1",
+      "notes": "Output plane 205.7 mm after L1",
+      "symbol": "detector"
+    }
+  },
+  "optic_mounts": {
+    "fc7440a7245947d9b2f2d0b47d999ba3": {
+      "maker": "",
+      "number": "",
+      "name": "2-inch Lens Mount",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.lens-mount-2inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    }
+  },
+  "purchase_parts": {
+    "d9841c0ad1254c7ea8545941ded8ea3c": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "800 nm, 2 mm waist diameter at entry"
+      }
+    },
+    "fc7440a7245947d9b2f2d0b47d999ba3": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Thin lens, f = +100 mm, assumed 22 mm clear aperture"
+      }
+    },
+    "27d86a81980a40c28e78caf2ff671e02": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Output plane 205.7 mm after L1"
+      }
+    }
+  },
+  "model_references": {
+    "d9841c0ad1254c7ea8545941ded8ea3c": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-entry",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "fc7440a7245947d9b2f2d0b47d999ba3": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.plano-convex-lens-2inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "27d86a81980a40c28e78caf2ff671e02": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.detector-probe",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    }
+  },
+  "layout": {
+    "width_mm": 425,
+    "height_mm": 150,
+    "beam_height_mm": 60.0,
+    "hole_grid": {
+      "pitch_mm": 25.0,
+      "origin_x_mm": 0.0,
+      "origin_y_mm": 0.0,
+      "edge_margin_mm": 0.0
+    },
+    "placements": {
+      "d9841c0ad1254c7ea8545941ded8ea3c": {
+        "x_mm": 55,
+        "y_mm": 75,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "fc7440a7245947d9b2f2d0b47d999ba3": {
+        "x_mm": 175.0,
+        "y_mm": 75.0,
+        "yaw_deg": 0.0,
+        "reference": "optical"
+      },
+      "27d86a81980a40c28e78caf2ff671e02": {
+        "x_mm": 360.7,
+        "y_mm": 75,
+        "yaw_deg": 0.0,
+        "reference": "optical"
+      }
+    }
+  },
+  "measurements": [],
+  "feature_extensions": {
+    "beam-propagation": {
+      "active": "demo",
+      "paths": {
+        "demo": {
+          "path": "demo",
+          "nm": 800.0,
+          "diameter": 2.0,
+          "waist_mm": 0,
+          "lenses": {
+            "fc7440a7245947d9b2f2d0b47d999ba3": 100.0
+          },
+          "apertures": {
+            "fc7440a7245947d9b2f2d0b47d999ba3": 22.0
+          },
+          "probe": {
+            "id": "2bfae41407114828a3d8c93ac506db40",
+            "name": "Focus",
+            "edge": "leg1",
+            "visit": 1,
+            "anchor": "offset",
+            "mm": 100.0
+          }
+        }
+      },
+      "probes": []
+    }
+  },
+  "beam_paths": [
+    {
+      "id": "demo",
+      "name": "800 nm · Single-lens focus",
+      "component_ids": [
+        "d9841c0ad1254c7ea8545941ded8ea3c",
+        "fc7440a7245947d9b2f2d0b47d999ba3",
+        "27d86a81980a40c28e78caf2ff671e02"
+      ]
+    }
+  ],
+  "beam_path_reference": "demo",
+  "dlc_requirements": [
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.beam-entry"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.plano-convex-lens-2inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.lens-mount-2inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.detector-probe"
+    }
+  ]
+}

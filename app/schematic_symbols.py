@@ -21,7 +21,6 @@ SYMBOLS = {
     "concave_mirror": ("Concave Mirror", "CCM"),
     "roof_mirror": ("Hollow Roof Mirror", "HRM"),
     "parabolic_mirror": ("Parabolic Mirror", "PM"),
-    "right_angle_prism": ("Right-Angle Prism Reflector", "RAP"),
     "prism": ("Prism", "PR"),
     "window": ("Optical Window", "W"),
     "cylindrical_lens": ("Cylindrical Lens", "CL"),
@@ -54,7 +53,6 @@ SEARCH_ALIASES = {
     "concave_mirror": "凹面镜",
     "roof_mirror": "回射器 中空屋脊棱镜反射镜 roof reflector retroreflector",
     "parabolic_mirror": "抛物面镜",
-    "right_angle_prism": "直角棱镜反射镜 retroreflector",
     "prism": "棱镜",
     "window": "窗口片 窗片",
     "cylindrical_lens": "柱透镜 柱面透镜",
@@ -82,7 +80,6 @@ REFERENCE_SYMBOLS = {
 # Incoming and outgoing points in each source SVG's coordinates.
 BEAM_PORTS = {
     "roof_mirror": ((-8, -8), (-8, 8)),
-    "right_angle_prism": ((-8, -8), (-8, 8)),
     "beam_dump": ((-3, 0), (-3, 0)),
     "beam_entry": ((0, 0), (0, 0)),
     "source": ((13, 0), (13, 0)),
@@ -137,7 +134,6 @@ def component_symbol(part):
         ("concave_mirror", ('concave mirror', '凹面镜')),
         ("roof_mirror", ('hollow roof mirror', '回射器', '中空屋脊棱镜反射镜', 'roof mirror', 'roof reflector')),
         ("parabolic_mirror", ('parabolic mirror', '抛物面镜')),
-        ("right_angle_prism", ('right-angle prism reflector', '直角棱镜反射镜', 'right angle prism', 'right-angle prism')),
         ("prism", ('prism', '棱镜')),
         ("window", ('optical window', '窗口片', '窗片')),
         ("cylindrical_lens", ('cylindrical lens', '柱透镜', '柱面透镜')),

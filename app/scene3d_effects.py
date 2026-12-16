@@ -77,12 +77,13 @@ def hole_marker(plotter, name, *, rim):
 
 
 class LaserBeam:
-    def __init__(self, plotter, beam):
+    def __init__(self, plotter, beam, *, internal=False):
+        prefix = 'return-' if internal else ''
         self.beam = beam
         self.line = pv.Line((0, 0, 0), (1, 0, 0))
         color = np.asarray(pv.Color(beam_style(beam.wavelength_nm)[0]).float_rgb)
         self.color = color / color.max()
-        self.core = plotter.add_mesh(self.line, name=f"beam:{beam.id}", color=self.color,
+        self.core = plotter.add_mesh(self.line, name=f"{prefix}beam:{beam.id}", color=self.color,
                                      line_width=2, render_lines_as_tubes=True, lighting=False,
                                      pickable=False, reset_camera=False, render=False)
 
@@ -94,7 +95,7 @@ class LaserBeam:
         self.halo.prop.color = self.color
         self.halo.prop.lighting = False
         self.halo.SetUseBounds(False)
-        plotter.add_actor(self.halo, name=f"halo:{beam.id}", reset_camera=False, pickable=False, render=False)
+        plotter.add_actor(self.halo, name=f"{prefix}halo:{beam.id}", reset_camera=False, pickable=False, render=False)
 
     def set_endpoints(self, points):
         self.line.points = points

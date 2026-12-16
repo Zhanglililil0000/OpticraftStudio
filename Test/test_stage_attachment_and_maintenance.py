@@ -66,6 +66,10 @@ class StageAndMaintenanceTests(unittest.TestCase):
 
         untouched = self.project.placements["M"]
         layout.pick_marker("L")
+        beam_item = view.beam_items["B"]
+        for key in ("L", "M"):
+            self.assertGreater(beam_item.zValue(), view.part_items[key].zValue())
+        self.assertEqual(beam_item.line(), view.beam_line(self.project.beams["B"]))
         self.assertFalse(layout.x.isReadOnly())
         layout.x.setValue(173)
         layout.configure_snap(True, None, MOUNT_REFERENCE)

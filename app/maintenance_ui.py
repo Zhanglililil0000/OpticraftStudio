@@ -131,6 +131,10 @@ class MaintenanceWorkspace(QWidget):
         self.locate.setEnabled(False)
         self.locate.toggled.connect(self.toggle_location)
         controls.addWidget(self.locate)
+        self.probe = QPushButton("Beam Probe…")
+        self.probe.setToolTip("Start Layout → Beam Simulation, then click a beam or choose a segment here.")
+        self.probe.setEnabled(False)
+        controls.addWidget(self.probe)
         self.located_id = None
         self.record_action = QAction("Record Measurement…", self)
         self.record_action.setEnabled(False)

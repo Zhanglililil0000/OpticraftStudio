@@ -1,5 +1,92 @@
 # OpticraftStudio development checkpoint
 
+## 2026-12-16 · P7 label correction and future plan
+
+- Beam path distance now describes the selected optic relative to the reference. Verified L2 at After X1 (175 mm) and Before BD1 (75.4 mm) in CVBGSHBC. Movement and saved data are unchanged. All 84 tests passed, including shared-lens labels.
+- [P8–P11 plan](docs/beam-propagation-p8-p11.md) is documentation only. No new propagation modes or project migrations were implemented.
+
+## 2026-12-16 · Beam Propagation P7 · 0.9.0 awaiting review
+
+- [Verification guide](docs/beam-propagation-plan.md) · [Layout inspector](docs/focus-p7.png)
+- Layout exposes Beam Simulation only after installation. The new focus inspector measures geometric path distances from upstream and downstream references without requiring the feature. Enabled Beam Propagation can collimate a single incident beam independently of the overlay toggle.
+- Collimation uses the broad output waist solution on the selected axis. Movement follows the incoming ray and participates in Layout undo and redo. Multiple incident axes are excluded. Projected overlaps appear after movement.
+- All 84 tests passed. A temporary trial on CVBGSHBC moved L2 by 56.8142 mm along negative X to a planar wavefront and flagged FL1 overlap. Undo restored the original placement. No changes saved to the project.
+
+## 2026-12-16 · Defaults 1.8.0 · Stage platform and component retirement
+
+- Added OCS-PLT-486-LP revision 1 with a flat underside and recessed holes. The existing adjustable mount remains the default. Removed the solid right-angle reflector from the current archive, schematic and library. Ordinary prisms and hollow roof mirrors remain.
+- [CVBGSHBC](Test/CVBGSHBC.opticraft) changes only the HRM1 mount and dependency. [3D check](docs/cvbg-stage-low.png) confirms M3, HRM1 and I3 at 60 mm with no height issues. The preview uses a 12.3 mm support between ST2 and the plate. Hole locations and hardware are illustrative.
+- Checked new installation and upgrade from 1.7.0 in isolated catalogs, 36 models. Unchanged assets are byte-identical. All 81 tests passed.
+
+## 2026-12-16 · Beam Propagation 0.8.1 · 3D reflector continuity
+
+- The 3D core now draws the internal return with or without the feature. Changes to the reflector pose update both contacts. No project edges are added.
+- A height step above 0.005 mm previously stopped the entire downstream envelope. Map XY stations onto the 3D contacts and report the height mismatch while retaining the original planar Gaussian calculation.
+- 80 tests passed. Verified the same 19 overlay actors at 60 mm and 35 mm nominal height on a staged roof mirror with a 35.701 mm minimum. [3D render](docs/return-stage-3d.png). The reported ST2 project was unavailable for direct measurement.
+
+## 2026-12-16 · Beam Propagation P6 · 0.8.0 awaiting review
+
+- [Verification guide](docs/beam-propagation-plan.md) · [Two-inch lens example](Test/CrossedSHG_P6.opticraft) · [Layout](docs/crossed-p6.png)
+- Shared focus splits two drawn input axes at one lens plane for independent propagation and probes. Crossed SHG multiplies the two local Gaussian fields. Single-input SHG and reference-based SFG are unchanged.
+- All 79 tests passed, including UI settings, focus trial, aperture diagnostics, equal and unequal spot sizes and wavelength validation. Verified 1037 nm to 518.5 nm in the new example. The screenshot project was unavailable locally.
+- Drawn central rays remain fixed. Small-angle overlap assumes coincident centers and omits spectral conversion, phase matching and efficiency.
+
+## 2026-12-16 · Beam Propagation P5 · 0.7.0 awaiting review
+
+- [Verification guide](docs/beam-propagation-plan.md) · [Dual return example](Test/ReturnPaths_P5.opticraft) · [Layout](docs/return-p5.png)
+- Matched reciprocal PBS arms, straight passes and independent CVBG returns by directed connections. Internal return spans use the two optical contacts for Layout, Probe, Profile and 3D. This model ignores polarization and grating dispersion. Prism returns use an air approximation.
+- 77 tests passed. The two-arm example yielded two routes with no issues. A 10 mm roof displacement added 20 mm at the receiver. The P1 Fourier test restores its 100 mm spacing in memory because the editable file has 120 mm spacing.
+- AI_NOPA now traces through RR to P2 and L4. YAG and BBO require medium thickness. The saved TestSetup differs from the reported dual-arm layout, so the new example reproduces that topology without editing the original projects.
+
+## 2026-12-16 · Beam Propagation P4 · 0.6.0 awaiting review
+
+- [Verification guide](docs/beam-propagation-plan.md) · [Example](Test/CurvedMirrors_P4.opticraft) · [3D mesh render](docs/3d-p4.png) · [Profile](docs/profile-p4.png) · [Probe](docs/probe-p4.png)
+- Added two principal-axis Gaussian states, elliptical source inputs, cylindrical lenses, spherical mirrors and ideal design-angle parabolic mirrors. Layout shows T. Profile and Probe report both axes. The 3D preview and PNG export build sampled elliptical meshes with probe rings and a display factor.
+- 75 tests passed. Independent q checks, normal and oblique incidence, sign, design-angle mismatch, two-axis conversion and mesh cross-sections are covered. Verified the offscreen preview on/off/on sequence (9/0/9 envelope actors), PNG export, and zero layout issues for nine components. The editable P3 example had an obsolete After binding. Regression checks rebind it only in memory.
+- Limits include planar axes, no aberration or cross-axis coupling, and no arbitrary-height tracing. The default parabolic mirror lacks calibrated surface alignment. M2 uses manual orientation and idealized reflected focal length. Incidence comes from drawn directions.
+
+## 2026-12-16 · Beam Propagation P3 · 0.5.0
+
+- [Acceptance guide](docs/beam-propagation-plan.md) · [Project](Test/Conversion_P3.opticraft) · [Layout](docs/conversion-p3.png) · [Properties](docs/medium-p3.png) · [Profile](docs/profile-p3.png) · [Probe](docs/probe-p3.png)
+- Added linear media, SHG, SFG, DFG and custom output wavelengths to crystal and cuvette Properties. The feature propagates each parent to the generation plane and rebuilds the local q parameter from a reference beam or manual diameter and curvature. Parent transmission can coexist with conversion.
+- The profile, overlay and probe use per-segment vacuum wavelength, index and geometric distance. The demo checks 800 → 400 nm and 800 + 1200 → 480 nm. The SHG generation-plane diameter is 639.531 µm immediately before and after conversion.
+- Rebuilt the independent archive and verified the host digest. 71 tests passed including linear slab accounting, reference switching, surface generation, manual mode, residual transmission, missing inputs, invalid depth and lens motion. Strict layout validation found zero issues for nine components and seven connections.
+- Normal-incidence single-layer approximation only. No phase matching, efficiency, walk-off or noncollinear overlap calculation. P4 remains pending review.
+
+## 2026-12-16 · Beam Propagation 0.4.0 · Automatic propagation
+
+- [Acceptance guide](docs/beam-propagation-plan.md) · [No-path example](Test/AutomaticBeams.opticraft) · [Simultaneous branches](docs/auto-beams.png)
+- Schematic Properties stores numeric source and lens settings on each component. Existing path values are imported when consistent. Conflicts prompt review. The new optional component field requires an updated reader.
+- Beam Simulation is a checkable action. The feature walks directed connections from every source, resolves cube exits, draws each reachable edge once, and reports local failures in Beam Profile. Profile and Maintenance selectors inspect computed branches without changing propagation.
+- Rebuilt the independent archive and host trust record. 66 offscreen tests passed. The sample has six components, five edges, no named paths and zero layout issues. The original P2 example was left untouched. The telescope regression explicitly sets a 200 mm separation.
+- Remaining limits include planar circular Gaussian beams, idealized zero-thickness inline elements, no coherent merging, no closed cavities and no nonlinear conversion. P3 remains pending.
+
+## 2026-12-16 · Beam Propagation P2 · Superseded by automatic propagation
+
+- Moved the propagation engine, overlays, profile, simulation and probe dialogs, build script and optical tests into [BeamPropagationDevelop](dlc/BeamPropagationDevelop/README.md). The host retains preferences, the manager, verification and workspace integration.
+- Shipped [BeamPropagation.opticraft-dlc](dlc/BeamPropagation.opticraft-dlc) v0.3.0. Previous registration alone no longer enables code. Install and enable once. The host checks the archive against its trusted SHA-256 record before loading it.
+- [P2 sample](Test/BeamBranches_P2.opticraft) · [Lens comparison](docs/beam-profile-p2.png) · [Probe editor](docs/probes-p2.png). One active route at a time, explicit reflected/transmitted edges, independent named probes, actual-distance profiles and a saved-lens comparison. P1 single probes remain readable.
+- 63 offscreen tests passed. Verified the two-lens complex q transform, routing between identical endpoints, missing-edge errors, probe editing, uninstall, project round trips and rejection of altered packages. An isolated copy of app/ opened a project without any DLC, installed and ran the release without development sources, then removed it. Strict layout inspection found zero issues.
+- P3 pending review. No power division, substrate propagation or nonlinear conversion yet.
+
+## 2026-12-16 · Beam Propagation P1 · Superseded by P2
+
+- [Plan](docs/beam-propagation-plan.md) · [DLC list](docs/dlc-list-p1.png) · [Simulation](docs/simulation-p1.png) · [Layout](docs/beam-focus-p1.png) · [Probe](docs/probe-p1.png)
+- Incorporated P0 feedback. Manage DLCs now uses one table with Model and Feature types and shared controls. Local registration v0.1.0 is recognized by v0.2.0.
+- Layout → Beam Simulation runs one named, directed path in air. The circular Gaussian q model supports signed thin lenses, flat mirrors, a waist position relative to the starting plane, and optional diametral clear-aperture margins. Missing links, ambiguous exits, wavelength changes and unsupported intermediate elements stop the simulation with an explanation.
+- The overlay follows placement edits. Auto targets roughly 18 pixels at the widest diameter on the active path. The display factor is copied into SVG/PNG exports. Maintenance supports one named probe per path, positioned at a segment end or at a fixed offset from its start. Saving stores settings and probes under `feature_extensions.beam-propagation.paths`. The running state resets when a project opens.
+- Verified 60 offscreen tests including the actual default lens, focal plane, negative lens, fold, scaling, SVG, out-of-range probe, undo and save/reopen. The [acceptance project](Test/BeamFocus_P1.opticraft) passed the strict layout check with zero table issues. The beam entry is a virtual origin, so its direction follows the first segment.
+- P2 is pending user review. Branch propagation, multiple probes on one path and the profile plot remain out of scope for P1.
+
+## 2026-12-16 · Beam Propagation P0 · Reviewed, list revision delivered in P1
+
+- [Plan](docs/beam-propagation-plan.md) · [Preferences preview](docs/beam-preferences-p0.png)
+- Settings → Manage DLCs registers the bundled feature manifest locally. Install leaves it disabled. Enable, Disable and Remove are independent of the component catalog. No external scripts are loaded.
+- Settings → Preferences → Display previews six scale choices. Apply and OK persist to `preferences.ini` next to the catalog. Cancel discards changes since the last Apply. Auto uses the sample viewport only.
+- Optional v3 `feature_extensions` retains beam inputs, probes and unknown feature payloads even when unavailable. Older application builds may discard these fields on save.
+- Verified 56 tests with py313 and offscreen Qt, including two new tests in `Test/test_beam_preferences.py`. Used a writable workspace temp directory after Windows denied cleanup under the sandbox temp path.
+- Pending manual review of menu placement, feature controls and preview. P1 has not started. Layout still draws centerlines. Propagation and Maintenance probes are pending.
+
 ## Scope
 
 Develop and verify features against the [OpticraftStudio design and acceptance standards](docs/README.md). Keep the UI in English, use the fixed light appearance, and launch through `start.cmd` in the existing py313 environment.

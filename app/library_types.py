@@ -72,7 +72,6 @@ PART_TYPES = {
     "optics.concave_mirror": PartType("Concave Mirror", "Mirrors", "concave_mirror"),
     "optics.roof_mirror": PartType("Hollow Roof Mirror", "Retroreflectors", "roof_mirror"),
     "optics.parabolic_mirror": PartType("Parabolic Mirror", "Mirrors", "parabolic_mirror"),
-    "optics.right_angle_prism": PartType("Right-Angle Prism Reflector", "Retroreflectors", "right_angle_prism"),
     "optics.prism": PartType("Prism", "Prisms", "prism"),
     "optics.window": PartType("Optical Window", "Windows", "window"),
     "optics.cylindrical_lens": PartType("Cylindrical Lens", "Lenses", "cylindrical_lens"),
@@ -111,7 +110,7 @@ PART_TYPES = {
 SCHEMATIC_GROUPS = {
     "Sources and Detection": ("source", "beam_entry", "detector", "beam_dump", "fiber"),
     "Mirrors and Retroreflectors": ("mirror", "convex_mirror", "concave_mirror", "parabolic_mirror",
-                                    "roof_mirror", "right_angle_prism"),
+                                    "roof_mirror"),
     "Lenses, Filters and Windows": ("lens", "cylindrical_lens", "window", "filter"),
     "Prisms and Gratings": ("prism", "grating", "cvbg"),
     "Splitting and Polarization": ("splitter", "pbs", "hwp", "qwp", "plate"),
@@ -120,7 +119,7 @@ SCHEMATIC_GROUPS = {
 }
 TYPES_BY_SYMBOL = {definition.symbol: key for key, definition in PART_TYPES.items() if definition.symbol is not None}
 MOUNTABLE_MIRRORS = {"mirror", "convex_mirror", "concave_mirror"}
-PLATFORM_OPTICS = {"prism", "splitter", "pbs", "roof_mirror", "right_angle_prism", "crystal", "nonlinear_crystal"}
+PLATFORM_OPTICS = {"prism", "splitter", "pbs", "roof_mirror", "crystal", "nonlinear_crystal"}
 MOUNT_TYPES_BY_SYMBOL = {
     **dict.fromkeys(PLATFORM_OPTICS, "optomechanics.platform"),
     "filter": "optomechanics.lens_mount",

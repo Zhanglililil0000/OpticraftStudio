@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 )
 
 from board_view import BoardView
+from focus_position import FocusPosition
 from cad_assignment_ui import component_cad_status
 from catalog_ui import USER_DATA, heading
 from hole_grid import HOLE_PITCHES_MM, HoleGrid
@@ -116,6 +117,8 @@ class LayoutWorkspace(QWidget):
         self.auto_aim.setToolTip("Update the yaw when the connected beams move.")
         self.auto_aim.clicked.connect(self.set_auto_aim)
         controls.addWidget(self.auto_aim)
+        self.focus_position = FocusPosition(self)
+        controls.addWidget(self.focus_position)
         controls.addStretch()
         self.inspector = QStackedWidget()
         self.inspector.setFixedWidth(252)
@@ -166,6 +169,7 @@ class LayoutWorkspace(QWidget):
         can_carry = travel is not None and geometry.stage_deck_mm is not None
         has_payload = pose is not None and key in self.project.stage_payloads
         mounted_stage = self.project.stage_for(key) if part is not None else None
+        self.focus_position.refresh(key)
         self.coordinates.setVisible(part is not None)
         self.fields.setRowVisible(self.stage_position, travel is not None)
         self.stage_mounts.setVisible(can_carry or has_payload)

@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from asset_library import identity
+from beam_preferences import BeamPreferences, FEATURE
 from catalog_ui import USER_DATA, add_row, table
 from component_pack import load_pack
 from dlc_support import BUILTIN_PACK_ID, BUILTIN_PACK_NAME, dlc_name
@@ -38,28 +39,35 @@ def choose_dlc(catalog, parent, *, builtin_only=False):
         return None
 
 
+FEATURE_ROW = ("feature", FEATURE)
+
+
 class DlcManager(QDialog):
     changed = Signal()
 
-    def __init__(self, catalog, parent):
+    def __init__(self, catalog, parent, preferences=None):
         super().__init__(parent)
         self.catalog = catalog
         self.packages = {}
         self.setWindowTitle("Manage DLCs")
-        self.resize(680, 415)
+        self.resize(780, 415)
         layout = QVBoxLayout(self)
         install_actions = QHBoxLayout()
-        self.install = QPushButton("Install DLC…")
+        self.install = QPushButton("Install Model DLC…")
         self.install.clicked.connect(self.install_package)
         install_actions.addWidget(self.install)
+        feature = QPushButton("Install / Update Feature…")
+        feature.clicked.connect(self.install_feature)
+        install_actions.addWidget(feature)
         self.replace_builtin = QPushButton("Install / Replace Built-in…")
         self.replace_builtin.clicked.connect(lambda: self.install_package(builtin_only=True))
         install_actions.addWidget(self.replace_builtin)
         install_actions.addStretch()
         layout.addLayout(install_actions)
 
-        self.listing = table(("DLC", "Package ID", "Status"))
+        self.listing = table(("DLC", "Package ID", "Type", "Status"))
         header = self.listing.horizontalHeader()
+        header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         self.listing.itemSelectionChanged.connect(self.update_actions)
         layout.addWidget(self.listing, 1)
@@ -73,6 +81,7 @@ class DlcManager(QDialog):
         actions.addWidget(self.remove)
         actions.addStretch()
         layout.addLayout(actions)
+        self.prefs = preferences or BeamPreferences(catalog.path.parent)
 
         footer = QHBoxLayout()
         self.status = QLabel()
@@ -99,9 +108,12 @@ class DlcManager(QDialog):
             for pack_id, package in self.packages.items():
                 name = dlc_name(pack_id, package["name"], package["publisher"]) if package else BUILTIN_PACK_NAME
                 status = ("Enabled" if package["enabled"] else "Disabled") if package else "Not installed"
-                add_row(self.listing, (name, pack_id, status), pack_id)
+                add_row(self.listing, (name, pack_id, "Model", status), pack_id)
                 if pack_id == selected:
                     self.listing.selectRow(self.listing.rowCount() - 1)
+            add_row(self.listing, ("Beam Propagation", FEATURE, "Feature", self.prefs.state), FEATURE_ROW)
+            if selected == FEATURE_ROW:
+                self.listing.selectRow(self.listing.rowCount() - 1)
         if self.listing.currentRow() < 0:
             self.listing.selectRow(0)
         self.update_actions()
@@ -109,6 +121,15 @@ class DlcManager(QDialog):
     def update_actions(self):
         pack_id = self.selected_pack()
         package = self.packages.get(pack_id)
+        if pack_id == FEATURE_ROW:
+            state = self.prefs.state
+            self.toggle.setText({"Enabled": "Disable", "Disabled": "Enable"}.get(state, "Install"))
+            self.toggle.setEnabled(bool(self.prefs.local_version or self.prefs.version))
+            self.remove.setEnabled(state in ("Enabled", "Disabled"))
+            self.status.setText(f"Beam Propagation v{self.prefs.local_version or self.prefs.version} · Layout → Beam Simulation"
+                                if self.prefs.local_version or self.prefs.version else "Install a compatible feature package.")
+            return
+        self.status.clear()
         self.toggle.setEnabled(package is not None)
         self.toggle.setText("Disable" if package and package["enabled"] else "Enable")
         self.remove.setEnabled(package is not None and pack_id != BUILTIN_PACK_ID)
@@ -128,7 +149,25 @@ class DlcManager(QDialog):
         message = f"Installed {name} · {count} models." if count else f"{name} is installed."
         self.notify_change(pack_id, message)
 
+    def install_feature(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Install Feature", str(self.prefs.bundle.parent),
+                                              "Opticraft DLC (*.opticraft-dlc)")
+        if path:
+            self.change_feature(source=Path(path))
+
+    def change_feature(self, remove=False, source=None):
+        try:
+            ok = self.prefs.install(self, source) if source else self.prefs.change(self, remove)
+        except (ValueError, OSError, ImportError) as error:
+            QMessageBox.warning(self, "Feature DLC", str(error))
+            return
+        if ok:
+            self.notify_change(FEATURE_ROW, f"Beam Propagation · {self.prefs.state}")
+
     def toggle_package(self):
+        if self.selected_pack() == FEATURE_ROW:
+            self.change_feature()
+            return
         pack_id = self.selected_pack()
         package = self.packages.get(pack_id)
         if package is None:
@@ -143,6 +182,9 @@ class DlcManager(QDialog):
         self.notify_change(pack_id, f"{'Enabled' if enabled else 'Disabled'} {name}.")
 
     def remove_package(self):
+        if self.selected_pack() == FEATURE_ROW:
+            self.change_feature(remove=True)
+            return
         pack_id = self.selected_pack()
         package = self.packages.get(pack_id)
         if pack_id == BUILTIN_PACK_ID or package is None:

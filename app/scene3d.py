@@ -23,6 +23,7 @@ from placement_geometry import (PLACEHOLDER_OPTICAL_POINT, POST_RADIUS_MM, beam_
 from project import PLACEHOLDER_XY_BOUNDS
 from scene3d_effects import LaserBeam, brushed_aluminum_textures, hole_marker, tabletop_meshes
 from schematic_symbols import component_symbol
+from reflectors import RETROREFLECTORS
 from stage_motion import stage_body
 
 
@@ -142,7 +143,7 @@ def model_material(symbol, mesh, *, seated=False, stage_base=False):
         return STAGE_BASE
     if symbol in {"mirror", "convex_mirror", "concave_mirror", "parabolic_mirror", "roof_mirror"}:
         return MIRROR
-    if symbol in {"prism", "right_angle_prism"}:
+    if symbol == "prism":
         return PRISM
     if symbol == "filter":
         return FILTER
@@ -185,6 +186,8 @@ class TableScene:
         self.post_mesh = None
         self.height_issues = {}
         self.beams = {}
+        self.internal_returns = {}
+        self.envelope_actors = []
         self.incident = defaultdict(list)
         self.placeholders = {}
         self.assembly_notes = {}
@@ -209,6 +212,14 @@ class TableScene:
                 self.incident[beam.source].append(beam.id)
                 self.incident[beam.target].append(beam.id)
                 self.update_beam(beam.id)
+        # The project only stores external edges. Keep the two-bounce core
+        # independent of the optional Gaussian envelope and project graph.
+        arrivals = {visual.beam.target for visual in self.beams.values()}
+        for visual in self.beams.values():
+            edge = visual.beam
+            if edge.source in arrivals and component_symbol(self.components[edge.source]) in RETROREFLECTORS:
+                self.internal_returns[edge.id] = LaserBeam(plotter, edge, internal=True)
+                self.update_beam(edge.id)
         self.set_presentation(presentation)
 
     def add_table(self):
@@ -375,11 +386,24 @@ class TableScene:
         return table_point(contact, self.placements[key], geometry.optical_point,
                            self.optical_heights[key])
 
+    def update_envelopes(self, project, renderer):
+        for actor in self.envelope_actors:
+            self.plotter.remove_actor(actor,reset_camera=False,render=False)
+        self.envelope_actors = []
+        if renderer is None:
+            return ""
+        draw, factor = renderer
+        self.envelope_actors, note = draw(self,project,factor)
+        return note
+
     def update_beam(self, key):
         visual = self.beams[key]
         beam = visual.beam
         points = np.asarray((self.beam_contact(beam.source, beam.exit_port), self.beam_contact(beam.target, "input")))
         visual.set_endpoints(points)
+        if key in self.internal_returns:
+            entry = self.beam_contact(beam.source, "input")
+            self.internal_returns[key].set_endpoints(np.asarray((entry, points[0])))
 
     def update_placements(self, project):
         poses = project.placements
@@ -453,16 +477,17 @@ class TableScene:
         else:
             self.table_top.prop.RemoveAllTextures()
             self.table_top.SetTexture(self.table_texture)
-        for beam in self.beams.values():
+        for beam in (*self.beams.values(), *self.internal_returns.values()):
             beam.set_presentation(presentation)
 
 
 def render_layout_png(project, catalog, filename, size, camera=None, *, presentation=False,
-                      show_breadboard=True, show_support_rods=True):
+                      show_breadboard=True, show_support_rods=True, renderer=None):
     plotter = pv.Plotter(off_screen=True, window_size=size, lighting="none")
     try:
-        TableScene(plotter, project, catalog, {}, presentation=presentation,
+        scene = TableScene(plotter, project, catalog, {}, presentation=presentation,
                    show_breadboard=show_breadboard, show_support_rods=show_support_rods)
+        scene.update_envelopes(project,renderer)
         if camera is None:
             isometric_view(plotter)
         elif isinstance(camera, pv.Camera):
@@ -491,6 +516,7 @@ class LayoutPreview(QDialog):
         self.reset_view = True
         self.mesh_cache = {}
         self.scene = None
+        self.envelope_renderer = None
         self.refresh_timer = QTimer(self)
         self.refresh_timer.setSingleShot(True)
         self.refresh_timer.timeout.connect(self.rebuild)
@@ -592,6 +618,7 @@ class LayoutPreview(QDialog):
             try:
                 if self.rebuild_requested or not self.scene.update_placements(self.project):
                     self.rebuild_scene()
+                envelope_note = self.scene.update_envelopes(self.project,self.envelope_renderer)
             finally:
                 self.plotter.suppress_rendering = False
             self.plotter.render()
@@ -606,6 +633,8 @@ class LayoutPreview(QDialog):
         summary = f"Placed: {total}  ·  With CAD: {total - placeholder}  ·  Placeholders: {placeholder}"
         if beam_height is not None:
             summary += f"  ·  Beam height: {beam_height:g} mm"
+        if envelope_note:
+            summary += "  ·  " + envelope_note
         if self.scene.height_issues:
             summary += f"  ·  Height checks: {len(self.scene.height_issues)}"
         self.summary.setText(summary)
@@ -704,7 +733,7 @@ class LayoutPreview(QDialog):
                     render_layout_png(self.project, self.catalog, path, size, self.plotter.camera,
                                       presentation=self.profile.currentData(),
                                       show_breadboard=self.breadboard.isChecked(),
-                                      show_support_rods=self.support_rods.isChecked())
+                                      show_support_rods=self.support_rods.isChecked(), renderer=self.envelope_renderer)
                 else:
                     self.plotter.screenshot(path, scale=2)
             except (OSError, RuntimeError, ValueError) as error:

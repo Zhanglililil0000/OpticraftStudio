@@ -25,6 +25,8 @@ from dlc_ui import INSTALL_ERRORS, DlcManager, DlcRequirementsDialog
 from hole_grid import SNAP_STEPS_MM
 from library_types import MOUNT_TYPES_BY_SYMBOL, has_model, model_key, optic_type_matches_symbol
 from library_ui import CatalogSettings
+from beam_preferences import BeamPreferences, PreferencesDialog, FEATURE
+from feature_loader import EmptyOverlay
 from layout_export import export_layout
 from layout_history import LayoutEdit
 from layout_ui import LayoutWorkspace
@@ -49,6 +51,7 @@ class MainWindow(QMainWindow):
     def __init__(self, catalog):
         super().__init__()
         self.catalog = catalog
+        self.preferences = BeamPreferences(catalog.path.parent)
         self.project = Project()
         self.path = None
         self.mark_items = {}
@@ -144,6 +147,10 @@ class MainWindow(QMainWindow):
         self.table_action.setToolTip("Set table size, beam height and hole pattern")
         check_action = layout_menu.addAction("Table Check…", self.show_table_check)
         paths_action = layout_menu.addAction("Beam Paths…", self.show_beam_paths)
+        self.sim_action = layout_menu.addAction("Beam Simulation")
+        self.sim_action.setCheckable(True)
+        self.sim_action.toggled.connect(self.show_simulation)
+        self.profile_action = layout_menu.addAction("Beam Profile…", self.show_profile)
         dimensions_action = layout_menu.addAction("Dimensions…", self.show_layout_dimensions)
         preview_action = layout_menu.addAction("3D Preview…", self.show_layout_preview)
         display = layout_menu.addMenu("Display")
@@ -159,6 +166,8 @@ class MainWindow(QMainWindow):
         self.layout_snap_menu = layout_menu.addMenu("Snap")
 
         settings_menu = self.menuBar().addMenu("&Settings")
+        settings_menu.addAction("Preferences…", self.open_preferences)
+        settings_menu.addSeparator()
         settings_menu.addAction("Component Library…", self.open_catalog_settings)
         settings_menu.addAction("Manage DLCs…", self.open_dlc_manager)
 
@@ -172,6 +181,11 @@ class MainWindow(QMainWindow):
             canvas.addAction(action)
         self.layout_workspace = LayoutWorkspace(catalog, history=self.project_history)
         self.maintenance_workspace = MaintenanceWorkspace(catalog)
+        self.maintenance_workspace.probe.clicked.connect(lambda: self.show_probe())
+        self.maintenance_workspace.view.probePicked.connect(self.show_probe)
+        self.layout_workspace.view.envelopeScaleChanged.connect(lambda: self.refresh_layout_preview(placements_only=True))
+        self.preferences.changed.connect(self.sync_simulation)
+        self.sync_simulation()
         self.create_layout_snap_menu()
         lengths_action.toggled.connect(self.layout_workspace.view.set_show_lengths)
         show_dimensions.toggled.connect(self.layout_workspace.view.set_show_dimensions)
@@ -183,7 +197,7 @@ class MainWindow(QMainWindow):
         snap_action = self.layout_snap_menu.menuAction()
         layout_tools = ((self.arrange_action, "Sync from Schematic"), (self.table_action, "Table Settings"),
                         (preview_action, "3D Preview"), (snap_action, "Snap"), (check_action, "Table Check"),
-                        (display.menuAction(), "Display"), (paths_action, "Beam Paths"))
+                        (display.menuAction(), "Display"), (paths_action, "Beam Paths"), (self.sim_action, "Beam Simulation"))
         self.create_toolbar((new_action, open_action, save_action), parts_action, layout_tools,
                             (display.menuAction(), snap_action))
         self.drawing_hint = QLabel(SCHEMATIC_HINT)
@@ -339,7 +353,7 @@ class MainWindow(QMainWindow):
             action.setVisible(current is not self.maintenance_workspace)
         for workspace, actions in self.workspace_actions.items():
             for action in actions:
-                action.setVisible(workspace is current)
+                action.setVisible(workspace is current and (action is not self.sim_action or bool(self.preferences.local_version)))
 
     def update_workspace_hint(self, workspace, message):
         if self.tabs.currentWidget() is workspace:
@@ -385,12 +399,19 @@ class MainWindow(QMainWindow):
                 finally:
                     QApplication.restoreOverrideCursor()
                     status.clearMessage()
+            self.layout_preview.envelope_renderer = self.envelope_renderer()
             self.layout_preview.present(self)
         except (ImportError, OSError, RuntimeError, ValueError) as error:
             QMessageBox.warning(self, "Could Not Open 3D Preview", str(error))
 
+    def envelope_renderer(self):
+        if self.preferences.simulating and self.preferences.module:
+            return self.preferences.module.beam_surface.draw, self.layout_workspace.view.envelope.factor
+        return None
+
     def refresh_layout_preview(self, *, placements_only=False):
         if self.layout_preview is not None:
+            self.layout_preview.envelope_renderer = self.envelope_renderer()
             self.layout_preview.set_project(self.project, placements_only=placements_only)
 
     def locate_layout_selection(self):
@@ -405,6 +426,74 @@ class MainWindow(QMainWindow):
         item = view.part_items.get(key)
         if item is not None:
             view.centerOn(item)
+
+    def sync_simulation(self):
+        plugin = self.preferences.module
+        running = self.preferences.simulating and plugin is not None
+        with QSignalBlocker(self.sim_action):
+            self.sim_action.setChecked(running)
+        self.sim_action.setEnabled(plugin is not None)
+        if hasattr(self, "workspace_actions"):
+            self.show_workspace_actions()
+        focus = self.layout_workspace.focus_position
+        focus.plugin = plugin
+        focus.refresh(self.layout_workspace.current_id())
+        self.sim_action.setToolTip("Toggle automatic propagation" if plugin else
+                                   "Install and enable Beam Propagation in Settings → Manage DLCs")
+        self.profile_action.setEnabled(running)
+        self.maintenance_workspace.probe.setEnabled(running)
+        config = True if running else None
+        for page in (self.layout_workspace, self.maintenance_workspace):
+            overlay = page.view.envelope
+            factory = plugin.beam_overlay.BeamOverlay if plugin else EmptyOverlay
+            if not isinstance(overlay, factory):
+                if not isinstance(overlay, EmptyOverlay):
+                    overlay.clear()
+                    overlay.note.deleteLater()
+                page.view.envelope = overlay = factory(page.view)
+            overlay.scale = self.preferences.scale
+            if overlay.config == config and overlay.spans:
+                overlay.draw()
+            else:
+                overlay.config = config
+                overlay.refresh()
+
+        self.refresh_layout_preview(placements_only=True)
+
+    def show_simulation(self, enabled):
+        self.preferences.simulating = bool(enabled and self.preferences.module)
+        if enabled:
+            self.tabs.setCurrentWidget(self.layout_workspace)
+        self.sync_simulation()
+
+    def show_profile(self):
+        self.tabs.setCurrentWidget(self.layout_workspace)
+        dialog = self.preferences.module.beam_simulation_ui.ProfileDialog(self.layout_workspace.view, self)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def save_probes(self, values):
+        original = self.project.feature_extensions.get(FEATURE, {})
+        if not isinstance(original, dict):
+            QMessageBox.warning(self, "Beam Probe", "Incompatible project data.")
+            return
+        if original.get("probes") != values:
+            self.project.feature_extensions[FEATURE] = dict(original, probes=values)
+            self.mark_non_schematic_edit()
+            for page in (self.layout_workspace, self.maintenance_workspace):
+                page.view.envelope.refresh()
+
+            self.refresh_layout_preview(placements_only=True)
+
+    def show_probe(self, picked=None):
+        view = self.maintenance_workspace.view
+        if not view.envelope.spans:
+            self.show_profile()
+            return
+        dialog = self.preferences.module.beam_simulation_ui.ProbeDialog(view, self, picked)
+        if dialog.exec():
+            self.save_probes(dialog.result_probes)
+        dialog.deleteLater()
 
     def show_beam_paths(self):
         if self.beam_paths_dialog is None:
@@ -423,8 +512,15 @@ class MainWindow(QMainWindow):
     def open_catalog_settings(self):
         CatalogSettings(self.catalog, self).exec()
 
+    def open_preferences(self):
+        dialog = PreferencesDialog(self.preferences, self)
+        dialog.exec()
+        dialog.deleteLater()
+
     def open_dlc_manager(self):
-        DlcManager(self.catalog, self).exec()
+        dialog = DlcManager(self.catalog, self, self.preferences)
+        dialog.exec()
+        dialog.deleteLater()
         self.refresh_catalog_views()
 
     def refresh_dlc_requirements(self, *, force=False):
@@ -474,6 +570,11 @@ class MainWindow(QMainWindow):
         self.items.clear()
         self.beam_items.clear()
         self.project = project
+        self.preferences.simulating = False
+        self.sync_simulation()
+        if FEATURE in project.feature_extensions and self.preferences.state != "Enabled":
+            self.statusBar().showMessage(
+                "Beam data preserved. Enable Beam Propagation in Settings → Manage DLCs.", 12000)
         project.placements.update(self.layout_workspace.aim_project(project))
         self.path = path
         self.non_schematic_modified = False
