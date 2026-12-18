@@ -2,6 +2,15 @@
 
 [返回快速入门](../README.md)
 
+## 光束模拟功能包
+
+1. 使用与主程序匹配的 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc)。可以先复制到其他目录或改名。无需复制开发源码或解压。
+2. 在 **Settings → Manage DLCs → Install / Update Feature…** 选择该文件。安装完成后列表中出现 **Beam Propagation**，类型为 **Feature**，默认停用。主程序使用已安装的本地副本，安装来源可以移走。
+3. 点击 **Enable**，在 **Properties** 编辑光源、透镜、晶体等参数。在 **Settings → Preferences** 调整显示倍率。在 **Layout** 打开 **Beam Simulation** 后可使用 **Beam Profile** 和 **Maintenance → Beam Probe**。模拟开关只控制当前会话，关闭包络后仍能编辑参数和准直。
+4. 如需收起所有模拟功能，在管理器中选 **Disable**。选 **Remove DLC…** 可删除已安装的副本。两种操作都保留工程中的模拟参数和探针。此时仍可编辑连线、手动设置距离、预览 3D、导出和保存。重新安装并启用即可再次使用原参数。
+
+功能包包含可执行代码，主程序按 SHA-256 校验。旧版或损坏的已安装副本会显示 **Incompatible**。用与主程序匹配的版本更新后再启用。功能包缺失时无需处理。
+
 ## 界面和操作
 
 程序使用固定浅色英文界面。**New / Open / Save** 在三个工作区共用，其余顶部工具按 Schematic、Layout 和 Maintenance 切换。
@@ -68,6 +77,10 @@
 - 两类标记随项目保存，包含在草图 PNG / SVG 中。标记不参与光路计算，不进入台面、三维预览、维护记录或元件清单。
 
 ### Layout
+
+**锁定位置**　在台面选中一个或多个已摆放元件，在右侧 Selection 勾选 **Lock position**。锁定后仍可选中和查看参数，坐标、旋转、自动对准、定距、准直和移回待摆放区暂停。多选框显示半选时，表示部分元件已锁定，整组暂时不能移动。单独选择未锁定的元件仍可移动。
+
+锁定位移台会固定台座及行程。锁定台上的元件也会阻止位移台带动它移动，面板会提示需要解锁的元件。取消勾选即可恢复编辑，锁定状态随工程保存，支持撤销和重做。此锁仅约束 Layout，仍可在 Schematic 中编辑或删除元件。
 
 1. 顶部 **Sync from Schematic** 按草图毫米坐标 1∶1 放置未摆放的元件。首次同步将整组平移至台面中央附近，优先让第一个元件的光学参考点对孔。后续同步保留现有摆位，以已放置元件相对草图的平均位移定位新增元件。台面外的元件保留在待摆放区。重叠时使用 **Table Check** 检查并手动调整。已有摆位需要重新同步时，在 Layout 选中并按 **Delete** 退回待摆放区，再同步。反射支路可在 Schematic 的 **Source Exit** 中指定。从台面下方的 **Unplaced components** 也可单独拖入元件。
 2. 从画布空白处拖框选择。`Shift` 添加到当前选择，`Ctrl` 切换所框选元件的选中状态。**Snap** 默认开启并跟随孔距。可直接选 **12.5、12.7、25 或 25.4 mm**。方向键按当前步长移动，`Shift` 加方向键作 1 mm 微调，按住 `Alt` 可自由拖动。`Esc` 取消当前拖动或框选。
@@ -182,3 +195,39 @@ CAD 和元件美术素材保存在 DLC 中。在独立的 **DLC Editor** 选中�
 在 Layout 单选透镜、柱透镜或曲面镜。右侧 **Beam path distance (mm)** 以选中元件为主语。选中 L2 时，**After X1** 表示 L2 在 X1 下游，**Before BD1** 表示 L2 在 BD1 上游。选择参考元件，输入目标几何距离后点击 **Set distance**。跨多个光段时按光路累加，跨过折转镜也一样。共用透镜可按不同入射臂选点。
 
 安装 Beam Propagation 后 Layout 才会显示 **Beam Simulation**。启用功能包后，单入射聚焦元件可直接点击 **Collimate** 沿入射轴调节位置。T 和 S 分别对应台面内和垂直台面的主轴，柱透镜自动锁定有效轴。准直针对所选主轴的出射波前。遇到重叠提示请检查 Table Check，按 Ctrl+Z 可撤销。详见 [P7 验收说明](beam-propagation-plan.md)。
+
+## 宽带光源与 YAG 白光
+
+- 已知入射宽带光束时，在 Light Source 或 Beam Entry 的 Properties → Spectrum 选择 Broadband 或 White Light，填写波长上下限、参考波长和束腰参数。旧光源默认 Monochromatic。
+- 模拟 YAG 产生白光时，在晶体 Properties → Process 选择 WLG · White Light。填写厚度、从入射面量起的生成深度、泵浦和白光折射率、波长范围、参考波长及等效束腰直径。40 µm 应输入 0.04 mm。输出和后续连线的波长留空即可继承。
+- 渐变表示光谱类别。光斑、探针和准直默认按参考波长计算。P8 不预测白光光谱或功率，也不按滤镜名称截谱。参见 [NOPA 白光验收步骤](beam-propagation-p8-p11.md)。
+
+## 光谱滤镜与波长选择
+
+Filter → Properties → Spectral Filter 支持 Transparent、Long Pass、Short Pass、Band Pass。输入真空波长，单位 nm。长通填下限，短通填上限，带通填两者。截止点可以通过。未配置的旧滤镜保持透明，元件名称不参与计算。
+
+在 Beam Profile、Maintenance → Beam Probe 或 Layout 聚焦元件的 Collimate 上方选择或输入波长。每个宽带源独立记住当前查看值，重开工程恢复源参考值。Probe 保存波长和位置。默认参考波长被滤镜截掉时，程序在该支路的有效通带内选择最近波长，从上游重新计算光斑。手动指定的波长仍严格按通带判定，点击 Beam Profile → Reference wavelengths 恢复自动选择。若通带为空，该支路停止。滤前的光谱可从上游光段的 Probe 查看。
+
+[分波长验收示例](beam-propagation-p8-p11.md) 按固定焦距和固定折射率计算，实际材料色散会改变结果。
+
+## OPA / NOPA 两入三出
+
+1. 连接两条入射光线、三条出射光线。在晶体 Properties 选择 OPA / NOPA。将 Pump、Seed、Signal、Idler、Residual pump 分别绑定到相应连线。按实际中心线画出非共线方向。宽带输出的波长建议留空。
+2. 输入厚度、从入射面量起的生成深度以及各路折射率。泵浦须为单色，种子波长须大于泵浦波长。Signal 继承生成面 Seed 的直径和曲率，剩余泵浦线性透过。要查看 Idler 光斑，请填写生成面 Idler Ø 和折射率，Idler R 留空或设为零表示平面波前。
+3. 在 Beam Profile 选择输出路径。在 Idler 路径输入闲频波长，程序会同步反算对应的种子波长。在 Maintenance 的 Beam Probe 保存指定截面及波长。选中 1600 nm 简并点时，仍可按输出连线区分 Signal 与 Idler。
+4. 参看 [NOPA 验收工程](../Test/NOPA_P10.opticraft) 和 [复查步骤](beam-propagation-p8-p11.md)。程序只计算候选波长和等效光斑，实际带宽、增益和方向需另行核对。
+
+## 色散、焦移和折中准直
+
+- 在透镜、晶体或比色皿的 Properties → Dispersion… 配置模型。Fixed 使用原固定值。实测表可从电子表格粘贴两列，第一列为递增的真空波长 nm，第二列为焦距 mm 或折射率。填写来源、温度和偏振，未知项可写 unknown。表外停止传播。
+- 选择材料折射率表或预置熔融石英时，透镜需提供参考波长和该处的焦距。此估算适合空气中的单片薄透镜。晶体不同输入和输出分别设置。
+- Beam Profile 选路径及透镜，查看各波长从该透镜起算的自由传播束腰位置。Beam Probe 选择宽带光段，在 Compare λ… 比较同一截面的光斑、束腰距离、瑞利长度和曲率。
+- 在 Layout 选择有单条入射宽带光束的聚焦元件。Collimate 仅针对当前波长。Multi-wavelength… 可输入每行一组波长与权重，先 Preview 检查位移和剩余曲率，再 Apply move。Ctrl+Z 撤销。完整示例见 [P11 验收说明](beam-propagation-p8-p11.md)。
+
+## 3D 光束信息
+
+3D Layout 底栏显示 Envelope 倍率。存在宽带光束时，点击底栏 Spectrum 查看波长范围及参考波长，点击外部即可收起。导出 PNG 只保留场景，不叠加这些说明文字。
+
+## Layout 和 Maintenance 的光束信息
+
+开启模拟后，点击底栏 Beam details 查看倍率、光谱、探针读数和问题列表。需要排查时，在弹窗中打开 Beam Profile。画布保留光束和探针标记。

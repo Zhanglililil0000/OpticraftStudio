@@ -111,9 +111,10 @@ class DlcManager(QDialog):
                 add_row(self.listing, (name, pack_id, "Model", status), pack_id)
                 if pack_id == selected:
                     self.listing.selectRow(self.listing.rowCount() - 1)
-            add_row(self.listing, ("Beam Propagation", FEATURE, "Feature", self.prefs.state), FEATURE_ROW)
-            if selected == FEATURE_ROW:
-                self.listing.selectRow(self.listing.rowCount() - 1)
+            if self.prefs.installed.is_file():
+                add_row(self.listing, ("Beam Propagation", FEATURE, "Feature", self.prefs.state), FEATURE_ROW)
+                if selected == FEATURE_ROW:
+                    self.listing.selectRow(self.listing.rowCount() - 1)
         if self.listing.currentRow() < 0:
             self.listing.selectRow(0)
         self.update_actions()
@@ -123,11 +124,11 @@ class DlcManager(QDialog):
         package = self.packages.get(pack_id)
         if pack_id == FEATURE_ROW:
             state = self.prefs.state
-            self.toggle.setText({"Enabled": "Disable", "Disabled": "Enable"}.get(state, "Install"))
-            self.toggle.setEnabled(bool(self.prefs.local_version or self.prefs.version))
-            self.remove.setEnabled(state in ("Enabled", "Disabled"))
-            self.status.setText(f"Beam Propagation v{self.prefs.local_version or self.prefs.version} · Layout → Beam Simulation"
-                                if self.prefs.local_version or self.prefs.version else "Install a compatible feature package.")
+            self.toggle.setText("Disable" if state == "Enabled" else "Enable")
+            self.toggle.setEnabled(bool(self.prefs.local_version))
+            self.remove.setEnabled(True)
+            self.status.setText(f"Beam Propagation v{self.prefs.local_version}" if self.prefs.local_version
+                                else "Incompatible or damaged package. Install a compatible release or remove it.")
             return
         self.status.clear()
         self.toggle.setEnabled(package is not None)
@@ -150,7 +151,7 @@ class DlcManager(QDialog):
         self.notify_change(pack_id, message)
 
     def install_feature(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Install Feature", str(self.prefs.bundle.parent),
+        path, _ = QFileDialog.getOpenFileName(self, "Install Feature", "",
                                               "Opticraft DLC (*.opticraft-dlc)")
         if path:
             self.change_feature(source=Path(path))
@@ -158,7 +159,7 @@ class DlcManager(QDialog):
     def change_feature(self, remove=False, source=None):
         try:
             ok = self.prefs.install(self, source) if source else self.prefs.change(self, remove)
-        except (ValueError, OSError, ImportError) as error:
+        except INSTALL_ERRORS as error:
             QMessageBox.warning(self, "Feature DLC", str(error))
             return
         if ok:
@@ -183,7 +184,10 @@ class DlcManager(QDialog):
 
     def remove_package(self):
         if self.selected_pack() == FEATURE_ROW:
-            self.change_feature(remove=True)
+            if QMessageBox.question(self, "Remove Feature DLC",
+                                    "Remove the installed copy of Beam Propagation? Project data will be kept."
+                                    ) == QMessageBox.StandardButton.Yes:
+                self.change_feature(remove=True)
             return
         pack_id = self.selected_pack()
         package = self.packages.get(pack_id)

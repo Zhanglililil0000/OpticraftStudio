@@ -2,7 +2,7 @@
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen, QPolygonF
 from PySide6.QtWidgets import QWidget
-from .gaussian_beam import diameter, locate, probes
+from .gaussian_beam import locate, probes
 
 
 class BeamProfile(QWidget):
@@ -39,7 +39,8 @@ class BeamProfile(QWidget):
         if hit:
             i, x = hit
             span = self.spans[i]
-            self.setToolTip(f"s = {span.start+x:.3f} mm  ·  {span.nm:g} nm  ·  n={span.n:g}  ·  Ø {span.sizes(x)} µm")
+            wavelength = span.band.caption(span.nm) if span.band else f"{span.nm:g} nm"
+            self.setToolTip(f"s = {span.start+x:.3f} mm  ·  {wavelength}  ·  n={span.n:g}  ·  Ø {span.sizes(x)} µm")
 
     def mousePressEvent(self, event):
         hits = [i for i,pt in self.markers if (event.position()-pt).manhattanLength()<9]
@@ -63,7 +64,8 @@ class BeamProfile(QWidget):
             p.drawText(self.rect(), Qt.AlignCenter, "Beam Profile · Complete the path inputs")
             return
         r, total, nm = self.area(), self.total(), self.cfg["nm"]
-        peak = max(max(s.widths(x)) for group in (self.spans, self.baseline)
+        comparisons = self.cfg.get("comparisons",())
+        peak = max(max(s.widths(x)) for group in (self.spans, self.baseline, *(g for _,g in comparisons))
                    for s in group for x in (0, s.length)) * 1.06
 
         def point(s, value):
@@ -75,6 +77,12 @@ class BeamProfile(QWidget):
         if dual:
             p.setPen(QColor("#007d71"))
             p.drawText(164,18,"S dashed")
+        refs = dict.fromkeys(s.nm for s in self.spans if s.band)
+        if refs:
+            caption = "λ " + " / ".join(f"{value:g}" for value in refs) + " nm"
+            right = self.width() - (135 if self.baseline else 8)
+            if right - p.fontMetrics().horizontalAdvance(caption) > 230:
+                p.drawText(QRectF(230,0,right-230,28),Qt.AlignRight | Qt.AlignVCenter,caption)
         if self.baseline:
             p.setPen(QColor("#a85813"))
             p.drawText(self.width()-127, 18, "– –  Saved lens")
@@ -97,10 +105,13 @@ class BeamProfile(QWidget):
             p.drawLine(QPointF(x,r.top()), QPointF(x,r.bottom()))
             if x > last+53:
                 p.setPen(QColor("#42566a"))
-                p.drawText(QRectF(x-26, 26, 52, 20), Qt.AlignCenter,
-                           self.project.components[beam.target if span.visit in (2,4) else (span.lens_id if span.visit==1 and span.lens_id else beam.source)].display_label[:8])
+                key = beam.target if span.visit in (2,4) else (span.lens_id if span.visit==1 and span.lens_id else beam.source)
+                title = self.project.components[key].display_label.split("  ")[0]
+                p.drawText(QRectF(x-26,26,52,20),Qt.AlignCenter,
+                           p.fontMetrics().elidedText(title,Qt.ElideRight,52))
                 last = x
-        for group, pen in ((self.baseline, QPen(QColor("#bf7026"), 1.7, Qt.DashLine)),
+        curves = [(group,QPen(QColor(color),1.55)) for color,group in comparisons]
+        for group, pen in (*curves,(self.baseline, QPen(QColor("#bf7026"), 1.7, Qt.DashLine)),
                            (self.spans, QPen(QColor("#146ca4"), 2.2))):
             for span in group:
                 xs = [span.length*i/100 for i in range(101)]
@@ -115,8 +126,8 @@ class BeamProfile(QWidget):
                     waist_s = -span.sagittal.real
                     if 0 <= waist_s <= span.length:
                         xs.append(waist_s)
-                    p.setPen(QPen(QColor("#007d71" if group is self.spans else "#bf7026"),
-                                  1.8, Qt.DashLine if group is self.spans else Qt.DotLine))
+                    p.setPen(QPen(QColor("#007d71" if group is self.spans else pen.color()),
+                                  1.8, Qt.DotLine if group is self.baseline else Qt.DashLine))
                     p.drawPolyline(QPolygonF([point(span.start+x,span.widths(x)[1]) for x in sorted(xs)]))
                     if group is self.spans and 0 <= waist_s <= span.length:
                         p.drawEllipse(point(span.start+waist_s,span.widths(waist_s)[1]),3,3)

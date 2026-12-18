@@ -145,9 +145,17 @@
       "x": 420,
       "y": 125,
       "beam_parameters": {
-        "process": 4,
+        "process": 6,
         "manual": 0,
-        "reference": 0
+        "reference": 0,
+        "min_nm": 450.0,
+        "max_nm": 1600.0,
+        "thickness": 3.0,
+        "depth": 1.5,
+        "n_a": 1.82,
+        "generated_nm": 1200.0,
+        "n_out": 1.81,
+        "gen_diameter": 0.04
       }
     },
     {
@@ -346,7 +354,7 @@
       "source": "36e16aa4e357473885c929ff7483936f",
       "target": "c005babbce3f4294b737c40decd1bfad",
       "name": "",
-      "wavelength_nm": 800,
+      "wavelength_nm": 800.0,
       "exit_port": "auto"
     },
     {
@@ -354,7 +362,7 @@
       "source": "c005babbce3f4294b737c40decd1bfad",
       "target": "d44567bd92ef4c3b96e502d1acd21c87",
       "name": "",
-      "wavelength_nm": 800,
+      "wavelength_nm": 800.0,
       "exit_port": "auto"
     },
     {
@@ -362,7 +370,7 @@
       "source": "d44567bd92ef4c3b96e502d1acd21c87",
       "target": "5ef3d6f4b522452196bd54147d1ad4d9",
       "name": "",
-      "wavelength_nm": 800,
+      "wavelength_nm": 800.0,
       "exit_port": "auto"
     },
     {
@@ -442,7 +450,7 @@
       "source": "aee0b30796a44c01bda10ec8b086d8cf",
       "target": "867a623890e944aa822c95f8d6c19c18",
       "name": "",
-      "wavelength_nm": 400.0,
+      "wavelength_nm": null,
       "exit_port": "auto"
     },
     {
@@ -450,7 +458,7 @@
       "source": "867a623890e944aa822c95f8d6c19c18",
       "target": "fd33f806b9ec4d1abeb75602f80132d3",
       "name": "",
-      "wavelength_nm": 400.0,
+      "wavelength_nm": null,
       "exit_port": "auto"
     },
     {
@@ -458,7 +466,7 @@
       "source": "fd33f806b9ec4d1abeb75602f80132d3",
       "target": "8710b32d21524b1fb313cfe0b6a53a40",
       "name": "",
-      "wavelength_nm": 400.0,
+      "wavelength_nm": null,
       "exit_port": "auto"
     },
     {
@@ -466,7 +474,7 @@
       "source": "8710b32d21524b1fb313cfe0b6a53a40",
       "target": "7d4feb2a26454de99b4100143194ed43",
       "name": "",
-      "wavelength_nm": 400.0,
+      "wavelength_nm": null,
       "exit_port": "auto"
     },
     {
@@ -474,7 +482,7 @@
       "source": "7d4feb2a26454de99b4100143194ed43",
       "target": "02cd46c32b7c43e8bc0c1fc5ba888aa2",
       "name": "",
-      "wavelength_nm": 400.0,
+      "wavelength_nm": null,
       "exit_port": "auto"
     },
     {
@@ -482,7 +490,7 @@
       "source": "02cd46c32b7c43e8bc0c1fc5ba888aa2",
       "target": "5ef3d6f4b522452196bd54147d1ad4d9",
       "name": "",
-      "wavelength_nm": 400.0,
+      "wavelength_nm": null,
       "exit_port": "auto"
     }
   ],

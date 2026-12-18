@@ -2,13 +2,15 @@
 
 from PySide6.QtCore import QLineF, QPointF, Qt
 from PySide6.QtGui import QColor, QPen, QPolygonF
-from PySide6.QtWidgets import QGraphicsPolygonItem, QGraphicsEllipseItem, QLabel
+from PySide6.QtWidgets import QGraphicsPolygonItem, QGraphicsEllipseItem
 
 from .gaussian_beam import diameter, locate
 from .media import MEDIA
-from beam_ui import beam_style
+from .beam_spectrum import band_from, WLG
+from beam_ui import beam_style, spectral_brush
 from .network import propagate, saved_probes, INLINE, SPLITTERS, CURVED, mirror_foci
 from .gaussian_beam import number
+from .dispersion import optical_value
 from math import remainder, sqrt
 from schematic_symbols import component_symbol
 
@@ -42,7 +44,7 @@ def lens_planes(view, previews=None):
     return planes
 
 
-def collimation_move(view, key, axis):
+def collimation_case(view, key, axis, samples):
     """Solve Re(1/q_out)=0 on the broad-waist branch along the incident axis."""
     project = view.project
     part = project.components[key]
@@ -57,10 +59,11 @@ def collimation_move(view, key, axis):
     ray = lines.get(edge)
     if not ray or ray.length()<1e-6:
         raise ValueError("Place the upstream optic first.")
-    routes, issues = propagate(project,lines,planes=lens_planes(view))
+    routes, issues = propagate(project,lines,planes=lens_planes(view),samples=samples)
     span = next((s for r in routes for s in r.spans if s.key==(edge,1)),None)
     if span is None:
-        raise ValueError("Check the source and upstream path in Beam Profile.")
+        raise ValueError(next((msg for msg in issues if "dispersion range" in msg),
+                              "Check the source and upstream path in Beam Profile."))
     if params.get("conflict"):
         raise ValueError("Confirm the focal length in Properties.")
     if kind=="cylindrical_lens":
@@ -93,25 +96,86 @@ def collimation_move(view, key, axis):
         else:
             raise ValueError("No stable mirror position. Check the reflected direction.")
     else:
-        delta = solve(number(params.get("f"),"focal length"))
-    if span.length+delta<=1e-6:
-        raise ValueError("Target is beyond the upstream optic. Adjust the path first.")
-    trial = dict(lines)
-    pos = ray.p2()+unit*delta
-    trial[edge] = QLineF(ray.p1(),pos)
-    if out:
+        delta = solve(number(optical_value(part,"f",span.nm),"focal length"))
+    def residual(shift):
+        if kind in CURVED:
+            reflected = QLineF(ray.p2()+unit*shift,out.p2())
+            turn = remainder(reflected.angle()-ray.angle(),360)
+            focal = mirror_foci(kind,params,turn)[axis]
+        else:
+            focal = optical_value(part,"f",span.nm)
+        return (1/(q+shift)).real-1/focal
+
+    def check(shift):
+        if span.length+shift<=1e-6:
+            raise ValueError("Target is beyond the upstream optic. Adjust the path first.")
+        if not out:
+            return
+        trial = dict(lines)
+        pos = ray.p2()+unit*shift
+        trial[edge] = QLineF(ray.p1(),pos)
         trial[outgoing[0].id] = QLineF(pos,out.p2())
-        result, _ = propagate(project,trial,planes=lens_planes(view))
+        result, warnings = propagate(project,trial,planes=lens_planes(view),samples=samples)
         after = next((s for r in result for s in r.spans
                       if s.edge==outgoing[0].id and s.visit in (1,6)),None)
-        if after is None or abs((1/(after.q,after.sagittal)[axis]).real)>1e-8:
-            raise ValueError("Check target clearance, output alignment and beam parameters.")
-    return delta*unit.x(), -delta*unit.y()
+        if after is None or abs((1/(after.q,after.sagittal)[axis]).real-residual(shift))>1e-8:
+            raise ValueError(next((v for v in warnings if "dispersion range" in v),
+                                  "Check target clearance, output alignment and beam parameters."))
+    return delta,unit,residual,check
+
+
+def collimation_move(view,key,axis,samples=None):
+    if samples is None:
+        samples = getattr(view.envelope,"samples",{})
+    delta,unit,residual,check = collimation_case(view,key,axis,samples)
+    check(delta)
+    return delta*unit.x(),-delta*unit.y()
+
+
+def compromise(view,key,axis,band,weights):
+    """Minimize weighted mean square exit curvature between the individual broad-waist solutions."""
+    from math import isfinite
+    if not 1<=len(weights)<=7 or len({nm for nm,w in weights})!=len(weights):
+        raise ValueError("Use 1–7 distinct wavelengths.")
+    cases = []
+    for nm,w in weights:
+        if not band.contains(nm) or not isfinite(w) or not 0<w<=1e9:
+            raise ValueError(f"Use wavelengths in {band.limits} and positive weights ≤ 1e9.")
+        samples = {**view.envelope.samples,band.origin:band.paired(nm)}
+        try:
+            delta,unit,residual,check = collimation_case(view,key,axis,samples)
+        except ValueError as exc:
+            raise ValueError(f"{nm:g} nm · {exc}") from exc
+        cases.append((nm,w,delta,residual,check))
+
+    def cost(x):
+        return sum(w*residual(x)**2 for _,w,_,residual,_ in cases)
+
+    roots = [case[2] for case in cases]
+    lo,hi = min(roots),max(roots)
+    step = (hi-lo)/128
+    best = min(roots+[lo+i*step for i in range(129)],key=cost)
+    a,b = max(lo,best-step),min(hi,best+step)
+    for _ in range(60):
+        if b-a<1e-10:
+            break
+        l,r = (2*a+b)/3,(a+2*b)/3
+        if cost(l)<cost(r):
+            b = r
+        else:
+            a = l
+    shift = min(best,(a+b)/2,key=cost)
+    rows = []
+    for nm,w,individual,residual,check in cases:
+        check(shift)
+        rows.append((nm,w,individual,1000*residual(shift)))
+    return shift*unit.x(),-shift*unit.y(),shift,rows
 
 
 class BeamOverlay:
     def __init__(self, view):
         self.view = view
+        self.samples = {}
         self.config = None
         self.routes = []
         self.issues = []
@@ -119,17 +183,14 @@ class BeamOverlay:
         self.factor = 1
         self.items = []
         self.spans = []
-        self.note = QLabel(view.viewport())
-        self.note.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        self.note.setStyleSheet("background:#edf6ff;color:#15476d;padding:5px;border:1px solid #accce5")
-        self.note.move(8, 8)
-        self.note.hide()
+        self.details = ""
+        self.details_changed = None
 
     def clear(self):
         for item in self.items:
             self.view.scene().removeItem(item)
         self.items.clear()
-        self.note.hide()
+        self.details = ""
 
     def attach(self, item):
         item.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
@@ -138,11 +199,9 @@ class BeamOverlay:
         self.items.append(item)
 
     def message(self, text):
-        self.note.setTextFormat(Qt.TextFormat.PlainText)
-        self.note.setText(text)
-        self.note.setMaximumWidth(max(230, self.view.viewport().width()-16))
-        self.note.adjustSize()
-        self.note.show()
+        self.details = text
+        if self.details_changed:
+            self.details_changed()
 
     def refresh(self, previews=None):
         self.clear()
@@ -150,9 +209,20 @@ class BeamOverlay:
         self.routes, self.issues = [], []
         if not self.config or not self.view.project:
             return
+        # Discard stale viewing choices after editing the source, never saved probes.
+        if not previews:
+            for key,nm in list(self.samples.items()):
+                part = self.view.project.components.get(key)
+                cfg = (part.beam_parameters or {}) if part else {}
+                try:
+                    band = band_from(cfg,wlg=cfg.get("process")==WLG)
+                except ValueError:
+                    band = None
+                if not band or not band.contains(nm):
+                    del self.samples[key]
         self.lines = propagation_lines(self.view, previews)
         self.planes = lens_planes(self.view,previews)
-        self.routes, self.issues = propagate(self.view.project, self.lines, planes=self.planes)
+        self.routes, self.issues = propagate(self.view.project, self.lines, planes=self.planes,samples=self.samples)
         by_edge = {s.key: s for r in self.routes for s in r.spans}
         self.spans = list(by_edge.values())
         self.segments = {}
@@ -163,7 +233,7 @@ class BeamOverlay:
             self.segments[s.key] = QLineF(line.pointAt(s.offset_mm/line.length()),
                                           line.pointAt((s.offset_mm+s.length)/line.length()))
         if not self.spans:
-            self.message("Beam Profile · " + self.issues[0])
+            self.message("\n".join(self.issues))
             return
         self.draw()
 
@@ -205,10 +275,15 @@ class BeamOverlay:
             item.setPen(QPen(color, 0))
             color.setAlpha(56)
             item.setBrush(color)
+            if span.band:
+                item.setBrush(spectral_brush(span.band,line.p1(),line.p2(),83))
+                item.setPen(QPen(spectral_brush(span.band,line.p1(),line.p2(),175),0))
             self.attach(item)
         label = f"Beam Ø {factor}×" + (" (Auto)" if self.scale == "Auto" else "")
         if any(s.split for s in self.spans):
             label += " · T view / T × S"
+        for band,nm in dict.fromkeys((s.band,s.nm) for s in self.spans if s.band):
+            label += "\n" + band.caption(nm)
         captions = []
         for probe in saved_probes(self.view.project):
             try:
@@ -226,11 +301,8 @@ class BeamOverlay:
                 captions.append(f"{probe.get('name', 'Probe')} Ø {span.sizes(x)} µm")
             except ValueError as error:
                 captions.append(f"{probe.get('name', 'Probe')} · {error}")
-        self.note.setToolTip("\n".join(captions))
         if captions:
-            label += "   ·   " + "   ·   ".join(captions[:3])
-            if len(captions)>3:
-                label += f"   +{len(captions)-3}"
+            label += "\n\n" + "\n".join(captions)
         if self.issues:
-            label += f"\nBeam Profile · {len(self.issues)} issue(s) · {self.issues[0]}"
+            label += "\n\n" + "\n".join(self.issues)
         self.message(label)

@@ -18,6 +18,7 @@ class SchematicEdit(QUndoCommand):
         self.after_marks = self.before_marks if marks is None else marks.copy()
         self.before = (project.components.copy(), project.beams.copy(), selections[0])
         self.after = (components.copy(), beams.copy(), selections[1])
+        self.before_locks = project.position_locks.copy()
         self.before_auto_aim = project.auto_aim_components.copy()
         self.after_auto_aim = {key for key in self.before_auto_aim if key in components
                                and component_symbol(components[key]) in LAYOUT_AIM_SYMBOLS}
@@ -56,6 +57,7 @@ class SchematicEdit(QUndoCommand):
                     project.place(key, placement)
                 except ValueError:
                     skipped.append(key)
+        project.position_locks = self.before_locks.intersection(project.placements)
         links = self.after_stage_payloads if redo else self.before_stage_payloads
         project.stage_payloads = placed_stage_payloads(links, project.placements)
         if redo and self.after_edited_poses is None:
@@ -63,7 +65,7 @@ class SchematicEdit(QUndoCommand):
             self.after_edited_poses = {
                 key: replace(pose, stage_position_mm=0.0)
                 for key, pose in project.placements.items()
-                if pose.stage_position_mm and key in before_components
+                if pose.stage_position_mm and key in before_components and not project.movement_lock(key)
                 and (component_symbol(components[key]) != "translation_stage"
                      or model_key(before_components[key]) != model_key(components[key]))
             }

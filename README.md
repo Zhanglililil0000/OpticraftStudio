@@ -14,6 +14,10 @@ OpticraftStudio 是一款面向光学实验室的 Windows 桌面应用。你可�
 
 [查看 48.6 mm 方形光学底座和滤镜架的装配示例](docs/user-guide.md#方形光学底座与滤镜架)
 
+## 可选的光束模拟
+
+[BeamPropagation.opticraft-dlc](dlc/BeamPropagation.opticraft-dlc) 是可单独复制的功能包。需要模拟时，在 **Settings → Manage DLCs → Install / Update Feature…** 选择文件，再选中 **Beam Propagation → Enable**。普通绘图、布局、手动调距、3D 和维护无须安装。详见[安装和停用](docs/user-guide.md#光束模拟功能包)及[开发说明](extensions/BeamPropagation/README.md)。
+
 ## 在 Windows 上启动
 
 准备 **64 位 Python 3.13**，下载并解压完整仓库。在包含 `start.cmd` 的目录打开 PowerShell，首次运行以下命令。

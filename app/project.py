@@ -11,6 +11,7 @@ from uuid import uuid4
 
 from PySide6.QtCore import QIODevice, QSaveFile
 
+from dispersion import validate as validate_dispersion
 from dlc_support import DlcRequirement
 from hole_grid import HoleGrid
 from library_types import (MOUNTABLE_MIRRORS, MOUNT_TYPES_BY_SYMBOL, PART_TYPES, TYPES_BY_SYMBOL, DlcComponentType, ModelRevision,
@@ -59,6 +60,8 @@ class Component:
     mount_purchase: PurchasePart | None = None
     component_kind: DlcComponentType | None = None
     beam_parameters: dict | None = None
+    opa_ports: dict[str,str] | None = None
+    dispersion: dict | None = None
 
     @property
     def display_label(self):
@@ -252,6 +255,10 @@ def schematic_payload(components, beams):
     optic_mounts, purchases = {}, {}
     for part in components:
         record = asdict(part)
+        if not part.dispersion:
+            record.pop("dispersion")
+        if not part.opa_ports:
+            record.pop("opa_ports")
         if part.beam_parameters is None:
             record.pop("beam_parameters")
         purchase = {}
@@ -335,6 +342,12 @@ class SchematicMark:
 
 
 class Project:
+    # Runtime rendering hook only. Never serialized into a drawing.
+    spectrum_provider = None
+
+    def spectral_edges(self):
+        return self.spectrum_provider(self) if self.spectrum_provider else {}
+
     def __init__(self):
         self.feature_extensions = {}
         self.marks = {}
@@ -346,6 +359,7 @@ class Project:
         self.placements = {}
         self.stage_payloads = {}
         self.auto_aim_components = set()
+        self.position_locks = set()
         self.dimensions = {}
         self.measurements = []
         self.maintenance_notes = []
@@ -400,7 +414,14 @@ class Project:
             del self.components[component_id]
             self.placements.pop(component_id, None)
             self.auto_aim_components.discard(component_id)
+            self.position_locks.discard(component_id)
         self.stage_payloads = placed_stage_payloads(self.stage_payloads, self.placements)
+
+    def movement_lock(self, key):
+        """Return the component whose position would be disturbed by moving key."""
+        if key in self.position_locks:
+            return key
+        return next((k for k in self.stage_payloads.get(key, ()) if k in self.position_locks), None)
 
     def stage_for(self, component_id):
         return next((stage for stage, payloads in self.stage_payloads.items() if component_id in payloads), None)
@@ -430,6 +451,8 @@ class Project:
         self.placements.update(placements)
 
     def validate_placement(self, component_id, placement):
+        if self.movement_lock(component_id) is not None and self.placements.get(component_id) != placement:
+            raise ValueError("Unlock the component or its mounted optic before moving it.")
         if component_id not in self.components:
             raise ValueError("Choose a component in the project.")
         if (not all(type(value) in (int, float) and math.isfinite(value)
@@ -610,6 +633,10 @@ class Project:
                                     "auto_orient": orientation.get(key, True) if isinstance(key, str) else True})
             except TypeError as error:
                 raise ValueError("The project contains invalid component fields.") from error
+            validate_dispersion(part.dispersion)
+            if part.opa_ports is not None and (not isinstance(part.opa_ports,dict) or any(
+                    not isinstance(value,str) or not value for value in part.opa_ports.values())):
+                raise ValueError("Invalid OPA port bindings.")
             params = part.beam_parameters
             if params is not None and (not isinstance(params, dict) or any(
                     type(v) not in (float, int) or abs(v) > 1e9 or not math.isfinite(v)
@@ -693,6 +720,11 @@ class Project:
                 raise ValueError("The project contains invalid stage positions.")
             for component_id, position in stage_positions.items():
                 project.place(component_id, replace(project.placements[component_id], stage_position_mm=position))
+            locks = layout.get("position_locks", [])
+            if not isinstance(locks, list) or any(not isinstance(k, str) or k not in project.placements
+                                                  for k in locks):
+                raise ValueError("Invalid locked component in Layout.")
+            project.position_locks = set(locks)
             raw_payloads = layout.get("stage_payloads", {})
             if not isinstance(raw_payloads, dict):
                 raise ValueError("The project contains invalid stage attachments.")
@@ -814,6 +846,8 @@ class Project:
                            if pose.stage_position_mm}
         if stage_positions:
             data["layout"]["stage_positions_mm"] = stage_positions
+        if self.position_locks:
+            data["layout"]["position_locks"] = sorted(self.position_locks)
         if self.stage_payloads:
             data["layout"]["stage_payloads"] = self.stage_payloads
         for field, symbols in LAYOUT_AIM_FIELDS.items():

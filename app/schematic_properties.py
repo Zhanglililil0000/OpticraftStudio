@@ -4,7 +4,7 @@ from collections import Counter
 from dataclasses import replace
 from textwrap import shorten
 
-from PySide6.QtCore import QEvent, QSignalBlocker, Qt, Signal
+from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QToolButton, QVBoxLayout, QWidget,
@@ -69,6 +69,17 @@ def selector():
     return field
 
 
+class DisclosureSummary(QLabel):
+    clicked = Signal()
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.clicked.emit()
+            event.accept()
+        else:
+            super().mouseReleaseEvent(event)
+
+
 class PropertyDisclosure(QWidget):
     def __init__(self, title):
         super().__init__()
@@ -84,13 +95,13 @@ class PropertyDisclosure(QWidget):
         self.toggle.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         header.addWidget(self.toggle)
-        self.summary = QLabel()
+        self.summary = DisclosureSummary()
         self.summary.setTextFormat(Qt.TextFormat.PlainText)
         self.summary.setProperty("role", "secondary")
         self.summary.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.summary.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.summary.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.summary.installEventFilter(self)
+        self.summary.clicked.connect(self.toggle.click)
         header.addWidget(self.summary, 1)
         layout.addLayout(header)
 
@@ -108,13 +119,6 @@ class PropertyDisclosure(QWidget):
     def set_summary(self, text, tooltip=""):
         self.summary.setText(text)
         self.summary.setToolTip(tooltip or text)
-
-    def eventFilter(self, watched, event):
-        if (watched is self.summary and event.type() == QEvent.Type.MouseButtonRelease
-                and event.button() == Qt.MouseButton.LeftButton):
-            self.toggle.click()
-            return True
-        return super().eventFilter(watched, event)
 
 
 class ComponentFields(QWidget):
@@ -142,59 +146,10 @@ class ComponentFields(QWidget):
         self.symbol.setMinimumContentsLength(11)
         summary_form.addRow("Component Type", self.symbol)
 
-        self.beam_card, beam_layout = property_card()
-        self.beam_title = property_title("Beam")
-        beam_layout.addWidget(self.beam_title)
-        self.beam_form = property_form()
-        beam_layout.addLayout(self.beam_form)
-        self.beam_fields = {}
-        self.cylinder_axis = QComboBox()
-        self.cylinder_axis.addItems(["T · table plane", "S · vertical"])
-        self.beam_form.addRow("Focus axis",self.cylinder_axis)
-        self.cylinder_axis.activated.connect(self.commit_beam)
-        self.lens_path = QComboBox()
-        self.lens_path.addItems(["Connected beams", "Shared focus"])
-        self.beam_form.addRow("Lens path", self.lens_path)
-        self.lens_path.activated.connect(self.commit_beam)
-        self.process = QComboBox()
-        self.process.addItems(["Linear", "SHG", "SFG", "DFG", "Custom", "Crossed SHG"])
-        self.reference = QComboBox()
-        self.reference.addItems(["Input A", "Input B"])
-        self.manual = QComboBox()
-        self.manual.addItems(["Inherit Ø and R", "Manual Ø and R"])
-        for label, combo in (("Process", self.process), ("Reference", self.reference),
-                             ("Generation", self.manual)):
-            self.beam_form.addRow(label, combo)
-            combo.activated.connect(self.commit_beam)
-        for key, label, hint in (
-            ("nm", "Wavelength (nm)", "Required"),
-            ("diameter", "Waist Ø 1/e² (mm)", "Required"),
-            ("waist_mm", "Waist z (mm)", "0 at output, + downstream"),
-            ("diameter_s", "S waist Ø (mm)", "Same as T if blank"),
-            ("waist_s", "S waist z (mm)", "Same as T if blank"),
-            ("radius", "Radius |R| (mm)", "Positive magnitude"),
-            ("rfl", "Reflected f (mm)", "Distance to focus"),
-            ("oaa", "Off-axis angle (°)", "0 for on-axis"),
-            ("f", "Focal length (mm)", "Signed, nonzero"),
-            ("aperture", "Clear Ø (mm)", "Optional"),
-            ("thickness", "Thickness (mm)", "Physical path through medium"),
-            ("depth", "Depth (mm)", "0 = entrance"),
-            ("n_a", "n · A", "At input wavelength"),
-            ("n_b", "n · B", "At second wavelength"),
-            ("generated_nm", "Output (nm)", "Generated wavelength"),
-            ("n_out", "n · output", "At generated wavelength"),
-            ("gen_diameter", "Generated Ø (mm)", "1/e² at generation"),
-            ("gen_curvature", "Generated R (mm)", "Signed, blank = flat"),
-        ):
-            editor = QLineEdit()
-            editor.setPlaceholderText(hint)
-            editor.setToolTip(hint)
-            self.beam_form.addRow(label, editor)
-            self.beam_fields[key] = editor
-        self.beam_hint = detail_text()
-        beam_layout.addWidget(self.beam_hint)
-        layout.addWidget(self.beam_card)
-        self.beam_card.hide()
+        self.project = None
+        self.beam_editor = None
+        self.extension_layout = QVBoxLayout()
+        layout.addLayout(self.extension_layout)
 
         optic_card, optic_layout = property_card()
         self.optic_title = property_title("Optic")
@@ -254,7 +209,6 @@ class ComponentFields(QWidget):
         schematic_layout.addWidget(self.notes_section)
         layout.addStretch()
         self.text_editors = {
-            **dict.fromkeys(self.beam_fields.values(), self.commit_beam),
             self.label: self.commit_label,
             self.notes: self.commit_notes,
             **dict.fromkeys(self.optic_purchase.editors, self.commit_optic_purchase),
@@ -267,6 +221,23 @@ class ComponentFields(QWidget):
         self.rotation.valueChanged.connect(self.commit_rotation)
         self.model.activated.connect(self.commit_cad)
         self.mount.activated.connect(self.commit_cad)
+
+    def set_feature(self, plugin):
+        if self.beam_editor and not plugin:
+            editor = self.beam_editor
+            self.beam_editor = None
+            for field in editor.beam_fields.values():
+                self.text_editors.pop(field, None)
+            self.extension_layout.removeWidget(editor)
+            editor.hide()
+            editor.setParent(None)
+            editor.deleteLater()
+        elif plugin and not self.beam_editor:
+            editor = self.beam_editor = plugin.component_ui.BeamFields(self)
+            self.extension_layout.addWidget(editor)
+            self.text_editors.update(dict.fromkeys(editor.beam_fields.values(), editor.commit_beam))
+            if self.part:
+                editor.show_beam_parameters(self.part)
 
     def set_part(self, part):
         previous = self.part
@@ -284,7 +255,8 @@ class ComponentFields(QWidget):
             self.rotation.setDisabled(part.auto_orient)
             self.rotation_form.setRowVisible(self.rotation, not part.auto_orient)
             self.rotation.setValue(part.schematic_angle_deg)
-            self.show_beam_parameters(part)
+            if self.beam_editor:
+                self.beam_editor.show_beam_parameters(part)
             self.optic_purchase.set_part(part.optic_purchase)
             self.mount_purchase.set_part(part.mount_purchase)
             if not same_component or self.notes.toPlainText() != part.notes:
@@ -308,114 +280,6 @@ class ComponentFields(QWidget):
     def commit_changes(self, **changes):
         if self.part is not None and not self.signalsBlocked():
             self.applied.emit(replace(self.part, **changes))
-
-    def show_beam_parameters(self, part):
-        kind = component_symbol(part)
-        self.beam_keys = {"source": ("nm", "diameter", "waist_mm"),
-                          "beam_entry": ("nm", "diameter", "waist_mm"),
-                          "lens": ("f", "aperture")}.get(kind, ())
-        params = part.beam_parameters or {}
-        if kind in ("source","beam_entry"):
-            self.beam_keys += ("diameter_s","waist_s")
-        if kind in ("concave_mirror","convex_mirror"):
-            self.beam_keys = ("radius","aperture")
-        if kind == "parabolic_mirror":
-            self.beam_keys = ("rfl","oaa","aperture")
-        if kind == "cylindrical_lens":
-            self.beam_keys = ("f","aperture")
-            self.cylinder_axis.setCurrentIndex(int(params.get("cylinder_axis")==1))
-        self.beam_form.setRowVisible(self.lens_path,kind=="lens")
-        self.lens_path.setCurrentIndex(int(params.get("shared_focus")==1))
-        self.beam_form.setRowVisible(self.cylinder_axis,kind=="cylindrical_lens")
-        medium = kind in ("crystal","nonlinear_crystal","cuvette")
-        mode = params.get("process",0)
-        two = mode in (2,3)
-        manual = params.get("manual",0)
-        for combo, visible, index in ((self.process,medium,mode),
-                                      (self.reference,medium and two and not manual,params.get("reference",0)),
-                                      (self.manual,medium and bool(mode) and mode!=5,manual)):
-            self.beam_form.setRowVisible(combo,visible)
-            combo.setCurrentIndex(int(index) if index in range(combo.count()) else 0)
-        if medium:
-            self.beam_keys = ("thickness","n_a")
-            if mode:
-                self.beam_keys += ("depth","n_out")
-                if two or mode == 5:
-                    self.beam_keys += ("n_b",)
-                if mode == 4:
-                    self.beam_keys += ("generated_nm",)
-                if manual:
-                    self.beam_keys += ("gen_diameter","gen_curvature")
-        self.beam_card.setVisible(bool(self.beam_keys))
-        self.beam_title.setText("Thin Lens" if kind == "lens" else "Gaussian Beam")
-        params = part.beam_parameters or {}
-        for key, editor in self.beam_fields.items():
-            self.beam_form.setRowVisible(editor, key in self.beam_keys)
-            editor.setText(str(params.get(key, "")))
-        hint = ("Positive f focuses, negative f diverges." if kind == "lens" else
-                "Waist z is relative to the output. Use 0 for a plane wavefront.")
-        if kind == "lens" and params.get("shared_focus"):
-            hint = ("Enter f and Clear Ø. Place this unconnected lens across two beams "
-                    "drawn directly to one crystal. Draw their axes through the aperture.")
-        if kind in ("source","beam_entry"):
-            hint = "T is in the table plane. S defaults to T. Positive z is downstream of the output."
-        if kind in ("concave_mirror","convex_mirror"):
-            self.beam_title.setText("Spherical Mirror")
-            hint = "Enter |R|. Mirror type sets the sign. Incidence follows the drawn beam directions."
-        if kind == "parabolic_mirror":
-            self.beam_title.setText("Parabolic Mirror")
-            hint = "Use reflected focal length at the design angle. The beam turns by 180° minus the off-axis angle."
-        if kind == "cylindrical_lens":
-            self.beam_title.setText("Cylindrical Lens")
-            hint = "Signed focal length applies to the selected axis only."
-        if medium:
-            self.beam_title.setText("Optical Medium")
-            hint = "Planar medium. Depth is measured from the entrance."
-            if mode:
-                hint += " Blank output beam wavelength selects conversion. Match an input to transmit it."
-                if two:
-                    hint += " A = shorter wavelength, B = longer."
-                if mode == 5:
-                    hint = ("Equal wavelengths. B defaults to n A. Set depth and output index. "
-                            "Leave the output blank for λ/2. A/B sorted by upstream label. "
-                            "Small-angle Gaussian overlap at the generation plane.")
-                elif not manual:
-                    hint += " Approximate inheritance."
-        self.beam_hint.setText("Conflicting legacy values. Confirm parameters." if params.get("conflict") else hint)
-
-    def commit_beam(self):
-        if not self.part or not self.beam_keys:
-            return
-        params = dict(self.part.beam_parameters or {})
-        if component_symbol(self.part) == "lens":
-            if self.lens_path.currentIndex():
-                params["shared_focus"] = 1
-            else:
-                params.pop("shared_focus", None)
-        if component_symbol(self.part) == "cylindrical_lens":
-            params["cylinder_axis"] = self.cylinder_axis.currentIndex()
-        if component_symbol(self.part) in ("crystal","nonlinear_crystal","cuvette"):
-            mode = self.process.currentIndex()
-            params.update(process=mode, manual=0 if mode==5 else self.manual.currentIndex(),
-                          reference=self.reference.currentIndex() if mode in (2,3) else 0)
-        for key in self.beam_keys:
-            raw = self.beam_fields[key].text().strip()
-            if not raw:
-                params.pop(key, None)
-                continue
-            try:
-                value = float(raw)
-                if not abs(value) <= 1e9 or (key == "f" and abs(value)<1e-6) or (
-                        key not in ("waist_mm","waist_s","f","gen_curvature","depth","oaa") and value<1e-9):
-                    raise ValueError
-            except ValueError:
-                self.failed.emit(f"Invalid {self.beam_form.labelForField(self.beam_fields[key]).text()}.")
-                self.show_beam_parameters(self.part)
-                return
-            params[key] = value
-        params.pop("conflict", None)
-        if params != (self.part.beam_parameters or {}):
-            self.commit_changes(beam_parameters=params)
 
     def commit_label(self):
         self.commit_changes(label=self.label.text().strip())
@@ -679,7 +543,7 @@ class BeamFields(QWidget):
         self.exit_port = selector()
         for key, caption in BEAM_EXIT_PORTS.items():
             self.exit_port.addItem(caption, key)
-        self.exit_port.setToolTip("Auto infers straight and 90° splitter exits in Beam Simulation. Set the exit explicitly for port alignment.")
+        self.exit_port.setToolTip("Set the exit explicitly for port alignment.")
         self.source.currentIndexChanged.connect(lambda: self.exit_port.setCurrentIndex(0))
         form.addRow("Source Exit", self.exit_port)
         self.name = QLineEdit()

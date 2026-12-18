@@ -1,0 +1,6 @@
+{
+  "id": "beam-propagation",
+  "version": "0.14.0",
+  "api": 1,
+  "capabilities": ["display-preview", "gaussian-air", "media", "conversion", "network", "branches", "profile", "probes", "dual-axis", "curved-mirrors", "envelope-3d", "collimation", "spectral-bands", "wlg", "filters", "wavelength-selection", "opa", "dispersion", "weighted-collimation"]
+}

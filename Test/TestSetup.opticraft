@@ -50,7 +50,16 @@
       "maker": "OpticraftStudio",
       "number": "OpticalCrystal10mm",
       "x": -1.8000000000000114,
-      "y": -29.0
+      "y": -29.0,
+      "beam_parameters": {
+        "process": 1,
+        "manual": 0,
+        "reference": 0,
+        "thickness": 10.0,
+        "depth": 8.0,
+        "n_a": 1.6,
+        "n_out": 1.65
+      }
     },
     {
       "id": "2159db943e5e4841899b463a6a03f766",

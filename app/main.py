@@ -25,7 +25,7 @@ from dlc_ui import INSTALL_ERRORS, DlcManager, DlcRequirementsDialog
 from hole_grid import SNAP_STEPS_MM
 from library_types import MOUNT_TYPES_BY_SYMBOL, has_model, model_key, optic_type_matches_symbol
 from library_ui import CatalogSettings
-from beam_preferences import BeamPreferences, PreferencesDialog, FEATURE
+from beam_preferences import BeamPreferences, FEATURE
 from feature_loader import EmptyOverlay
 from layout_export import export_layout
 from layout_history import LayoutEdit
@@ -52,6 +52,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.catalog = catalog
         self.preferences = BeamPreferences(catalog.path.parent)
+        self.samples = {}
         self.project = Project()
         self.path = None
         self.mark_items = {}
@@ -166,8 +167,8 @@ class MainWindow(QMainWindow):
         self.layout_snap_menu = layout_menu.addMenu("Snap")
 
         settings_menu = self.menuBar().addMenu("&Settings")
-        settings_menu.addAction("Preferences…", self.open_preferences)
-        settings_menu.addSeparator()
+        self.preferences_action = settings_menu.addAction("Preferences…", self.open_preferences)
+        self.preferences_separator = settings_menu.addSeparator()
         settings_menu.addAction("Component Library…", self.open_catalog_settings)
         settings_menu.addAction("Manage DLCs…", self.open_dlc_manager)
 
@@ -203,6 +204,10 @@ class MainWindow(QMainWindow):
         self.drawing_hint = QLabel(SCHEMATIC_HINT)
         self.drawing_hint.setProperty("role", "secondary")
         self.statusBar().addWidget(self.drawing_hint, 1)
+        self.beam_details = QToolButton()
+        self.beam_details.clicked.connect(self.show_beam_details)
+        self.statusBar().addPermanentWidget(self.beam_details)
+        self.beam_details.hide()
         self.dlc_notice = QPushButton("DLC Requirements…")
         self.dlc_notice.clicked.connect(self.show_dlc_requirements)
         self.statusBar().addPermanentWidget(self.dlc_notice)
@@ -347,13 +352,38 @@ class MainWindow(QMainWindow):
             actions.append(action)
         return actions
 
+    def update_beam_details(self):
+        if not hasattr(self,"beam_details"):
+            return
+        page = self.tabs.currentWidget()
+        active = self.preferences.simulating and page in (self.layout_workspace,self.maintenance_workspace)
+        overlay = page.view.envelope if active else None
+        self.beam_details.setVisible(bool(getattr(overlay,"details","")))
+        count = len(getattr(overlay,"issues",()))
+        self.beam_details.setText("Beam details" + (f" · {count} issue(s)" if count else ""))
+
+    def show_beam_details(self):
+        if not self.preferences.simulating or not self.preferences.module:
+            return
+        overlay = self.tabs.currentWidget().view.envelope
+        dialog = QMessageBox(self)
+        dialog.setWindowTitle("Beam details")
+        dialog.setTextFormat(Qt.PlainText)
+        dialog.setText(overlay.details)
+        dialog.setStandardButtons(QMessageBox.Close)
+        profile = dialog.addButton("Beam Profile…",QMessageBox.ActionRole)
+        dialog.exec()
+        if dialog.clickedButton() is profile:
+            self.show_profile()
+
     def show_workspace_actions(self):
+        self.update_beam_details()
         current = self.tabs.currentWidget()
         for action in self.history_tools:
             action.setVisible(current is not self.maintenance_workspace)
         for workspace, actions in self.workspace_actions.items():
             for action in actions:
-                action.setVisible(workspace is current and (action is not self.sim_action or bool(self.preferences.local_version)))
+                action.setVisible(workspace is current and (action is not self.sim_action or self.preferences.module is not None))
 
     def update_workspace_hint(self, workspace, message):
         if self.tabs.currentWidget() is workspace:
@@ -406,7 +436,9 @@ class MainWindow(QMainWindow):
 
     def envelope_renderer(self):
         if self.preferences.simulating and self.preferences.module:
-            return self.preferences.module.beam_surface.draw, self.layout_workspace.view.envelope.factor
+            from functools import partial
+            draw = partial(self.preferences.module.beam_surface.draw,samples=self.samples.copy())
+            return draw, self.layout_workspace.view.envelope.factor
         return None
 
     def refresh_layout_preview(self, *, placements_only=False):
@@ -436,10 +468,21 @@ class MainWindow(QMainWindow):
         if hasattr(self, "workspace_actions"):
             self.show_workspace_actions()
         focus = self.layout_workspace.focus_position
-        focus.plugin = plugin
+        provider = plugin.beam_spectrum.spectral_edges if plugin else None
+        changed = self.project.spectrum_provider is not provider
+        self.project.spectrum_provider = provider
+        self.schematic.inspector.component.set_feature(plugin)
+        focus.set_feature(plugin)
+        focus.samples = self.samples
         focus.refresh(self.layout_workspace.current_id())
-        self.sim_action.setToolTip("Toggle automatic propagation" if plugin else
-                                   "Install and enable Beam Propagation in Settings → Manage DLCs")
+        self.sim_action.setToolTip("Toggle automatic propagation")
+        self.preferences_action.setVisible(plugin is not None)
+        self.preferences_action.setEnabled(plugin is not None)
+        self.preferences_separator.setVisible(plugin is not None)
+        self.profile_action.setVisible(plugin is not None)
+        self.maintenance_workspace.probe.setVisible(plugin is not None)
+        if not plugin:
+            self.samples.clear()
         self.profile_action.setEnabled(running)
         self.maintenance_workspace.probe.setEnabled(running)
         config = True if running else None
@@ -449,8 +492,11 @@ class MainWindow(QMainWindow):
             if not isinstance(overlay, factory):
                 if not isinstance(overlay, EmptyOverlay):
                     overlay.clear()
-                    overlay.note.deleteLater()
                 page.view.envelope = overlay = factory(page.view)
+            if plugin:
+                overlay.details_changed = self.update_beam_details
+            overlay.samples = self.samples
+            overlay.choose = self.choose_wavelength
             overlay.scale = self.preferences.scale
             if overlay.config == config and overlay.spans:
                 overlay.draw()
@@ -458,15 +504,31 @@ class MainWindow(QMainWindow):
                 overlay.config = config
                 overlay.refresh()
 
+            if changed and page.view.project is self.project:
+                page.view.sync_beams()
+        if changed and self.items:
+            self.refresh_beams()
+        self.refresh_layout_preview(placements_only=not changed)
+
+    def choose_wavelength(self, origin, nm):
+        if origin is None:
+            self.samples.clear()
+        else:
+            self.samples[origin] = nm
+        for page in (self.layout_workspace,self.maintenance_workspace):
+            page.view.envelope.refresh()
+        self.layout_workspace.focus_position.refresh(self.layout_workspace.current_id())
         self.refresh_layout_preview(placements_only=True)
 
     def show_simulation(self, enabled):
         self.preferences.simulating = bool(enabled and self.preferences.module)
-        if enabled:
+        if self.preferences.simulating:
             self.tabs.setCurrentWidget(self.layout_workspace)
         self.sync_simulation()
 
     def show_profile(self):
+        if not self.preferences.simulating or not self.preferences.module:
+            return
         self.tabs.setCurrentWidget(self.layout_workspace)
         dialog = self.preferences.module.beam_simulation_ui.ProfileDialog(self.layout_workspace.view, self)
         dialog.exec()
@@ -486,6 +548,8 @@ class MainWindow(QMainWindow):
             self.refresh_layout_preview(placements_only=True)
 
     def show_probe(self, picked=None):
+        if not self.preferences.simulating or not self.preferences.module:
+            return
         view = self.maintenance_workspace.view
         if not view.envelope.spans:
             self.show_profile()
@@ -513,7 +577,9 @@ class MainWindow(QMainWindow):
         CatalogSettings(self.catalog, self).exec()
 
     def open_preferences(self):
-        dialog = PreferencesDialog(self.preferences, self)
+        if not self.preferences.module:
+            return
+        dialog = self.preferences.module.preferences_ui.PreferencesDialog(self.preferences, self)
         dialog.exec()
         dialog.deleteLater()
 
@@ -570,11 +636,10 @@ class MainWindow(QMainWindow):
         self.items.clear()
         self.beam_items.clear()
         self.project = project
+        self.schematic.inspector.component.project = project
+        self.samples.clear()
         self.preferences.simulating = False
         self.sync_simulation()
-        if FEATURE in project.feature_extensions and self.preferences.state != "Enabled":
-            self.statusBar().showMessage(
-                "Beam data preserved. Enable Beam Propagation in Settings → Manage DLCs.", 12000)
         project.placements.update(self.layout_workspace.aim_project(project))
         self.path = path
         self.non_schematic_modified = False
@@ -747,6 +812,10 @@ class MainWindow(QMainWindow):
         original = beams[beam_id]
         upstream = replace(original, target=part_id)
         downstream = replace(original, id=uuid4().hex, source=part_id, exit_port="auto")
+        target = components[original.target]
+        if target.opa_ports and beam_id in target.opa_ports.values():
+            components[target.id] = replace(target,opa_ports={
+                role:downstream.id if edge==beam_id else edge for role,edge in target.opa_ports.items()})
         for beam in (upstream, downstream):
             validate_beam(beam, components, beams)
             beams[beam.id] = beam
@@ -920,8 +989,13 @@ class MainWindow(QMainWindow):
                                 x=part.x + dx, y=part.y + dy)
             components[duplicate.id] = duplicate
             keys[part.id] = duplicate.id
+        beam_ids = {beam.id:uuid4().hex for beam in fragment_beams}
+        for key in keys.values():
+            part = components[key]
+            if part.opa_ports:
+                part.opa_ports = {role:beam_ids[edge] for role,edge in part.opa_ports.items() if edge in beam_ids} or None
         for beam in fragment_beams:
-            duplicate = replace(beam, id=uuid4().hex, source=keys[beam.source], target=keys[beam.target])
+            duplicate = replace(beam, id=beam_ids[beam.id], source=keys[beam.source], target=keys[beam.target])
             beams[duplicate.id] = duplicate
         self.commit_schematic(description, components=components, beams=beams, selection=(tuple(keys.values()), ()))
         self.schematic.canvas.ensureVisible(self.items[next(iter(keys.values()))])
@@ -1008,6 +1082,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Click the next component to continue the beam. Press Esc to finish.")
 
     def refresh_beams(self):
+        bands = self.project.spectral_edges()
         groups = defaultdict(list)
         for beam_id in self.beam_items.keys() - self.project.beams.keys():
             self.schematic.scene.removeItem(self.beam_items.pop(beam_id))
@@ -1017,7 +1092,8 @@ class MainWindow(QMainWindow):
                 self.schematic.scene.addItem(item)
                 self.beam_items[beam.id] = item
             item = self.beam_items[beam.id]
-            if item.beam is not beam:
+            if item.beam is not beam or item.band != bands.get(beam.id):
+                item.band = bands.get(beam.id)
                 item.beam = beam
                 item.source_item, item.target_item = self.items[beam.source], self.items[beam.target]
                 item.refresh_beam()

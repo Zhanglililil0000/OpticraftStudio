@@ -1,0 +1,1240 @@
+{
+  "version": 3,
+  "schematic_marks": [
+    {
+      "id": "0b0c9d59701e4070bcdc57ec96a7c0aa",
+      "x": 83,
+      "y": 12,
+      "text": "NIR NOPA    /    800 nm direct pump     |     f in mm",
+      "width": 120,
+      "height": 80
+    },
+    {
+      "id": "b3931967d5e84a0b90e0237b674d1ed2",
+      "x": 428,
+      "y": 88,
+      "text": "",
+      "width": 140,
+      "height": 202
+    },
+    {
+      "id": "86609597b40748bf9391310586afb3a3",
+      "x": 370,
+      "y": 306,
+      "text": "Z1    /    White-light generation",
+      "width": 120,
+      "height": 80
+    },
+    {
+      "id": "f8554b762e7447188b72ed95ea97b7a5",
+      "x": 395,
+      "y": 595,
+      "text": "",
+      "width": 220,
+      "height": 170
+    },
+    {
+      "id": "7136ec0d4e2c426cb9eb5e3dd0675762",
+      "x": 123,
+      "y": 650,
+      "text": "Z2    /    Pump delay\n25 mm travel    |    -6.67 ps/mm",
+      "width": 120,
+      "height": 80
+    },
+    {
+      "id": "7569725045fb4eb2a598a97d36453d29",
+      "x": 840,
+      "y": 218,
+      "text": "Seed    /    1000–1600 nm",
+      "width": 120,
+      "height": 80
+    },
+    {
+      "id": "0851ae032b4049c0b85a4873aac657f1",
+      "x": 815,
+      "y": 460,
+      "text": "Pump    /    800 nm",
+      "width": 120,
+      "height": 80
+    },
+    {
+      "id": "83c7897503094222a9e23de35636891c",
+      "x": 1128,
+      "y": 218,
+      "text": "BBO entrance   /   P9 stops here",
+      "width": 120,
+      "height": 80
+    }
+  ],
+  "components": [
+    {
+      "id": "14d75b99813f4791811fec21975d8c99",
+      "category": "Light Sources",
+      "spec_label": "Diode Laser Source",
+      "maker": "",
+      "number": "",
+      "x": 55,
+      "y": 475,
+      "beam_parameters": {
+        "nm": 800.0,
+        "diameter": 5.0,
+        "waist_mm": 0.0
+      }
+    },
+    {
+      "id": "e192b017410e4e80964b07995e90b57f",
+      "category": "Beam Splitters",
+      "spec_label": "15 mm Beam Splitter Cube",
+      "maker": "",
+      "number": "",
+      "x": 180,
+      "y": 475
+    },
+    {
+      "id": "1a18db63c88745aea4d43c53a92104b4",
+      "category": "Apertures",
+      "spec_label": "25 mm Iris",
+      "maker": "",
+      "number": "",
+      "x": 180,
+      "y": 290
+    },
+    {
+      "id": "bc2cb96c5edc40ceb86b7df503690085",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": 176.0,
+      "y": 123.39999999999998
+    },
+    {
+      "id": "a97dc27919dc4b5884a9d0183d3b56a8",
+      "category": "Lenses",
+      "spec_label": "1-inch Plano-Convex Lens",
+      "maker": "",
+      "number": "",
+      "x": 277.59999999999997,
+      "y": 123.39999999999998,
+      "beam_parameters": {
+        "f": 100.0
+      }
+    },
+    {
+      "id": "aee0b30796a44c01bda10ec8b086d8cf",
+      "category": "Crystals",
+      "spec_label": "10 mm Optical Crystal",
+      "maker": "",
+      "number": "",
+      "x": 420,
+      "y": 125,
+      "beam_parameters": {
+        "process": 6,
+        "min_nm": 450,
+        "max_nm": 1600,
+        "generated_nm": 1200,
+        "gen_diameter": 0.04,
+        "n_a": 1.82,
+        "n_out": 1.81,
+        "depth": 1.5,
+        "thickness": 3
+      }
+    },
+    {
+      "id": "867a623890e944aa822c95f8d6c19c18",
+      "category": "Lenses",
+      "spec_label": "1-inch Plano-Convex Lens",
+      "maker": "",
+      "number": "",
+      "x": 540,
+      "y": 125,
+      "beam_parameters": {
+        "f": 100.0
+      }
+    },
+    {
+      "id": "fd33f806b9ec4d1abeb75602f80132d3",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": 660,
+      "y": 125
+    },
+    {
+      "id": "8710b32d21524b1fb313cfe0b6a53a40",
+      "category": "Filters",
+      "spec_label": "Filter",
+      "maker": "",
+      "number": "",
+      "x": 660,
+      "y": 205,
+      "beam_parameters": {
+        "filter_mode": 1,
+        "cut_on": 1000
+      }
+    },
+    {
+      "id": "7d4feb2a26454de99b4100143194ed43",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": 660,
+      "y": 285
+    },
+    {
+      "id": "02cd46c32b7c43e8bc0c1fc5ba888aa2",
+      "category": "Lenses",
+      "spec_label": "1-inch Plano-Convex Lens",
+      "maker": "",
+      "number": "",
+      "x": 810,
+      "y": 310,
+      "beam_parameters": {
+        "f": 250.0
+      }
+    },
+    {
+      "id": "50b9dd4f18884dd496ff7c6cfb298f6b",
+      "category": "Polarization Optics",
+      "spec_label": "1-inch Half-Wave Plate",
+      "maker": "",
+      "number": "",
+      "x": 305,
+      "y": 475
+    },
+    {
+      "id": "fbfacc25cc3946a7aab27e7d43d13e0f",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": 490,
+      "y": 475
+    },
+    {
+      "id": "36e16aa4e357473885c929ff7483936f",
+      "category": "Retroreflectors",
+      "spec_label": "Hollow Roof Mirror",
+      "maker": "",
+      "number": "",
+      "x": 490,
+      "y": 650
+    },
+    {
+      "id": "c005babbce3f4294b737c40decd1bfad",
+      "category": "Mirrors",
+      "spec_label": "1-inch Mirror",
+      "maker": "",
+      "number": "",
+      "x": 464.6,
+      "y": 365
+    },
+    {
+      "id": "d44567bd92ef4c3b96e502d1acd21c87",
+      "category": "Lenses",
+      "spec_label": "1-inch Plano-Convex Lens",
+      "maker": "",
+      "number": "",
+      "x": 785,
+      "y": 365,
+      "beam_parameters": {
+        "f": 500.0
+      }
+    },
+    {
+      "id": "5ef3d6f4b522452196bd54147d1ad4d9",
+      "category": "Crystals",
+      "spec_label": "10 mm Optical Crystal",
+      "maker": "",
+      "number": "",
+      "x": 1140,
+      "y": 365,
+      "beam_parameters": {
+        "thickness": 1,
+        "n_a": 1.65
+      }
+    },
+    {
+      "id": "9d8e4e2b7b8642699c0e1a4ff1c0f742",
+      "category": "Translation Stages",
+      "spec_label": "XR25P/M Left-Handed",
+      "maker": "",
+      "number": "",
+      "x": 420,
+      "y": 196
+    },
+    {
+      "id": "da0ba1f7412f4a38b8ef30c5d8d6a629",
+      "category": "Translation Stages",
+      "spec_label": "XR25P/M Left-Handed",
+      "maker": "",
+      "number": "",
+      "x": 382,
+      "y": 650
+    }
+  ],
+  "beams": [
+    {
+      "id": "661fa228615642818329ea3e34659dd9",
+      "source": "e192b017410e4e80964b07995e90b57f",
+      "target": "50b9dd4f18884dd496ff7c6cfb298f6b",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "transmitted"
+    },
+    {
+      "id": "2d572388040f4f1cb7dd20d34c03ab56",
+      "source": "50b9dd4f18884dd496ff7c6cfb298f6b",
+      "target": "fbfacc25cc3946a7aab27e7d43d13e0f",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "53785bfaa04940f4973315a1367e778b",
+      "source": "fbfacc25cc3946a7aab27e7d43d13e0f",
+      "target": "36e16aa4e357473885c929ff7483936f",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "31cb64712e994ccca8fe58749e044b39",
+      "source": "36e16aa4e357473885c929ff7483936f",
+      "target": "c005babbce3f4294b737c40decd1bfad",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "0d3ec7fb84b041f485c122b24f85e50c",
+      "source": "c005babbce3f4294b737c40decd1bfad",
+      "target": "d44567bd92ef4c3b96e502d1acd21c87",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "c76476c323d345cabafc14dec05b8260",
+      "source": "d44567bd92ef4c3b96e502d1acd21c87",
+      "target": "5ef3d6f4b522452196bd54147d1ad4d9",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "7c965d48a3e74cf2bf51d2fd38a08787",
+      "source": "e192b017410e4e80964b07995e90b57f",
+      "target": "1a18db63c88745aea4d43c53a92104b4",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "reflected"
+    },
+    {
+      "id": "b09ab3aaa10c44ccaad5e60ccbc9f40f",
+      "source": "1a18db63c88745aea4d43c53a92104b4",
+      "target": "bc2cb96c5edc40ceb86b7df503690085",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "6cbc5c23e3804c0ca62c60be960ff449",
+      "source": "bc2cb96c5edc40ceb86b7df503690085",
+      "target": "a97dc27919dc4b5884a9d0183d3b56a8",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "6b4d2125baeb4465aca337e7ed46a8b8",
+      "source": "14d75b99813f4791811fec21975d8c99",
+      "target": "e192b017410e4e80964b07995e90b57f",
+      "name": "",
+      "wavelength_nm": 800,
+      "exit_port": "auto"
+    },
+    {
+      "id": "e86d5fb11b944785ba6447074a251c25",
+      "source": "a97dc27919dc4b5884a9d0183d3b56a8",
+      "target": "aee0b30796a44c01bda10ec8b086d8cf",
+      "name": "",
+      "wavelength_nm": 800.0,
+      "exit_port": "auto"
+    },
+    {
+      "id": "5132cee080a44251b5a9b07c1014ce7b",
+      "source": "aee0b30796a44c01bda10ec8b086d8cf",
+      "target": "867a623890e944aa822c95f8d6c19c18",
+      "name": "",
+      "wavelength_nm": null,
+      "exit_port": "auto"
+    },
+    {
+      "id": "48863cc65c9442cda01f06231015cb04",
+      "source": "867a623890e944aa822c95f8d6c19c18",
+      "target": "fd33f806b9ec4d1abeb75602f80132d3",
+      "name": "",
+      "wavelength_nm": null,
+      "exit_port": "auto"
+    },
+    {
+      "id": "3d95638c92db451e84d1d84e3d3f7274",
+      "source": "fd33f806b9ec4d1abeb75602f80132d3",
+      "target": "8710b32d21524b1fb313cfe0b6a53a40",
+      "name": "",
+      "wavelength_nm": null,
+      "exit_port": "auto"
+    },
+    {
+      "id": "a3931c45ea3d4e10aacd8c788ef9d0cf",
+      "source": "8710b32d21524b1fb313cfe0b6a53a40",
+      "target": "7d4feb2a26454de99b4100143194ed43",
+      "name": "",
+      "wavelength_nm": null,
+      "exit_port": "auto"
+    },
+    {
+      "id": "4f4ebe07c6d44757916ac057f96f50f9",
+      "source": "7d4feb2a26454de99b4100143194ed43",
+      "target": "02cd46c32b7c43e8bc0c1fc5ba888aa2",
+      "name": "",
+      "wavelength_nm": null,
+      "exit_port": "auto"
+    },
+    {
+      "id": "a7970af97ffe4d91971328f182fbbaeb",
+      "source": "02cd46c32b7c43e8bc0c1fc5ba888aa2",
+      "target": "5ef3d6f4b522452196bd54147d1ad4d9",
+      "name": "",
+      "wavelength_nm": null,
+      "exit_port": "auto"
+    }
+  ],
+  "schematic_annotations": {
+    "14d75b99813f4791811fec21975d8c99": {
+      "label": "Ti:Sa",
+      "notes": "Design assumptions only. Generic source CAD. Measure energy, duration, profile and polarization before selecting split ratio.",
+      "symbol": "source"
+    },
+    "e192b017410e4e80964b07995e90b57f": {
+      "label": "BS 95:5",
+      "notes": "Target low dispersion, ultrafast rated. Transmit pump; reflect WLC driver. Verify GDD and pulse energy rating.",
+      "symbol": "splitter"
+    },
+    "1a18db63c88745aea4d43c53a92104b4": {
+      "label": "Iris",
+      "notes": "Adjust beam diameter for a stable single filament. Set incident energy independently.",
+      "symbol": "aperture",
+      "schematic_angle_deg": -90.0
+    },
+    "bc2cb96c5edc40ceb86b7df503690085": {
+      "label": "S1",
+      "notes": "Steer 800 nm onto L1.",
+      "symbol": "mirror",
+      "schematic_angle_deg": 179.31
+    },
+    "a97dc27919dc4b5884a9d0183d3b56a8": {
+      "label": "L1  f=100",
+      "notes": "Focus into YAG. Translate YAG through waist.",
+      "symbol": "lens"
+    },
+    "aee0b30796a44c01bda10ec8b086d8cf": {
+      "label": "YAG  3 mm",
+      "notes": "P9 equivalent source. Example values only. Waist at 1.5 mm depth. No nonlinear spectrum prediction.",
+      "symbol": "crystal",
+      "schematic_angle_deg": 0.64
+    },
+    "867a623890e944aa822c95f8d6c19c18": {
+      "label": "L2  f=100",
+      "notes": "Collect WLC. AR 1050-1350 nm. Trim collimation after setting Z1.",
+      "symbol": "lens"
+    },
+    "fd33f806b9ec4d1abeb75602f80132d3": {
+      "label": "S2",
+      "notes": "Relay continuum into LP. Broadband coating must tolerate residual pump.",
+      "symbol": "mirror",
+      "schematic_angle_deg": -90.0
+    },
+    "8710b32d21524b1fb313cfe0b6a53a40": {
+      "label": "LP 1000",
+      "notes": "Ideal long pass. Includes 1000 nm. Seed band after filter 1000–1600 nm.",
+      "symbol": "filter",
+      "schematic_angle_deg": -90.0
+    },
+    "7d4feb2a26454de99b4100143194ed43": {
+      "label": "S3",
+      "notes": "Steer seed onto BBO input. External crossing 6.41 deg.",
+      "symbol": "mirror",
+      "schematic_angle_deg": 94.73
+    },
+    "02cd46c32b7c43e8bc0c1fc5ba888aa2": {
+      "label": "L3  f=250",
+      "notes": "AR 1050-1350 nm. Focus seed at BBO. Match measured beam size.",
+      "symbol": "lens",
+      "schematic_angle_deg": 9.46
+    },
+    "50b9dd4f18884dd496ff7c6cfb298f6b": {
+      "label": "HWP",
+      "notes": "Start fast axis at 45 deg to vertical for horizontal pump. Verify e pump at BBO after folds.",
+      "symbol": "hwp"
+    },
+    "fbfacc25cc3946a7aab27e7d43d13e0f": {
+      "label": "P1",
+      "notes": "Turn pump toward delay roof. Return passes 25.4 mm to the left.",
+      "symbol": "mirror",
+      "schematic_angle_deg": -90.0
+    },
+    "36e16aa4e357473885c929ff7483936f": {
+      "label": "RR",
+      "notes": "On Z2. Input at right, output left, both at 100 mm height. Calibrate zero by pump-seed overlap.",
+      "symbol": "roof_mirror",
+      "schematic_angle_deg": 90.0
+    },
+    "c005babbce3f4294b737c40decd1bfad": {
+      "label": "P2",
+      "notes": "Redirect delay return to L4. Set e polarization in horizontal principal plane.",
+      "symbol": "mirror",
+      "schematic_angle_deg": -180.0
+    },
+    "d44567bd92ef4c3b96e502d1acd21c87": {
+      "label": "L4  f=500",
+      "notes": "Pump lens 450.5 mm before BBO input. Waist downstream. Measure actual spot and trim position.",
+      "symbol": "lens"
+    },
+    "5ef3d6f4b522452196bd54147d1ad4d9": {
+      "label": "BBO  1 mm",
+      "notes": "P9 stops at the BBO entrance. No gain, phase matching.",
+      "symbol": "crystal"
+    },
+    "9d8e4e2b7b8642699c0e1a4ff1c0f742": {
+      "label": "Z1",
+      "notes": "YAG axial scan; positive toward L1.",
+      "symbol": "translation_stage"
+    },
+    "da0ba1f7412f4a38b8ef30c5d8d6a629": {
+      "label": "Z2",
+      "notes": "Delay scan. Positive travel shortens pump path by 2 mm/mm. Range +/-83.4 ps. Manual coarse delay. Midpoint includes an estimated 25.4 mm internal roof path and extra seed glass delay. Compare Paths omits internal paths. Locate actual time zero experimentally.",
+      "symbol": "translation_stage"
+    }
+  },
+  "mirror_mounts": {
+    "bc2cb96c5edc40ceb86b7df503690085": {
+      "maker": "",
+      "number": "",
+      "name": "MirrorMount1inch"
+    },
+    "fd33f806b9ec4d1abeb75602f80132d3": {
+      "maker": "",
+      "number": "",
+      "name": "MirrorMount1inch"
+    },
+    "7d4feb2a26454de99b4100143194ed43": {
+      "maker": "",
+      "number": "",
+      "name": "MirrorMount1inch"
+    },
+    "fbfacc25cc3946a7aab27e7d43d13e0f": {
+      "maker": "",
+      "number": "",
+      "name": "MirrorMount1inch"
+    },
+    "c005babbce3f4294b737c40decd1bfad": {
+      "maker": "",
+      "number": "",
+      "name": "MirrorMount1inch"
+    }
+  },
+  "optic_mounts": {
+    "e192b017410e4e80964b07995e90b57f": {
+      "maker": "",
+      "number": "",
+      "name": "Square Optical Platform 48.6 mm",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.square-platform-486",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "a97dc27919dc4b5884a9d0183d3b56a8": {
+      "maker": "",
+      "number": "",
+      "name": "1-inch Fixed Lens Mount",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.fixed-lens-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "aee0b30796a44c01bda10ec8b086d8cf": {
+      "maker": "",
+      "number": "",
+      "name": "Square Optical Platform 48.6 mm",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.square-platform-486",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "867a623890e944aa822c95f8d6c19c18": {
+      "maker": "",
+      "number": "",
+      "name": "1-inch Fixed Lens Mount",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.fixed-lens-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "8710b32d21524b1fb313cfe0b6a53a40": {
+      "maker": "",
+      "number": "",
+      "name": "1-inch Fixed Lens Mount",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.fixed-lens-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "02cd46c32b7c43e8bc0c1fc5ba888aa2": {
+      "maker": "",
+      "number": "",
+      "name": "1-inch Fixed Lens Mount",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.fixed-lens-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "50b9dd4f18884dd496ff7c6cfb298f6b": {
+      "maker": "",
+      "number": "",
+      "name": "1-inch Rotation Mount",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.rotation-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "36e16aa4e357473885c929ff7483936f": {
+      "maker": "",
+      "number": "",
+      "name": "Square Optical Platform 48.6 mm",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.square-platform-486",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "d44567bd92ef4c3b96e502d1acd21c87": {
+      "maker": "",
+      "number": "",
+      "name": "1-inch Fixed Lens Mount",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.fixed-lens-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "5ef3d6f4b522452196bd54147d1ad4d9": {
+      "maker": "",
+      "number": "",
+      "name": "Square Optical Platform 48.6 mm",
+      "model_reference": {
+        "part_id": "opticraftstudio.defaults.square-platform-486",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    }
+  },
+  "purchase_parts": {
+    "14d75b99813f4791811fec21975d8c99": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "800 nm | 50 fs FWHM | 1 kHz | 3 mm diameter (1/e^2) | linear V"
+      }
+    },
+    "e192b017410e4e80964b07995e90b57f": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "800 nm | T:R 95:5 for s | 15 mm cube | AR 760-840 nm"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "48.6 mm support; clamp to post"
+      }
+    },
+    "1a18db63c88745aea4d43c53a92104b4": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Variable 0.5-10 mm | 800 nm | start 3 mm"
+      }
+    },
+    "bc2cb96c5edc40ceb86b7df503690085": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "D25.4 mm | HR >99% 760-840 nm | low GDD | AOI 45 deg"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "1 inch kinematic, two axes, fine pitch"
+      }
+    },
+    "a97dc27919dc4b5884a9d0183d3b56a8": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "PCX fused silica | D25.4 mm | EFL 100 mm at 800 nm | AR 800 nm"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "1 inch fixed cell, longitudinal trim"
+      }
+    },
+    "aee0b30796a44c01bda10ec8b086d8cf": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Undoped YAG | 10 x 10 x 3 mm | (111) | uncoated, polished both faces"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "48.6 mm support; 2-axis fine tilt for BBO, XYZ trim for YAG"
+      }
+    },
+    "867a623890e944aa822c95f8d6c19c18": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "PCX fused silica | D25.4 mm | EFL 100 mm at 1200 nm | AR 1200 nm"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "1 inch fixed cell, longitudinal trim"
+      }
+    },
+    "fd33f806b9ec4d1abeb75602f80132d3": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "D25.4 mm | HR >99% 1050-1350 nm | low GDD | AOI 45 deg"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "1 inch kinematic, two axes, fine pitch"
+      }
+    },
+    "8710b32d21524b1fb313cfe0b6a53a40": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "D25.4 x 3 mm | cut-on 1000 nm | OD4 at 800 nm | T>90% 1100-1350 nm"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "48.6 mm support; clamp to post"
+      }
+    },
+    "7d4feb2a26454de99b4100143194ed43": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "D25.4 mm | HR >99% 1050-1350 nm | low GDD | AOI 48.21 deg"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "1 inch kinematic, two axes, fine pitch"
+      }
+    },
+    "02cd46c32b7c43e8bc0c1fc5ba888aa2": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "PCX fused silica | D25.4 mm | EFL 250 mm at 1200 nm | AR 1200 nm"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "1 inch fixed cell, longitudinal trim"
+      }
+    },
+    "50b9dd4f18884dd496ff7c6cfb298f6b": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Zero order | 800 nm | D25.4 mm | CA >=10 mm | axis 45 deg to V | AR 760-840 nm"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "1 inch indexed rotation, 360 deg"
+      }
+    },
+    "fbfacc25cc3946a7aab27e7d43d13e0f": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "D25.4 mm | HR >99% 760-840 nm | low GDD | AOI 45 deg"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "1 inch kinematic, two axes, fine pitch"
+      }
+    },
+    "36e16aa4e357473885c929ff7483936f": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Hollow roof | 90 deg | HR 760-840 nm at 45 deg | 25.4 mm beam offset"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "48.6 mm support; clamp to post"
+      }
+    },
+    "c005babbce3f4294b737c40decd1bfad": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "D25.4 mm | HR >99% 760-840 nm | low GDD | AOI 45 deg"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "1 inch kinematic, two axes, fine pitch"
+      }
+    },
+    "d44567bd92ef4c3b96e502d1acd21c87": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "PCX fused silica | D25.4 mm | EFL 500 mm at 800 nm | AR 800 nm"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "1 inch fixed cell, longitudinal trim"
+      }
+    },
+    "5ef3d6f4b522452196bd54147d1ad4d9": {
+      "optic": {
+        "maker": "",
+        "number": "",
+        "specifications": "Beta-BBO | Type I e > o + o | 10 x 10 x 1 mm | theta 25.2 deg, phi 90 deg | AR 800 / 1200 nm; transmit 2400 nm"
+      },
+      "mount": {
+        "maker": "",
+        "number": "",
+        "specifications": "48.6 mm support; 2-axis fine tilt for BBO, XYZ trim for YAG"
+      }
+    },
+    "9d8e4e2b7b8642699c0e1a4ff1c0f742": {
+      "optic": {
+        "maker": "Thorlabs",
+        "number": "XR25P/M",
+        "specifications": "XR25P/M Left-Handed | 25 mm travel | CAD zero at center | deck 23 mm"
+      }
+    },
+    "da0ba1f7412f4a38b8ef30c5d8d6a629": {
+      "optic": {
+        "maker": "Thorlabs",
+        "number": "XR25P/M",
+        "specifications": "XR25P/M Left-Handed | 25 mm travel | CAD zero at center | deck 23 mm"
+      }
+    }
+  },
+  "model_references": {
+    "14d75b99813f4791811fec21975d8c99": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.diode-laser-source",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "e192b017410e4e80964b07995e90b57f": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.beam-splitter-cube-15mm",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "1a18db63c88745aea4d43c53a92104b4": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.iris-25mm",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "bc2cb96c5edc40ceb86b7df503690085": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      },
+      "mount": {
+        "part_id": "opticraftstudio.defaults.mirror-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "a97dc27919dc4b5884a9d0183d3b56a8": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.plano-convex-lens-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "aee0b30796a44c01bda10ec8b086d8cf": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.optical-crystal-10mm",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "867a623890e944aa822c95f8d6c19c18": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.plano-convex-lens-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "fd33f806b9ec4d1abeb75602f80132d3": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      },
+      "mount": {
+        "part_id": "opticraftstudio.defaults.mirror-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "8710b32d21524b1fb313cfe0b6a53a40": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.filter",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "7d4feb2a26454de99b4100143194ed43": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      },
+      "mount": {
+        "part_id": "opticraftstudio.defaults.mirror-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "02cd46c32b7c43e8bc0c1fc5ba888aa2": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.plano-convex-lens-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "50b9dd4f18884dd496ff7c6cfb298f6b": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.half-wave-plate-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "fbfacc25cc3946a7aab27e7d43d13e0f": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      },
+      "mount": {
+        "part_id": "opticraftstudio.defaults.mirror-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "36e16aa4e357473885c929ff7483936f": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.roof-mirror",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "c005babbce3f4294b737c40decd1bfad": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.mirror-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      },
+      "mount": {
+        "part_id": "opticraftstudio.defaults.mirror-mount-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "d44567bd92ef4c3b96e502d1acd21c87": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.plano-convex-lens-1inch",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "5ef3d6f4b522452196bd54147d1ad4d9": {
+      "model": {
+        "part_id": "opticraftstudio.defaults.optical-crystal-10mm",
+        "pack_id": "opticraftstudio.defaults"
+      }
+    },
+    "9d8e4e2b7b8642699c0e1a4ff1c0f742": {
+      "model": {
+        "part_id": "thorlabs.xr25p-m-left",
+        "pack_id": "opticraftstudio.thorlabs-models"
+      }
+    },
+    "da0ba1f7412f4a38b8ef30c5d8d6a629": {
+      "model": {
+        "part_id": "thorlabs.xr25p-m-left",
+        "pack_id": "opticraftstudio.thorlabs-models"
+      }
+    }
+  },
+  "layout": {
+    "width_mm": 1200,
+    "height_mm": 500,
+    "beam_height_mm": 100,
+    "hole_grid": {
+      "pitch_mm": 25.0,
+      "origin_x_mm": 0.0,
+      "origin_y_mm": 0.0,
+      "edge_margin_mm": 0.0
+    },
+    "placements": {
+      "14d75b99813f4791811fec21975d8c99": {
+        "x_mm": 90,
+        "y_mm": 200,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "e192b017410e4e80964b07995e90b57f": {
+        "x_mm": 150,
+        "y_mm": 200,
+        "yaw_deg": 0.0,
+        "reference": "optical"
+      },
+      "1a18db63c88745aea4d43c53a92104b4": {
+        "x_mm": 150,
+        "y_mm": 299.47,
+        "yaw_deg": 90,
+        "reference": "optical"
+      },
+      "bc2cb96c5edc40ceb86b7df503690085": {
+        "x_mm": 150,
+        "y_mm": 425,
+        "yaw_deg": -45.0,
+        "reference": "optical"
+      },
+      "a97dc27919dc4b5884a9d0183d3b56a8": {
+        "x_mm": 224.5,
+        "y_mm": 425,
+        "yaw_deg": 0.0,
+        "reference": "optical"
+      },
+      "aee0b30796a44c01bda10ec8b086d8cf": {
+        "x_mm": 325,
+        "y_mm": 425,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "867a623890e944aa822c95f8d6c19c18": {
+        "x_mm": 424.5,
+        "y_mm": 425,
+        "yaw_deg": 0.0,
+        "reference": "optical"
+      },
+      "fd33f806b9ec4d1abeb75602f80132d3": {
+        "x_mm": 475,
+        "y_mm": 425,
+        "yaw_deg": -135.0,
+        "reference": "optical"
+      },
+      "8710b32d21524b1fb313cfe0b6a53a40": {
+        "x_mm": 475,
+        "y_mm": 376.5,
+        "yaw_deg": -90,
+        "reference": "optical"
+      },
+      "7d4feb2a26454de99b4100143194ed43": {
+        "x_mm": 475,
+        "y_mm": 317.13483146067415,
+        "yaw_deg": 41.79,
+        "reference": "optical"
+      },
+      "02cd46c32b7c43e8bc0c1fc5ba888aa2": {
+        "x_mm": 601.5632969707508,
+        "y_mm": 302.91423629542123,
+        "yaw_deg": -6.41,
+        "reference": "optical"
+      },
+      "50b9dd4f18884dd496ff7c6cfb298f6b": {
+        "x_mm": 221.2,
+        "y_mm": 200,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "fbfacc25cc3946a7aab27e7d43d13e0f": {
+        "x_mm": 325.4,
+        "y_mm": 200,
+        "yaw_deg": -135.0,
+        "reference": "optical"
+      },
+      "36e16aa4e357473885c929ff7483936f": {
+        "x_mm": 325.4,
+        "y_mm": 92.56,
+        "yaw_deg": -90,
+        "reference": "optical"
+      },
+      "c005babbce3f4294b737c40decd1bfad": {
+        "x_mm": 300,
+        "y_mm": 275,
+        "yaw_deg": -45.0,
+        "reference": "optical"
+      },
+      "d44567bd92ef4c3b96e502d1acd21c87": {
+        "x_mm": 399.5,
+        "y_mm": 275,
+        "yaw_deg": 0.0,
+        "reference": "optical"
+      },
+      "5ef3d6f4b522452196bd54147d1ad4d9": {
+        "x_mm": 855,
+        "y_mm": 275,
+        "yaw_deg": 0,
+        "reference": "optical"
+      },
+      "9d8e4e2b7b8642699c0e1a4ff1c0f742": {
+        "x_mm": 325,
+        "y_mm": 425,
+        "yaw_deg": 180,
+        "reference": "mount"
+      },
+      "da0ba1f7412f4a38b8ef30c5d8d6a629": {
+        "x_mm": 312.7,
+        "y_mm": 90.56,
+        "yaw_deg": 90,
+        "reference": "mount"
+      }
+    },
+    "stage_payloads": {
+      "9d8e4e2b7b8642699c0e1a4ff1c0f742": [
+        "aee0b30796a44c01bda10ec8b086d8cf"
+      ],
+      "da0ba1f7412f4a38b8ef30c5d8d6a629": [
+        "36e16aa4e357473885c929ff7483936f"
+      ]
+    },
+    "auto_align_components": [
+      "a97dc27919dc4b5884a9d0183d3b56a8"
+    ]
+  },
+  "measurements": [],
+  "beam_paths": [
+    {
+      "id": "a9b32e18205b4c1f8cc979e511fda6b0",
+      "name": "01 Pump | BS to BBO",
+      "component_ids": [
+        "e192b017410e4e80964b07995e90b57f",
+        "50b9dd4f18884dd496ff7c6cfb298f6b",
+        "fbfacc25cc3946a7aab27e7d43d13e0f",
+        "36e16aa4e357473885c929ff7483936f",
+        "c005babbce3f4294b737c40decd1bfad",
+        "d44567bd92ef4c3b96e502d1acd21c87",
+        "5ef3d6f4b522452196bd54147d1ad4d9"
+      ]
+    },
+    {
+      "id": "f53b65b0c73a4ac2b826c8e4cce9cb82",
+      "name": "02 Seed | BS to BBO",
+      "component_ids": [
+        "e192b017410e4e80964b07995e90b57f",
+        "1a18db63c88745aea4d43c53a92104b4",
+        "bc2cb96c5edc40ceb86b7df503690085",
+        "a97dc27919dc4b5884a9d0183d3b56a8",
+        "aee0b30796a44c01bda10ec8b086d8cf",
+        "867a623890e944aa822c95f8d6c19c18",
+        "fd33f806b9ec4d1abeb75602f80132d3",
+        "8710b32d21524b1fb313cfe0b6a53a40",
+        "7d4feb2a26454de99b4100143194ed43",
+        "02cd46c32b7c43e8bc0c1fc5ba888aa2",
+        "5ef3d6f4b522452196bd54147d1ad4d9"
+      ]
+    },
+    {
+      "id": "a925a9ff358b49448965b719a6d30897",
+      "name": "00 Input",
+      "component_ids": [
+        "14d75b99813f4791811fec21975d8c99",
+        "e192b017410e4e80964b07995e90b57f"
+      ]
+    }
+  ],
+  "beam_path_reference": "a9b32e18205b4c1f8cc979e511fda6b0",
+  "dlc_requirements": [
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.diode-laser-source"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.beam-splitter-cube-15mm"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.square-platform-486"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.iris-25mm"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.mirror-1inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.mirror-mount-1inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.plano-convex-lens-1inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.fixed-lens-mount-1inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.optical-crystal-10mm"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.filter"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.half-wave-plate-1inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.rotation-mount-1inch"
+    },
+    {
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
+      "part_id": "opticraftstudio.defaults.roof-mirror"
+    },
+    {
+      "pack_id": "opticraftstudio.thorlabs-models",
+      "publisher": "ThorlabsModels",
+      "part_id": "thorlabs.xr25p-m-left"
+    }
+  ]
+}

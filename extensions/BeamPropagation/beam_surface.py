@@ -22,9 +22,10 @@ def rings(span, start, end, scale, stations, count=40):
             + widths[:,1,None,None]*np.sin(angles)[None,:,None]*sagittal)
 
 
-def draw(scene, project, factor):
+def draw(scene, project, factor, samples=None):
     import numpy as np
     import pyvista as pv
+    from scene3d_effects import spectrum_rgb
     lines, points = {}, {}
     for key, visual in scene.beams.items():
         edge = visual.beam
@@ -41,7 +42,7 @@ def draw(scene, project, factor):
         if (part.beam_parameters or {}).get("shared_focus") and key in scene.geometries:
             x,y,z = scene.beam_contact(key,"reference")
             planes[key] = x,-y,scene.placements[key].yaw_deg
-    routes, issues = propagate(project,lines,planes=planes)
+    routes, issues = propagate(project,lines,planes=planes,samples=samples)
     def endpoints(span):
         a,b = points[span.edge]
         return (points[span.return_from][1],a) if span.return_from else (a,b)
@@ -66,17 +67,22 @@ def draw(scene, project, factor):
     actors = []
     for span in sections.values():
         a,b = endpoints(span)
-        samples = set(np.linspace(0.,span.length,65))
+        stations = set(np.linspace(0.,span.length,65))
         for q in (span.q,span.sagittal):
-            samples.update(x for i in (-2,-1,0,1,2) if 0<(x:=-q.real+i*q.imag)<span.length)
-        data = rings(span,a,b,factor,sorted(samples))
+            stations.update(x for i in (-2,-1,0,1,2) if 0<(x:=-q.real+i*q.imag)<span.length)
+        data = rings(span,a,b,factor,sorted(stations))
         rows,cols,_ = data.shape
         i = np.arange((rows-1)*cols)
         j = i+1-(i%cols==cols-1)*cols
         faces = np.column_stack((np.full_like(i,4),i,j,j+cols,i+cols))
         mesh = pv.PolyData(data.reshape(-1,3),faces.ravel())
         color = beam_style(span.nm)[0]
-        actors.append(scene.plotter.add_mesh(mesh,color=color,opacity=.26,lighting=False,
+        options = dict(color=color)
+        if span.band:
+            fractions = np.repeat(np.array(sorted(stations))/span.length,cols)
+            mesh["spectrum"] = spectrum_rgb(span.band,fractions)
+            options = dict(scalars="spectrum",rgb=True)
+        actors.append(scene.plotter.add_mesh(mesh,**options,opacity=.26,lighting=False,
                       pickable=False,reset_camera=False,render=False))
         for probe in saved_probes(project):
             if span.key != (probe.get("edge"),probe.get("visit")):
@@ -90,6 +96,10 @@ def draw(scene, project, factor):
             actors.append(scene.plotter.add_mesh(loop,color="#008a78",line_width=2,
                           lighting=False,pickable=False,reset_camera=False,render=False))
     note = f"Envelope {factor}×"
+    if samples:
+        values = dict.fromkeys(s.nm for r in routes for s in r.spans if s.band)
+        if values:
+            note += " · " + ", ".join(f"{nm:g} nm" for nm in values)
     if slopes:
         note += f" · XY profile · {next(iter(slopes.values()))}"
         if len(slopes)>1:
@@ -98,6 +108,4 @@ def draw(scene, project, factor):
         note += " · Check lens height: " + ", ".join(sorted(lens_offsets))
     if issues:
         note += f" · Profile issues: {len(issues)}"
-    actors.append(scene.plotter.add_text(note,position="upper_left",font_size=10,
-                  color="#365977",render=False))
     return actors,note

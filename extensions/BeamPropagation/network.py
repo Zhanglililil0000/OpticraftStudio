@@ -1,10 +1,12 @@
 """Trace directed components from each source. A failure stops only its own subtree."""
 from collections import Counter, defaultdict, deque
 from dataclasses import dataclass, replace
+from .dispersion import optical_value
 from math import sin, cos, radians, isclose, isfinite, remainder
 from schematic_symbols import component_symbol
 from reflectors import RETROREFLECTORS
-from .media import MEDIA, convert, thickness
+from .beam_spectrum import WLG, OPA, band_from, passband, opa_ports, OPA_OUTPUTS
+from .media import MEDIA, convert, thickness, opa_output
 from .gaussian_beam import Span, diameter, number, probes, source_q
 
 SOURCES = {"source", "beam_entry"}
@@ -76,7 +78,7 @@ def shared_hits(project, lines, planes):
             continue
         try:
             radius = number(params.get("aperture"),"clear diameter",True)/2
-            if number(params.get("f"),"focal length",True)<1e-6:
+            if not (part.dispersion or {}).get("f") and number(params.get("f"),"focal length",True)<1e-6:
                 raise ValueError("Focal length is too small.")
         except ValueError as exc:
             issues.append(f"{label}: {exc} Check Shared focus in Properties.")
@@ -110,17 +112,17 @@ def shared_hits(project, lines, planes):
     return hits,issues
 
 
-def propagate(project, lines, overrides=None, planes=None):
+def propagate(project, lines, overrides=None, planes=None, samples=None):
     # The two uncoupled principal planes traverse identical edges and media.
     hits, diagnostics = shared_hits(project, lines, planes or {})
-    routes, issues = trace_axis(project, lines, overrides, 0, hits)
+    routes, issues = trace_axis(project, lines, overrides, 0, hits, samples or {})
     issues = diagnostics + issues
     if not any(component_symbol(p) in CURVED | {"cylindrical_lens"}
                or (p.beam_parameters or {}).get("diameter_s") is not None
                or (p.beam_parameters or {}).get("waist_s") is not None
                for p in project.components.values()):
         return routes, issues
-    other, warnings = trace_axis(project, lines, overrides, 1, hits)
+    other, warnings = trace_axis(project, lines, overrides, 1, hits, samples or {})
     for route, second in zip(routes,other,strict=True):
         route.spans = [replace(t,q_s=s.q) for t,s in zip(route.spans,second.spans,strict=True)]
     return routes, list(dict.fromkeys(issues+warnings))
@@ -165,7 +167,7 @@ def pass_exits(kind, arrival, inputs, outputs, lines):
     raise ValueError("ambiguous inputs. Separate the beams before continuing.")
 
 
-def trace_axis(project, lines, overrides, axis, hits):
+def trace_axis(project, lines, overrides, axis, hits, samples, replay=None):
     incoming, outgoing = defaultdict(list), defaultdict(list)
     for edge in project.beams.values():
         incoming[edge.target].append(edge)
@@ -186,6 +188,13 @@ def trace_axis(project, lines, overrides, axis, hits):
         try:
             if params.get("conflict"):
                 raise ValueError("conflicting legacy values")
+            band = band_from(params)
+            if band:
+                nm = samples.get(k,band.ref)
+                if not band.contains(nm):
+                    raise ValueError(f"Select a wavelength in {band.limits}.")
+                params = dict(params,nm=nm)
+                label += ' · ' + band.caption(nm)
             t = source_q(params)
             s = source_q(dict(params, diameter=params.get("diameter_s",params.get("diameter")),
                               waist_mm=params.get("waist_s",params.get("waist_mm",0))))
@@ -196,10 +205,55 @@ def trace_axis(project, lines, overrides, axis, hits):
         queue.append((k, params["nm"], q, [], label))
 
     waiting = defaultdict(list)
+    # A replacement wavelength needs its own upstream q, including dispersion.
+    # Reuse matching arrivals across branches. Replay never triggers another replay.
+    cache = {}
 
-    def launch(edge, nm, q, path, branch):
+    def launch(edge, nm, q, path, branch, output_band=None):
         line = lines[edge.id]
         src, dst = parts[edge.source], parts[edge.target]
+        kind = component_symbol(src)
+        band = path[-1].band if path else None
+        if kind in SOURCES:
+            band = band_from(src.beam_parameters or {})
+            if band:
+                band = replace(band,origin=edge.source)
+        elif kind=="filter":
+            cfg = src.beam_parameters or {}
+            if replay is not None:
+                replay[path[-1].edge] = (nm,q,path,branch)
+            band = passband(cfg,band)
+            auto = band and not band.contains(nm) and band.origin not in samples and replay is None
+            if auto:
+                selected = band.default_nm
+                seed = band.paired(selected)
+                key = (band.origin,seed)
+                if key not in cache:
+                    arrivals = {}
+                    _,errors = trace_axis(project,lines,overrides,axis,hits,
+                                          {**samples,band.origin:seed},arrivals)
+                    cache[key] = arrivals,errors
+                arrivals,errors = cache[key]
+                arrival = arrivals.get(path[-1].edge)
+                if not arrival or not isclose(arrival[0],selected,abs_tol=1e-6):
+                    reason = next((msg for msg in errors if "dispersion range" in msg),"Check upstream optics.")
+                    raise ValueError(f"Cannot trace {selected:g} nm. {reason}")
+                nm,q,path,branch = arrival
+            if not band or not band.contains(nm):
+                passband(cfg,band,nm)
+            if band:
+                branch += f" / {src.display_label} {band.limits}"
+                if auto:
+                    branch += f" (auto {nm:g} nm)"
+        elif kind in MEDIA and (src.beam_parameters or {}).get("process"):
+            if src.beam_parameters["process"]==OPA:
+                band = output_band
+            elif src.beam_parameters["process"]==WLG:
+                band = replace(band_from(src.beam_parameters,wlg=True),origin=edge.source)
+                if path[-1].visit==3:
+                    path = path[:-1]+[replace(path[-1],band=band)]
+            elif path[-1].visit!=4:
+                band = None
         left = thickness(src)/2 if component_symbol(src) in MEDIA else 0
         right = thickness(dst)/2 if component_symbol(dst) in MEDIA else 0
         length = line.length()-left-right
@@ -218,10 +272,10 @@ def trace_axis(project, lines, overrides, axis, hits):
             first = position-left
             if min(first,length-first)<=1e-6:
                 raise ValueError("Move the shared lens outside the medium.")
-            f = number((overrides or {}).get(lens_id,cfg["f"]),"shared focal length")
+            f = number(overrides[lens_id] if overrides and lens_id in overrides else optical_value(lens,"f",nm),"shared focal length",True)
             if abs(f)<1e-6:
                 raise ValueError("Set a nonzero shared focal length.")
-            path = path+[Span(edge.id,6,first,start,q,nm,1,left,lens_id=lens_id)]
+            path = path+[Span(edge.id,6,first,start,q,nm,1,left,lens_id=lens_id,band=band)]
             q += first
             if 2*height+diameter(q,nm)>float(cfg["aperture"]):
                 issues.append(f"{lens.display_label} ({src.display_label}): beam exceeds clear Ø. Profile ignores clipping.")
@@ -229,7 +283,7 @@ def trace_axis(project, lines, overrides, axis, hits):
             length -= first
             start += first
             left = position
-        span = Span(edge.id,1,length,start,q,nm,1,left,lens_id=lens_id)
+        span = Span(edge.id,1,length,start,q,nm,1,left,lens_id=lens_id,band=band)
         visited.add(edge.id)
         queue.append((edge.target,nm,q+length,path+[span],branch))
 
@@ -239,6 +293,29 @@ def trace_axis(project, lines, overrides, axis, hits):
         label = part.display_label
         kind = component_symbol(part)
         edges = outgoing[k]
+        opa = kind in MEDIA and (part.beam_parameters or {}).get("process")==OPA
+        if opa:
+            try:
+                ports = opa_ports(part,incoming[k],edges)
+            except ValueError as exc:
+                message = f"{label}: {exc}"
+                if message not in issues:
+                    issues.append(message)
+                routes.append(Route(f"{name} → {label} input",nm,path))
+                continue
+            # Residual pump transmission is independent of seed availability.
+            if path[-1].edge==ports["pump"]:
+                edge = project.beams[ports["residual"]]
+                try:
+                    if edge.id in visited or any(project.beams[s.edge].source==edge.target for s in path):
+                        raise ValueError("Break the conversion loop.")
+                    if edge.id not in lines or component_symbol(parts[edge.target]) in SOURCES:
+                        raise ValueError("Connect a placed output optic.")
+                    out,exit_q,history,branch,band = opa_output(part,[(nm,q,path,name),None],"residual",edge)
+                    launch(edge,out,exit_q,history,branch,band)
+                except ValueError as exc:
+                    issues.append(f"{label} → {parts[edge.target].display_label}: {exc}")
+            edges = [edge for edge in edges if edge.id!=ports["residual"]]
         if kind in MEDIA and edges:
             waiting[k].append((nm,q,path,name))
             if len(waiting[k]) < len(incoming[k]):
@@ -247,7 +324,11 @@ def trace_axis(project, lines, overrides, axis, hits):
             if (part.beam_parameters or {}).get("process")==5:
                 parents.sort(key=lambda item: (parts[project.beams[item[2][-1].edge].source].display_label,
                                                item[2][-1].edge))
-            represented = set()
+            if opa:
+                by_id = {p[2][-1].edge:p for p in parents}
+                parents = [by_id[ports[role]] for role in ("pump","seed")]
+                roles = {ports[role]:role for role in OPA_OUTPUTS}
+            represented = {ports["pump"]} if opa and ports["residual"] in visited else set()
             extra = {}
             for edge in edges:
                 try:
@@ -256,7 +337,13 @@ def trace_axis(project, lines, overrides, axis, hits):
                         raise ValueError("Break the conversion loop.")
                     if edge.id not in lines or component_symbol(parts[edge.target]) in SOURCES:
                         raise ValueError("Connect a placed output optic.")
-                    out, exit_q, history, branch, other_inputs = convert(part,parents,edge)
+                    if opa:
+                        role = roles[edge.id]
+                        out,exit_q,history,branch,band = opa_output(part,parents,role,edge)
+                        launch(edge,out,exit_q,history,branch,band)
+                        represented.add(ports["seed"])
+                        continue
+                    out, exit_q, history, branch, other_inputs = convert(part,parents,edge,samples.get(k))
                     launch(edge,out,exit_q,history,branch)
                     for other in other_inputs:
                         extra[other[2][-1].edge] = other
@@ -287,7 +374,7 @@ def trace_axis(project, lines, overrides, axis, hits):
         elif kind in ("lens","cylindrical_lens") and path:
             params = part.beam_parameters or {}
             try:
-                f = number((overrides or {}).get(k, params.get("f")), "focal length")
+                f = number(overrides[k] if overrides and k in overrides else optical_value(part,"f",nm), "focal length")
                 if abs(f)<1e-6 or params.get("conflict"):
                     raise ValueError
                 aperture = params.get("aperture")
@@ -295,8 +382,8 @@ def trace_axis(project, lines, overrides, axis, hits):
                     issues.append(f"{label}: beam exceeds clear Ø. Profile ignores clipping.")
                 if kind == "lens" or axis == params.get("cylinder_axis",0):
                     q = 1 / (1/q - 1/f)
-            except ValueError:
-                reason = "set a nonzero focal length in Properties."
+            except ValueError as exc:
+                reason = str(exc) or "set a nonzero focal length in Properties."
         if reason:
             issues.append(f"{label}: {reason}")
         exits = {}
@@ -316,14 +403,19 @@ def trace_axis(project, lines, overrides, axis, hits):
             line = lines.get(edge.id)
             port = exits[edge.id]
             message = None
+            expected = nm
+            if path and path[-1].band:
+                expected = path[-1].band.ref
+            elif kind in SOURCES:
+                expected = (part.beam_parameters or {}).get("nm",nm)
             if edge.id in visited:
                 message = "loop detected. Break the return connection."
             elif line is None or not isfinite(line.length()) or line.length()<1e-6:
                 message = "place both components at distinct Layout positions."
             elif kind in SPLITTERS and (port not in ("reflected","transmitted") or counts[port]>1):
                 message = "check Source Exit and alignment. Use one straight and one 90° output."
-            elif edge.wavelength_nm and not isclose(nm,edge.wavelength_nm,abs_tol=1e-6):
-                message = f"beam is {edge.wavelength_nm:g} nm. Set {nm:g} nm or leave it blank."
+            elif edge.wavelength_nm and not isclose(expected,edge.wavelength_nm,abs_tol=1e-6):
+                message = f"beam is {edge.wavelength_nm:g} nm. Set {expected:g} nm or leave it blank."
                 if component_symbol(target) in MEDIA:
                     message += " Set the generated wavelength on the crystal output."
             elif component_symbol(target) in SOURCES:
@@ -360,7 +452,7 @@ def trace_axis(project, lines, overrides, axis, hits):
                     if not isfinite(length) or length < 1e-6:
                         raise ValueError("use separate input and return ports on the reflector.")
                     internal = Span(edge.id,5,length,previous.start+previous.length,q,nm,
-                                    return_from=previous.edge)
+                                    return_from=previous.edge,band=previous.band)
                     launch(edge,nm,q+length,path+[internal],branch)
                 else:
                     launch(edge,nm,q,path,branch)
@@ -370,8 +462,15 @@ def trace_axis(project, lines, overrides, axis, hits):
         if not advanced and path:
             routes.append(Route(f"{name} → {label}", nm, path))
     for k, parents in waiting.items():
-        issues.append(f"{parts[k].display_label}: missing upstream parent beam. Check each source.")
+        part = parts[k]
+        ports = part.opa_ports if (part.beam_parameters or {}).get("process")==OPA else None
+        missing = ""
+        if ports:
+            missing = "Seed " if parents[0][2][-1].edge==ports["pump"] else "Pump "
+        issues.append(f"{part.display_label}: missing upstream {missing}parent beam. Check each source.")
         for wave,_,spans,title in parents:
+            if ports and ports["residual"] in visited and spans[-1].edge==ports["pump"]:
+                continue
             routes.append(Route(f"{title} → {parts[k].display_label} input",wave,spans))
     reachable = {k for k,v in parts.items() if component_symbol(v) in SOURCES}
     todo = list(reachable)

@@ -11,7 +11,7 @@ from pyvistaqt import QtInteractor
 from PySide6.QtCore import QSignalBlocker, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QMessageBox,
-    QPushButton, QVBoxLayout,
+    QPushButton, QVBoxLayout, QMenu, QToolButton, QWidgetAction,
 )
 
 from cad_assignment_ui import component_cad_status
@@ -206,9 +206,10 @@ class TableScene:
         mesh_cache.clear()
         mesh_cache.update(meshes)
 
+        bands = project.spectral_edges()
         for beam in project.beams.values():
             if beam.source in self.parts and beam.target in self.parts:
-                self.beams[beam.id] = LaserBeam(plotter, beam)
+                self.beams[beam.id] = LaserBeam(plotter, beam, band=bands.get(beam.id))
                 self.incident[beam.source].append(beam.id)
                 self.incident[beam.target].append(beam.id)
                 self.update_beam(beam.id)
@@ -218,8 +219,9 @@ class TableScene:
         for visual in self.beams.values():
             edge = visual.beam
             if edge.source in arrivals and component_symbol(self.components[edge.source]) in RETROREFLECTORS:
-                self.internal_returns[edge.id] = LaserBeam(plotter, edge, internal=True)
+                self.internal_returns[edge.id] = LaserBeam(plotter, edge, internal=True,band=bands.get(edge.id))
                 self.update_beam(edge.id)
+        self.spectrum_labels = tuple(dict.fromkeys(v.band.label for v in self.beams.values() if v.band))
         self.set_presentation(presentation)
 
     def add_table(self):
@@ -557,7 +559,6 @@ class LayoutPreview(QDialog):
             checkbox.toggled.connect(self.change_support_visibility)
         self.scene_controls = (isometric, top, self.focus, self.profile, export,
                                self.breadboard, self.support_rods)
-        self.set_controls_ready(False)
         layout.addLayout(bar)
         self.plotter = make_plotter(self)
         layout.addWidget(self.plotter.interactor, 1)
@@ -565,9 +566,19 @@ class LayoutPreview(QDialog):
         self.summary.setProperty("role", "secondary")
         footer = QHBoxLayout()
         footer.addWidget(self.summary, 1)
+        self.spectrum = QToolButton()
+        self.spectrum.setText("Spectrum")
+        self.spectrum.setToolTip("Show wavelength ranges and reference wavelengths")
+        self.spectrum.setPopupMode(QToolButton.InstantPopup)
+        self.spectrum_menu = QMenu(self.spectrum)
+        self.spectrum.setMenu(self.spectrum_menu)
+        self.spectrum.hide()
+        self.spectrum_labels = ()
+        footer.addWidget(self.spectrum)
         footer.addWidget(self.breadboard)
         footer.addWidget(self.support_rods)
         layout.addLayout(footer)
+        self.set_controls_ready(False)
         self.plotter.add_axes()
 
     def present(self, owner):
@@ -604,7 +615,22 @@ class LayoutPreview(QDialog):
         self.refresh_timer.stop()
         super().hideEvent(event)
 
+    def set_spectrum(self, labels):
+        if self.spectrum_labels == labels:
+            return
+        self.spectrum_labels = labels
+        self.spectrum_menu.clear()
+        for line in labels:
+            label = QLabel(line)
+            label.setTextFormat(Qt.PlainText)
+            label.setContentsMargins(12,5,12,5)
+            row = QWidgetAction(self.spectrum_menu)
+            row.setDefaultWidget(label)
+            self.spectrum_menu.addAction(row)
+        self.spectrum.setVisible(bool(labels))
+
     def set_controls_ready(self, ready):
+        self.spectrum.setEnabled(ready)
         for control in self.scene_controls:
             control.setEnabled(ready)
         self.locate.setEnabled(ready and isinstance(self.focus.currentData(), str))
@@ -638,6 +664,7 @@ class LayoutPreview(QDialog):
         if self.scene.height_issues:
             summary += f"  ·  Height checks: {len(self.scene.height_issues)}"
         self.summary.setText(summary)
+        self.set_spectrum(self.scene.spectrum_labels)
         self.scene_dirty = False
         self.rebuild_requested = False
         self.reset_view = False

@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from asset_library import aligned_top_view, svg_renderer
-from beam_ui import beam_style
+from beam_ui import beam_style, spectral_brush
 from feature_loader import EmptyOverlay
 from catalog_ui import USER_DATA
 from hole_grid import GRID_TOLERANCE_MM, nearest_axis_position
@@ -211,15 +211,22 @@ class BoardBeam(QGraphicsLineItem):
         self.arrow.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
         self.arrow.setPen(NO_PEN)
         self.arrow_fraction = 0.56
+        self.band = None
 
-    def update_beam(self, beam, line):
+    def update_beam(self, beam, line, band=None):
+        self.band = band
         color, style = beam_style(beam.wavelength_nm)
         self.setPen(stroke(color, 2, style))
         self.arrow.setBrush(QColor(color))
-        self.setToolTip(beam.label or "Beam (wavelength unspecified)")
+        self.setToolTip(band.label if band else beam.label or "Beam (wavelength unspecified)")
         self.move_ends(line)
 
     def move_ends(self, line):
+        if self.band:
+            pen = stroke("#285f78",3,Qt.PenStyle.SolidLine)
+            pen.setBrush(spectral_brush(self.band,line.p1(),line.p2()))
+            self.setPen(pen)
+            self.arrow.setBrush(QColor("#285f78"))
         if self.line() != line:
             self.setLine(line)
             self.arrow.setPos(line.pointAt(self.arrow_fraction))
@@ -720,6 +727,7 @@ class BoardView(QGraphicsView):
                         f"{position}")
 
     def sync_beams(self):
+        bands = self.project.spectral_edges()
         placements = self.project.placements
         shown = {key: beam for key, beam in self.project.beams.items()
                  if beam.source in placements and beam.target in placements}
@@ -733,7 +741,7 @@ class BoardView(QGraphicsView):
                 self.length_labels[key] = label = BoardText(pixels=10, bold=False, color="#53616a")
                 self.scene().addItem(item)
                 self.scene().addItem(label)
-            self.beam_items[key].update_beam(beam, self.beam_line(beam))
+            self.beam_items[key].update_beam(beam, self.beam_line(beam),bands.get(key))
             for part_id in (beam.source, beam.target):
                 self.incident.setdefault(part_id, []).append(key)
 
@@ -1027,6 +1035,8 @@ class BoardView(QGraphicsView):
         else:
             self.set_selection(key)
         pivot = self.part_items[key].mapToScene(self.local_pivot(key))
+        if any(self.project.movement_lock(k) for k in self.selected_ids):
+            return
         self.drag = PartDrag(key, position, pivot, self.selected_placements())
 
     def mouseDoubleClickEvent(self, event):
@@ -1252,6 +1262,10 @@ class BoardView(QGraphicsView):
               and self.selected_id in self.project.placements):
             directions = {Qt.Key.Key_Left: (-1, 0), Qt.Key.Key_Right: (1, 0),
                           Qt.Key.Key_Up: (0, -1), Qt.Key.Key_Down: (0, 1)}
+            if (key in directions or key in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace, Qt.Key.Key_R)) and any(
+                    self.project.movement_lock(k) for k in self.selected_ids):
+                event.accept()
+                return
             if key in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
                 self.unplaceRequested.emit()
             elif key == Qt.Key.Key_R and len(self.selected_ids) == 1:

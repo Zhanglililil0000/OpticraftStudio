@@ -5,7 +5,7 @@ from PySide6.QtGui import QUndoCommand
 
 class LayoutEdit(QUndoCommand):
     def __init__(self, project, description, placements, selection, changed, *, table=None,
-                 dimensions=None, auto_aim=None, stage_payloads=None):
+                 dimensions=None, auto_aim=None, stage_payloads=None, locks=None):
         super().__init__(description)
         self.project = project
         self.before = {key: project.placements.get(key) for key in placements}
@@ -19,19 +19,23 @@ class LayoutEdit(QUndoCommand):
         self.after_auto_aim = auto_aim.copy() if auto_aim is not None else None
         self.before_stage_payloads = project.stage_payloads.copy() if stage_payloads is not None else None
         self.after_stage_payloads = stage_payloads.copy() if stage_payloads is not None else None
+        self.before_locks = project.position_locks.copy() if locks is not None else None
+        self.after_locks = locks.copy() if locks is not None else None
         self.selection = selection
         self.changed = changed
 
     def undo(self):
         self.apply(self.before, self.before_table, self.before_dimensions, self.before_auto_aim,
-                   self.before_stage_payloads)
+                   self.before_stage_payloads, self.before_locks)
 
     def redo(self):
         self.apply(self.after, self.after_table, self.after_dimensions, self.after_auto_aim,
-                   self.after_stage_payloads)
+                   self.after_stage_payloads, self.after_locks)
 
-    def apply(self, poses, table, dimensions, auto_aim, stage_payloads):
+    def apply(self, poses, table, dimensions, auto_aim, stage_payloads, locks):
         project = self.project
+        if locks is not None:
+            project.position_locks = locks.copy()
         placements = project.placements
         rebuild = (table is not None or stage_payloads is not None
                    or any((key in placements) != (pose is not None) for key, pose in poses.items()))

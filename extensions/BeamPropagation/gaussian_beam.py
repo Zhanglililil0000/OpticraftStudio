@@ -1,7 +1,8 @@
 """Circular paraxial beam in air. All lengths except wavelength_nm are mm."""
 
 from dataclasses import dataclass
-from math import hypot, isfinite, pi, sqrt
+from .beam_spectrum import Band
+from math import isclose, hypot, isfinite, pi, sqrt
 
 
 
@@ -39,6 +40,7 @@ class Span:
     q_s: complex | None = None
     return_from: str = ""
     lens_id: str = ""
+    band: Band | None = None
 
     @property
     def sagittal(self):
@@ -63,6 +65,10 @@ class Span:
         return diameter(self.q+x,self.nm/self.n)
 
     def offset(self, probe):
+        if "nm" in probe and not isclose(probe["nm"],self.nm):
+            if not self.band or not self.band.contains(probe["nm"]):
+                raise ValueError(f"{probe['nm']:g} nm outside the current band.")
+            raise ValueError(f"Select {probe['nm']:g} nm to view this probe.")
         if probe.get("anchor") == "end":
             return self.length
         x = number(probe.get("mm"), "probe distance")
@@ -80,9 +86,10 @@ def locate(spans, probe):
 
 def reading(span, x, nm):
     nm = span.nm or nm
+    wavelength = span.band.caption(nm) if span.band else f'{nm:g} nm'
     medium = "Air" if span.visit in (1,5,6) else f"Medium n = {span.n:g}"
     if span.split:
-        lines = [f"{nm:g} nm   ·   {medium}   ·   s = {span.start+x:.4f} mm   ·   Ø 1/e²"]
+        lines = [f"{wavelength}   ·   {medium}   ·   s = {span.start+x:.4f} mm   ·   Ø 1/e²"]
         for axis, initial in (("T", span.q), ("S", span.sagittal)):
             q = initial+x
             r = "∞" if abs(q.real)<1e-6 else f"{abs(q)**2/q.real:+.5g} mm"
@@ -95,7 +102,7 @@ def reading(span, x, nm):
     curvature = "∞" if abs(q.real) < 1e-9 else f"{abs(q)**2 / q.real:+.4g} mm"
     state = "Waist" if abs(q.real) < 1e-9 else "Converging" if q.real < 0 else "Diverging"
     distance = "0" if state == "Waist" else f"{-q.real:+.5g}"
-    return (f"{nm:g} nm   ·   {medium}   ·   {state}   ·   s = {span.start+x:.4f} mm\n"
+    return (f"{wavelength}   ·   {medium}   ·   {state}   ·   s = {span.start+x:.4f} mm\n"
             f"Ø 1/e² (T = S)   {diameter(q, nm/span.n)*1000:.3f} µm   ·   R = {curvature}\n"
             f"Waist Ø {diameter(complex(0, q.imag), nm/span.n)*1000:.3f} µm   ·   "
             f"zR {q.imag:.5g} mm\nDistance to waist {distance} mm (free propagation)")

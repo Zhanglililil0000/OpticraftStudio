@@ -100,7 +100,6 @@ class FocusPosition(QWidget):
     def __init__(self, workspace):
         super().__init__()
         self.workspace = workspace
-        self.plugin = None
         self.key = None
         self.refs = []
         box = QVBoxLayout(self)
@@ -120,22 +119,27 @@ class FocusPosition(QWidget):
         row.addWidget(self.distance,1)
         row.addWidget(self.apply)
         box.addLayout(row)
-        self.axis = QComboBox()
-        self.axis.addItems(["T","S"])
-        self.axis.setToolTip("Principal plane to collimate for astigmatic optics.")
-        self.collimate = QPushButton("Collimate")
-        self.collimate.setToolTip("Move along the incoming ray for a flat output wavefront. Uses the larger waist solution.")
-        row = QHBoxLayout()
-        row.addWidget(self.axis)
-        row.addWidget(self.collimate,1)
-        box.addLayout(row)
+        self.samples = {}
+        self.controls = None
+        self.extension_layout = QVBoxLayout()
+        box.addLayout(self.extension_layout)
         self.note = QLabel()
         self.note.setWordWrap(True)
         self.note.setTextFormat(Qt.PlainText)
         box.addWidget(self.note)
         self.reference.currentIndexChanged.connect(self.select)
         self.apply.clicked.connect(self.set_distance)
-        self.collimate.clicked.connect(self.align)
+
+    def set_feature(self, plugin):
+        if self.controls and not plugin:
+            self.extension_layout.removeWidget(self.controls)
+            self.controls.hide()
+            self.controls.setParent(None)
+            self.controls.deleteLater()
+            self.controls = None
+        elif plugin and not self.controls:
+            self.controls = plugin.balance_ui.CollimationControls(self)
+            self.extension_layout.addWidget(self.controls)
 
     def refresh(self, key):
         p = self.workspace.project
@@ -145,8 +149,8 @@ class FocusPosition(QWidget):
             return
         self.show()
         old = self.reference.currentData() if key==self.key else None
-        if key!=self.key:
-            self.axis.setCurrentIndex(0)
+        if self.controls and key!=self.key:
+            self.controls.axis.setCurrentIndex(0)
         self.key = key
         self.refs = list(references(self.workspace.view,key))
         with QSignalBlocker(self.reference):
@@ -160,14 +164,8 @@ class FocusPosition(QWidget):
             self.reference.setCurrentIndex(next((i for i in range(len(self.refs))
                 if self.reference.itemData(i)==old),0))
         self.select()
-        single = not (p.components[key].beam_parameters or {}).get("shared_focus")
-        self.axis.setVisible(self.plugin is not None and single)
-        self.collimate.setVisible(self.plugin is not None and single)
-        if component_symbol(p.components[key])=="cylindrical_lens":
-            self.axis.setCurrentIndex(int((p.components[key].beam_parameters or {}).get("cylinder_axis")==1))
-            self.axis.setEnabled(False)
-        else:
-            self.axis.setEnabled(True)
+        if self.controls:
+            self.controls.refresh(p, key)
 
     def select(self):
         i = self.reference.currentIndex()
@@ -216,12 +214,3 @@ class FocusPosition(QWidget):
         if self.key in ws.view.outside:
             message += " · Beyond table edge"
         self.note.setText(message)
-
-    def align(self):
-        try:
-            dx,dy = self.plugin.beam_overlay.collimation_move(
-                self.workspace.view,self.key,self.axis.currentIndex())
-        except ValueError as exc:
-            self.note.setText(str(exc))
-            return
-        self.move_optic(dx,dy,"Collimate optic")

@@ -76,14 +76,25 @@ def hole_marker(plotter, name, *, rim):
     return actor
 
 
+def spectrum_rgb(band, fractions):
+    stops = np.asarray([pv.Color(c).float_rgb for c in band.colors])
+    x = np.linspace(0,1,len(stops))
+    return np.round(255*np.column_stack([np.interp(fractions,x,c) for c in stops.T])).astype(np.uint8)
+
+
 class LaserBeam:
-    def __init__(self, plotter, beam, *, internal=False):
+    def __init__(self, plotter, beam, *, internal=False, band=None):
         prefix = 'return-' if internal else ''
         self.beam = beam
-        self.line = pv.Line((0, 0, 0), (1, 0, 0))
+        self.band = band
+        self.line = pv.Line((0, 0, 0), (1, 0, 0),resolution=24 if band else 1)
+        options = {}
+        if band:
+            self.line["spectrum"] = spectrum_rgb(band,np.linspace(0,1,self.line.n_points))
+            options = dict(scalars="spectrum",rgb=True)
         color = np.asarray(pv.Color(beam_style(beam.wavelength_nm)[0]).float_rgb)
         self.color = color / color.max()
-        self.core = plotter.add_mesh(self.line, name=f"{prefix}beam:{beam.id}", color=self.color,
+        self.core = plotter.add_mesh(self.line, name=f"{prefix}beam:{beam.id}", color=None if band else self.color, **options,
                                      line_width=2, render_lines_as_tubes=True, lighting=False,
                                      pickable=False, reset_camera=False, render=False)
 
@@ -98,7 +109,7 @@ class LaserBeam:
         plotter.add_actor(self.halo, name=f"{prefix}halo:{beam.id}", reset_camera=False, pickable=False, render=False)
 
     def set_endpoints(self, points):
-        self.line.points = points
+        self.line.points = np.linspace(*points,self.line.n_points) if self.band else points
         length = float(np.linalg.norm(points[1] - points[0]))
         visible = length > 1e-6
         self.core.visibility = visible
@@ -110,6 +121,6 @@ class LaserBeam:
     def set_presentation(self, presentation):
         white = 0.57 if presentation else 0.30
         self.core.prop.color = self.color * (1 - white) + white
-        self.core.prop.line_width = 2.5 if presentation else 2.0
+        self.core.prop.line_width = 3.5 if self.band else (2.5 if presentation else 2.0)
         self.halo_mapper.SetScaleFactor(2.65 if presentation else 1.68)
         self.halo.prop.opacity = 0.20 if presentation else 0.15

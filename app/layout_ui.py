@@ -69,6 +69,10 @@ class LayoutWorkspace(QWidget):
         self.details.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         controls.addWidget(self.details)
 
+        self.lock_position = QCheckBox("Lock position")
+        self.lock_position.setToolTip("Freeze Layout coordinates, yaw and stage travel. Unlock to move or unplace.")
+        self.lock_position.clicked.connect(self.set_position_lock)
+        controls.addWidget(self.lock_position)
         self.coordinates = QWidget()
         self.fields = QFormLayout(self.coordinates)
         self.fields.setContentsMargins(0, 5, 0, 3)
@@ -159,6 +163,18 @@ class LayoutWorkspace(QWidget):
         return keys if keys and all(component_symbol(self.project.components[key]) in LAYOUT_AIM_SYMBOLS
                                     for key in keys) else ()
 
+    def set_position_lock(self, enabled):
+        keys = set(self.view.selected_ids).intersection(self.project.placements)
+        if not keys:
+            return
+        self.view.cancel_drag()
+        previous = self.project.position_locks
+        locks = previous | keys if enabled else previous - keys
+        if locks != previous:
+            self.history.push(LayoutEdit(self.project, "Lock Position" if enabled else "Unlock Position",
+                                         {}, self.view.selected_ids, self.refresh_edit, locks=locks))
+        self.view.setFocus()
+
     def update_inspector(self):
         keys = self.view.selected_ids
         key = self.current_id()
@@ -169,6 +185,18 @@ class LayoutWorkspace(QWidget):
         can_carry = travel is not None and geometry.stage_deck_mm is not None
         has_payload = pose is not None and key in self.project.stage_payloads
         mounted_stage = self.project.stage_for(key) if part is not None else None
+        placed = set(keys).intersection(self.project.placements) if self.project else set()
+        locked = placed.intersection(self.project.position_locks) if placed else set()
+        blocked = [self.project.movement_lock(k) for k in placed if self.project.movement_lock(k)]
+        self.lock_position.setVisible(bool(placed))
+        with QSignalBlocker(self.lock_position):
+            mixed = bool(locked and locked != placed)
+            self.lock_position.setTristate(mixed)
+            self.lock_position.setCheckState(Qt.CheckState.PartiallyChecked if mixed else
+                                             Qt.CheckState.Checked if locked else Qt.CheckState.Unchecked)
+        self.coordinates.setEnabled(not blocked)
+        self.auto_aim.setEnabled(not blocked)
+        self.focus_position.setEnabled(not blocked)
         self.focus_position.refresh(key)
         self.coordinates.setVisible(part is not None)
         self.fields.setRowVisible(self.stage_position, travel is not None)
@@ -206,6 +234,8 @@ class LayoutWorkspace(QWidget):
         details = ["On table" if pose is not None else "Unplaced", part.model_description, status]
         if geometry is not None and geometry.status:
             details.append(geometry.status)
+        if blocked and key not in locked:
+            details.append(f"Movement locked by {self.project.components[blocked[0]].display_label}")
         if mounted_stage is not None:
             details.append(f"Mounted on {self.project.components[mounted_stage].display_label}")
         if (pose is not None and self.view.optical_point(key) is not None
@@ -249,7 +279,7 @@ class LayoutWorkspace(QWidget):
             self.payload_choices.addItem("Select component…")
             if can_carry:
                 for part in self.project.components.values():
-                    if part.id not in assigned and can_mount_on_stage(part):
+                    if part.id not in assigned and part.id not in self.project.position_locks and can_mount_on_stage(part):
                         self.payload_choices.addItem(part.caption, part.id)
             self.payload_choices.setCurrentIndex(max(0, self.payload_choices.findData(pending)))
         self.update_stage_actions()
@@ -348,6 +378,7 @@ class LayoutWorkspace(QWidget):
         links = self.project.stage_payloads if stage_payloads is None else stage_payloads
         updates = carry_stage_payloads(self.project.placements, links, updates)
         keys = self.project.auto_aim_components if auto_aim is None else auto_aim
+        keys = keys - self.project.position_locks
         if not keys:
             return updates
         placements = {key: pose for key, pose in {**self.project.placements, **updates}.items() if pose is not None}
@@ -356,7 +387,7 @@ class LayoutWorkspace(QWidget):
                               if key in updates or pose != self.project.placements[key]}}
 
     def aim_project(self, project):
-        tracked = project.auto_aim_components & project.placements.keys()
+        tracked = (project.auto_aim_components & project.placements.keys()) - project.position_locks
         if not tracked or self.catalog is None:
             return {}
         try:
@@ -377,6 +408,10 @@ class LayoutWorkspace(QWidget):
             posed = self.poses_with_aim(updates, auto_aim, stage_payloads=stage_payloads)
             changes = {key: pose for key, pose in posed.items() if previous.get(key) != pose}
             for key, pose in changes.items():
+                blocker = self.project.movement_lock(key)
+                if blocker is not None:
+                    label = self.project.components[blocker].display_label
+                    raise ValueError(f"Unlock {label} before moving or unplacing it.")
                 if pose is not None:
                     self.project.validate_placement(key, pose)
                     before = previous.get(key)

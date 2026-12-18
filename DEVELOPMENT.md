@@ -1,5 +1,61 @@
 # OpticraftStudio development checkpoint
 
+## 2026-12-18 · Beam Propagation 0.14.0 · awaiting user review
+
+- Separated [development sources](extensions/BeamPropagation/README.md) from the [portable archive](dlc/BeamPropagation.opticraft-dlc). The host keeps project validation, optional view hooks and manual distance editing. Spectral propagation, dispersion evaluation, parameter editors, scale preview and collimation controls load from the verified archive.
+- Removed implicit installation from the distribution directory. Only the local verified copy can run. Inactive projects retain parameters and probes without showing simulation actions or notifications. Older archives require an update. See the [user guide](docs/user-guide.md#光束模拟功能包).
+- Replaced the inspector summary event filter with a label click signal after reproducing a teardown error during workspace changes.
+- Checked five independent launches using an app-only copy with [NOPA_P10.opticraft](Test/NOPA_P10.opticraft). Open and save succeeded before installation, at installation, on restart without the source archive, after disabling, and after removal.
+- Final release passed all 113 tests. A separate repeat of the beam-related suite passed 56 tests. Two live offscreen enable/disable cycles with the NOPA example switched spectral annotations between 9 and 0. All 15 archive entries matched the source files.
+- Manual review requested for the layout toolbar, component properties, maintenance probes, 3D spectrum menu and manual distance controls across enable, disable and remove. No further feature work scheduled.
+
+## 2026-12-17 · Layout and filter cascade · 0.13.2
+
+- [FilterCascade.opticraft](Test/FilterCascade.opticraft) · [Layout](docs/filter-cascade.png) · [Beam details](docs/beam-status.png)
+- Moved the viewport message to an on-demand status bar dialog in Layout and Maintenance.
+- When a broadband reference is excluded, retrace at the nearest transmitted wavelength for that branch. Explicit selections and monochromatic inputs stay fixed. Empty intersections still stop the branch.
+- All 111 tests passed. The LP 1000 and FL1 1300 nm example reached BBO at 1300 nm with the same spans as a manual trace. The pump remained at 800 nm.
+
+## 2026-12-17 · 3D Layout · 0.13.1
+
+- Moved wavelength ranges and reference wavelengths to an on-demand Spectrum menu in the footer. Envelope is shown once in the status line. Both text overlays are absent from the [PNG export](docs/preview-clean.png).
+- 110 tests passed. Verified the off-screen 3D export with the P11 example, and checked menu contents and visibility with a simulated Qt interactor.
+
+## 2026-12-17 · Beam Propagation P11 · 0.13.0 awaiting review
+
+- [Review guide and model limits](docs/beam-propagation-p8-p11.md) · [Synthetic dispersion case](Test/Dispersion_P11.opticraft) · [Focus shift](docs/dispersion-profile.png) · [Probe](docs/dispersion-probe.png) · [Weighted preview](docs/dispersion-balance.png)
+- Added validated component-specific focal length and index tables, a versioned fused silica model, and per-wavelength propagation through lenses and media. Older files keep fixed parameters.
+- Weighted collimation previews signed axial travel and residual curvature per wavelength. Apply moves the selected optic once. Lock, footprint overlap and board boundary checks run before application.
+- All 109 tests passed with unittest discovery in Test. Covered interpolation, rejected extrapolation, T/S propagation, WLG and OPA indices, saved data, single-wave agreement, residuals after application and one-step undo. Rebuilt the feature archive and verified its SHA-256 against the host trust record.
+- The P11 project uses synthetic tables for validation. No temperature compensation, automatic polarization selection or swept-volume collision analysis.
+
+## 2026-12-17 · Beam Propagation P10 · 0.12.0 awaiting review
+
+- [Review guide](docs/beam-propagation-p8-p11.md) · [NOPA example](Test/NOPA_P10.opticraft) · [Paired curves](docs/opa-profile.png) · [3D](docs/opa-3d.png)
+- Crystal Properties bind Pump, Seed, Signal, Idler and Residual pump to beam IDs. Copy and insertion remap the bindings. Signal inherits seed diameter and curvature. Idler uses independent equivalent inputs. The pump still propagates when LP 1000 blocks the seed.
+- 103 tests passed with unittest discovery in Test. Verified reversed input order, 800 nm pump with 1200/2400 nm and 1600/1600 nm pairs, missing and duplicate ports, invalid wavelengths, optional idler spot, editing and persistence.
+- Candidate bands only. No gain, phase matching, angular prediction, pulse overlap, or dispersion calculations. P11 remains pending.
+
+## 2026-12-17 · Beam Propagation P9 · 0.11.0 awaiting review
+
+- [Review guide and screenshots](docs/beam-propagation-p8-p11.md) · [NOPA with LP 1000](Test/Filters_P9.opticraft)
+- Ideal inclusive long, short and band pass filters. Source-specific wavelength selection for Profile, Probe, Layout, 3D and collimation. Profile compares up to seven wavelengths. Saved probes keep their wavelength and position when a filter changes.
+- 97 tests passed using unittest discovery in Test, including cascaded filters, singleton and empty intersections, PBS isolation, blocked reference recovery and collimation at 1350 nm.
+- Fixed focal lengths and refractive indices. No measured transmission curves, OPA gain or material dispersion. P10 and P11 remain pending.
+
+## 2026-12-17 · Beam Propagation P8 · 0.10.0 awaiting review
+
+- [Review steps and screenshots](docs/beam-propagation-p8-p11.md) · [Independent NOPA example](Test/WhiteLight_P8.opticraft)
+- Spectrum inputs for Light Source and Beam Entry, equivalent WLG waist for crystals, spectral labels in Schematic, Layout, 3D, Profile and Probe. Rebuilt the feature archive and host trust record together.
+- 92 tests passed with unittest discovery in Test. Checked 800 nm pump to 1200 nm reference, 40 µm waist to 51.01 µm exit diameter, L2 collimation, wavelength validation, project reload and feature toggling.
+- Reference wavelength only. The illustrative seed passes LP 1000 unchanged and ends at the BBO entrance. P9–P11 remain pending.
+
+## 2026-12-16 · Layout position locks
+
+- Selection → Lock position applies to placed components individually or in groups. Locking freezes coordinates, orientation and stage travel. A locked payload also prevents carriage motion. Mixed groups stay together on attempted moves.
+- Stored as optional layout.position_locks. Previous projects open unlocked. Undo and redo restore the selection and locks, including after schematic deletion. No feature DLC update required.
+- All 87 tests passed, including drag prevention, keyboard controls, distance panel, group and stage guards, persistence and history.
+
 ## 2026-12-16 · P7 label correction and future plan
 
 - Beam path distance now describes the selected optic relative to the reference. Verified L2 at After X1 (175 mm) and Before BD1 (75.4 mm) in CVBGSHBC. Movement and saved data are unchanged. All 84 tests passed, including shared-lens labels.

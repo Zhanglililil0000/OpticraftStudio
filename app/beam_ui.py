@@ -2,9 +2,10 @@
 
 import math
 import re
+from schematic_symbols import component_symbol
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QPainterPath, QPainterPathStroker, QPen, QPolygonF
+from PySide6.QtGui import QLinearGradient, QBrush, QColor, QPainterPath, QPainterPathStroker, QPen, QPolygonF
 from PySide6.QtWidgets import QGraphicsItem, QGraphicsPathItem, QGraphicsPolygonItem, QGraphicsSimpleTextItem
 
 
@@ -40,10 +41,20 @@ def beam_style(wavelength):
     return "#842946", Qt.PenStyle.DashLine
 
 
+def spectral_brush(band, start, end, alpha=255):
+    gradient = QLinearGradient(start,end)
+    for i,hex_color in enumerate(band.colors):
+        color = QColor(hex_color)
+        color.setAlpha(alpha)
+        gradient.setColorAt(i/(len(band.colors)-1),color)
+    return QBrush(gradient)
+
+
 class BeamItem(QGraphicsPathItem):
     def __init__(self, beam, source, target):
         super().__init__()
         self.beam = beam
+        self.band = None
         self.source_item, self.target_item = source, target
         self.offset = 0
         self.shared_path = False
@@ -64,12 +75,17 @@ class BeamItem(QGraphicsPathItem):
 
     def refresh_beam(self):
         color, style = beam_style(self.beam.wavelength_nm)
+        if self.band:
+            color,style = "#285f78",Qt.PenStyle.SolidLine
         self.color = QColor(color)
         self.line_style = style
         self.label.setBrush(QBrush(self.color))
         self.arrow.setBrush(QBrush(self.color))
-        self.label.setText(self.beam.name.strip())
-        self.setToolTip(self.beam.label or "Beam (wavelength unspecified)")
+        caption = self.beam.name.strip()
+        if self.band and component_symbol(self.source_item.part) in ("source","beam_entry","crystal","nonlinear_crystal","filter"):
+            caption = " · ".join(filter(None,(caption,(self.band.role+" "+self.band.limits).strip())))
+        self.label.setText(caption)
+        self.setToolTip(self.band.label if self.band else self.beam.label or "Beam (wavelength unspecified)")
         self.update_pen()
         self.update_geometry()
 
@@ -78,6 +94,9 @@ class BeamItem(QGraphicsPathItem):
             selected = self.isSelected()
         width = 4.8 if self.insertion_preview else (3.2 if selected else 2.0)
         pen = QPen(self.color, width, self.line_style)
+        if self.band and not self.trace.isEmpty():
+            pen.setBrush(spectral_brush(self.band,self.trace.pointAtPercent(0),self.trace.pointAtPercent(1)))
+            pen.setWidthF(width+1)
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         self.setPen(pen)
 
@@ -107,6 +126,8 @@ class BeamItem(QGraphicsPathItem):
         else:
             self.trace.lineTo(end)
         self.setPath(self.trace)
+        if self.band:
+            self.update_pen()
         self.place_label(self.trace, normal, self.source_item.sceneBoundingRect(), self.target_item.sceneBoundingRect())
         self.place_arrow(length)
 
