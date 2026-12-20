@@ -5,12 +5,13 @@ from dataclasses import dataclass, field, replace
 from math import ceil, dist
 
 from PySide6.QtCore import QLineF, QPoint, QPointF, QRect, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPainterPath, QPainterPathStroker, QPen, QPolygonF
+from PySide6.QtGui import QBrush, QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPainterPathStroker, QPen, QPolygonF
 from PySide6.QtWidgets import (
     QApplication, QGraphicsEllipseItem, QGraphicsItem, QGraphicsLineItem, QGraphicsPathItem, QGraphicsPolygonItem,
     QGraphicsRectItem, QGraphicsScene, QGraphicsSimpleTextItem, QGraphicsView, QRubberBand,
 )
 
+from appearance import dynamic_phase, is_dynamic_enabled, theme_tokens
 from asset_library import aligned_top_view, svg_renderer
 from beam_ui import beam_style, spectral_brush
 from feature_loader import EmptyOverlay
@@ -45,7 +46,11 @@ class BoardScene(QGraphicsScene):
         self.board = QRectF()
         self.staging = QRectF()
         self.hole_axes = (), ()
-        self.setBackgroundBrush(QColor("#edf0f2"))
+        self.refresh_theme()
+
+    def refresh_theme(self):
+        self.setBackgroundBrush(QColor(theme_tokens()["board_bg"]))
+        self.invalidate(self.sceneRect(), QGraphicsScene.SceneLayer.BackgroundLayer)
 
     def set_table(self, project):
         width, depth = project.board_width_mm, project.board_height_mm
@@ -56,12 +61,13 @@ class BoardScene(QGraphicsScene):
 
     def drawBackground(self, painter, rect):
         super().drawBackground(painter, rect)
-        painter.fillRect(self.board, QColor("#fdfdfb"))
+        tokens = theme_tokens()
+        painter.fillRect(self.board, QColor(tokens["board_surface"]))
         visible = self.board.intersected(rect)
         scale = painter.worldTransform().m11()
         if not visible.isEmpty() and self.hole_pitch_mm * scale >= 8:
             pitch = self.hole_pitch_mm
-            painter.setPen(stroke("#ccd2d4" if pitch * scale >= 25 else "#e2e6e7"))
+            painter.setPen(stroke(tokens["board_hole_near"] if pitch * scale >= 25 else tokens["board_hole_far"]))
             radius = max(1.2, 1.3 / scale)
             x_coords, y_coords = self.hole_axes
             visible_y = tuple(y for y in y_coords if visible.top() - radius <= y <= visible.bottom() + radius)
@@ -72,11 +78,11 @@ class BoardScene(QGraphicsScene):
                     for y in visible_y:
                         painter.drawEllipse(QPointF(x, y), radius, radius)
             painter.restore()
-        painter.setPen(stroke("#536169", 1.3))
+        painter.setPen(stroke(tokens["board_border"], 1.3))
         painter.drawRect(self.board)
         if not self.staging.isEmpty():
-            painter.fillRect(self.staging, QColor("#e4eaee"))
-            painter.setPen(stroke("#a8b5bd", 1, Qt.PenStyle.DashLine))
+            painter.fillRect(self.staging, QColor(tokens["staging_bg"]))
+            painter.setPen(stroke(tokens["staging_border"], 1, Qt.PenStyle.DashLine))
             painter.drawRect(self.staging)
 
 
@@ -169,13 +175,19 @@ class BoardPart(QGraphicsItem):
             if renderer is not None:
                 renderer.render(painter, drawing)
         if not self.layers:
-            painter.setPen(stroke("#7a6d60", 1.3, Qt.PenStyle.DashLine))
-            painter.setBrush(QColor("#eee7dc"))
+            tokens = theme_tokens()
+            if tokens["is_dark"]:
+                painter.setPen(stroke("#6482aa", 1.3, Qt.PenStyle.DashLine))
+                painter.setBrush(QColor("#1a2842"))
+            else:
+                painter.setPen(stroke("#7a6d60", 1.3, Qt.PenStyle.DashLine))
+                painter.setBrush(QColor("#eee7dc"))
             painter.drawPath(self.placeholder)
             painter.drawLine(QPointF(-4, 0), QPointF(4, 0))
             painter.drawLine(QPointF(0, -4), QPointF(0, 4))
         if self.highlight or self.clash:
-            painter.setPen(stroke(WARNING if self.clash else ACCENT, 1.8,
+            tokens = theme_tokens()
+            painter.setPen(stroke(WARNING if self.clash else tokens["accent"], 1.8,
                                   Qt.PenStyle.DashLine if self.clash else Qt.PenStyle.SolidLine))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawPath(self.outline)
@@ -213,14 +225,70 @@ class BoardBeam(QGraphicsLineItem):
         self.arrow.setPen(NO_PEN)
         self.arrow_fraction = 0.56
         self.band = None
+        self._beam_color = QColor("#1a458c")
 
     def update_beam(self, beam, line, band=None):
         self.band = band
         color, style = beam_style(beam.wavelength_nm)
+        self._beam_color = QColor("#285f78" if band else color)
         self.setPen(stroke(color, 2, style))
         self.arrow.setBrush(QColor(color))
         self.setToolTip(band.label if band else beam.label or ui_text("Beam (wavelength unspecified)"))
         self.move_ends(line)
+
+    def paint(self, painter, option, widget=None):
+        line = self.line()
+        if line.isNull():
+            return
+        dynamic = is_dynamic_enabled() and widget is not None
+        if dynamic and self.arrow.isVisible():
+            self.arrow.hide()
+        if not dynamic:
+            super().paint(painter, option, widget)
+            return
+        phase = dynamic_phase()
+        is_dark = theme_tokens()["is_dark"]
+        base_w = max(2.0, self.pen().widthF())
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+        # 1. Dual-layer soft outer beam glow
+        outer_halo = QColor(self._beam_color)
+        outer_halo.setAlpha(50 if is_dark else 24)
+        painter.setPen(stroke(outer_halo, base_w + 7.6))
+        painter.drawLine(line)
+
+        halo = QColor(self._beam_color)
+        halo.setAlpha(102 if is_dark else 48)
+        painter.setPen(stroke(halo, base_w + 3.8))
+        painter.drawLine(line)
+
+        # 2. Pure continuous flowing laser pulse wave (no center dashes)
+        scale = max(0.05, abs(painter.worldTransform().m11()))
+        p0, p1 = line.p1(), line.p2()
+        length = line.length() or 1.0
+        ux, uy = (p1.x() - p0.x()) / length, (p1.y() - p0.y()) / length
+        wave_len = 68.0 / scale
+        shift = ((phase * 78.0) / scale) % wave_len
+        g0 = QPointF(p0.x() + ux * shift, p0.y() + uy * shift)
+        g1 = QPointF(g0.x() + ux * wave_len, g0.y() + uy * wave_len)
+
+        grad = QLinearGradient(g0, g1)
+        grad.setSpread(QLinearGradient.Spread.RepeatSpread)
+        c_base = QColor(self._beam_color)
+        c_mid = QColor(self._beam_color).lighter(145 if is_dark else 128)
+        c_peak = QColor("#ffffff") if is_dark else QColor(self._beam_color).lighter(185)
+        grad.setColorAt(0.00, c_base)
+        grad.setColorAt(0.48, c_base)
+        grad.setColorAt(0.76, c_mid)
+        grad.setColorAt(0.89, c_peak)
+        grad.setColorAt(0.96, c_mid)
+        grad.setColorAt(1.00, c_base)
+        wave_pen = stroke(c_base, base_w + 0.8)
+        wave_pen.setBrush(QBrush(grad))
+        painter.setPen(wave_pen)
+        painter.drawLine(line)
+        painter.restore()
 
     def move_ends(self, line):
         if self.band:
@@ -400,7 +468,7 @@ class BoardView(QGraphicsView):
         self.setScene(BoardScene(self))
         self.selection_band = QRubberBand(QRubberBand.Shape.Rectangle, self.viewport())
         self.selection_band.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        self.staging_title = BoardText(pixels=11, color="#526673")
+        self.staging_title = BoardText(pixels=11, color=theme_tokens()["text_secondary"])
         self.scene().addItem(self.staging_title)
         self.staging_title.setText(ui_text("Unplaced components"))
         self.staging_title.hide()
@@ -739,7 +807,7 @@ class BoardView(QGraphicsView):
         for key, beam in shown.items():
             if key not in self.beam_items:
                 self.beam_items[key] = item = BoardBeam()
-                self.length_labels[key] = label = BoardText(pixels=10, bold=False, color="#53616a")
+                self.length_labels[key] = label = BoardText(pixels=10, bold=False, color=theme_tokens()["text_secondary"])
                 self.scene().addItem(item)
                 self.scene().addItem(label)
             self.beam_items[key].update_beam(beam, self.beam_line(beam),bands.get(key))
@@ -877,10 +945,15 @@ class BoardView(QGraphicsView):
         staging_area = area.intersected(self.scene().staging)
         board_area = area.intersected(self.scene().board)
         pixels = max(10, round(3.2 * scale)) if printing else 9 if scale < 0.75 else 10 if scale < 1.25 else 12
+        tokens = theme_tokens()
         keys = sorted(bodies, key=lambda key: key not in self.selected_ids)
         for key in keys:
             tag = self.part_labels[key]
-            tag.setBrush(QColor(ACCENT if key in self.selected_ids else INK))
+            if printing:
+                tag_color = ACCENT if key in self.selected_ids else INK
+            else:
+                tag_color = tokens["accent_text"] if key in self.selected_ids else tokens["text_primary"]
+            tag.setBrush(QColor(tag_color))
             if not visible.intersects(bodies[key]):
                 tag.hide()
                 continue
@@ -910,11 +983,25 @@ class BoardView(QGraphicsView):
             item.place_arrow(scale, area, objects)
             tag = self.length_labels[key]
             if self.show_lengths and line.length() * scale >= 36 and visible.contains(line.center()):
+                tag.setBrush(QColor("#53616a" if printing else tokens["text_secondary"]))
                 tag.setText(f"{line.length():.1f} mm")
                 middle = QRectF(line.center().x() - 1 / scale, line.center().y() - 1 / scale, 2 / scale, 2 / scale)
                 label_position(tag, middle, scale, area, objects, beams, labels, hide_conflict=True)
             else:
                 tag.hide()
+
+    def refresh_theme(self):
+        tokens = theme_tokens()
+        self.scene().refresh_theme()
+        self.staging_title.setBrush(QColor(tokens["text_secondary"]))
+        for label in self.length_labels.values():
+            label.setBrush(QColor(tokens["text_secondary"]))
+        for key, tag in self.part_labels.items():
+            tag.setBrush(QColor(tokens["accent_text"] if key in self.selected_ids else tokens["text_primary"]))
+        for item in self.part_items.values():
+            item.update()
+        self.update_annotations()
+        self.viewport().update()
 
     def fit_rect(self, rect):
         self.table_fitted = False

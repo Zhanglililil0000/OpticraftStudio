@@ -3,11 +3,12 @@
 from ui_language import ui_text
 import math
 import re
+from appearance import dynamic_phase, is_dynamic_enabled, theme_tokens
 from schematic_symbols import component_symbol
 
 from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QLinearGradient, QBrush, QColor, QPainterPath, QPainterPathStroker, QPen, QPolygonF
-from PySide6.QtWidgets import QGraphicsItem, QGraphicsPathItem, QGraphicsPolygonItem, QGraphicsSimpleTextItem
+from PySide6.QtGui import QLinearGradient, QBrush, QColor, QPainter, QPainterPath, QPainterPathStroker, QPen, QPolygonF
+from PySide6.QtWidgets import QGraphicsItem, QGraphicsPathItem, QGraphicsPolygonItem, QGraphicsSimpleTextItem, QStyleOptionGraphicsItem
 
 
 def parse_wavelength(text):
@@ -133,8 +134,9 @@ class BeamItem(QGraphicsPathItem):
         self.place_arrow(length)
 
     def place_arrow(self, length):
-        self.arrow.setVisible(length >= 26)
-        if length < 26:
+        self._has_arrow = length >= 26
+        self.arrow.setVisible(self._has_arrow and not is_dynamic_enabled())
+        if not self._has_arrow:
             return
         fraction = self.arrow_fraction
         center = self.arrow_center()
@@ -205,7 +207,69 @@ class BeamItem(QGraphicsPathItem):
         return stroker.createStroke(self.path())
 
     def boundingRect(self):
-        return super().boundingRect().adjusted(-6, -6, 6, 6)
+        return super().boundingRect().adjusted(-10, -10, 10, 10)
+
+    def sync_arrow_visibility(self):
+        self.arrow.setVisible(getattr(self, "_has_arrow", True) and not is_dynamic_enabled())
+
+    def paint(self, painter, option, widget=None):
+        if self.trace.isEmpty():
+            return
+        dynamic = is_dynamic_enabled() and widget is not None
+        self.arrow.setVisible(getattr(self, "_has_arrow", True) and not dynamic)
+        if not dynamic:
+            super().paint(painter, option, widget)
+            return
+
+        phase = dynamic_phase()
+        is_dark = theme_tokens()["is_dark"]
+        base_pen = QPen(self.pen())
+        base_w = max(2.0, base_pen.widthF())
+
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+
+        # 1. Dual-layer soft photonic outer beam glow
+        outer_halo = QColor(self.color)
+        outer_halo.setAlpha(54 if is_dark else 26)
+        painter.setPen(QPen(outer_halo, base_w + 8.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.drawPath(self.trace)
+
+        halo = QColor(self.color)
+        halo.setAlpha(108 if is_dark else 52)
+        painter.setPen(QPen(halo, base_w + 4.0, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.drawPath(self.trace)
+
+        # 2. Pure continuous flowing laser pulse wave (no center dashes)
+        p0 = self.trace.pointAtPercent(0.0)
+        p1 = self.trace.pointAtPercent(1.0)
+        dx, dy = p1.x() - p0.x(), p1.y() - p0.y()
+        dist = math.hypot(dx, dy) or 1.0
+        ux, uy = dx / dist, dy / dist
+        wave_len = 72.0
+        shift = (phase * 82.0) % wave_len
+        g_start = QPointF(p0.x() + ux * shift, p0.y() + uy * shift)
+        g_end = QPointF(g_start.x() + ux * wave_len, g_start.y() + uy * wave_len)
+
+        wave_grad = QLinearGradient(g_start, g_end)
+        wave_grad.setSpread(QLinearGradient.Spread.RepeatSpread)
+        c_base = QColor(self.color)
+        c_mid = QColor(self.color).lighter(145 if is_dark else 128)
+        c_peak = QColor("#ffffff") if is_dark else QColor(self.color).lighter(185)
+        c_peak.setAlpha(248)
+        wave_grad.setColorAt(0.00, c_base)
+        wave_grad.setColorAt(0.48, c_base)
+        wave_grad.setColorAt(0.76, c_mid)
+        wave_grad.setColorAt(0.89, c_peak)
+        wave_grad.setColorAt(0.96, c_mid)
+        wave_grad.setColorAt(1.00, c_base)
+
+        flow_pen = QPen(QBrush(wave_grad), base_w + 0.8, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
+        painter.setPen(flow_pen)
+        painter.drawPath(self.trace)
+
+        painter.restore()
 
     def itemChange(self, change, value):
         if change == QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:

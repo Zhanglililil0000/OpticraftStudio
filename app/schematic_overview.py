@@ -1,6 +1,7 @@
 """Interactive thumbnail of the schematic and its current viewport."""
 
 from ui_language import ui_text
+from appearance import theme_tokens
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen, QTransform
 from PySide6.QtWidgets import QWidget
@@ -39,12 +40,13 @@ class SchematicOverview(QWidget):
         return QTransform(scale, 0, 0, scale, offset.x(), offset.y())
 
     def paintEvent(self, event):
+        tokens = theme_tokens()
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(QPen(QColor("#b4c6db"), 1))
-        painter.setBrush(QColor("#fbfdff"))
+        painter.setPen(QPen(QColor(tokens["border_default"]), 1))
+        painter.setBrush(QColor(tokens["bg_card"]))
         painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 6, 6)
-        painter.setPen(QColor("#364e68"))
+        painter.setPen(QColor(tokens["text_secondary"]))
         painter.drawText(QRectF(9, 3, self.width() - 18, 19), Qt.AlignmentFlag.AlignVCenter, ui_text("Overview"))
         if self.bounds.isEmpty():
             painter.end()
@@ -56,14 +58,17 @@ class SchematicOverview(QWidget):
             painter.setPen(QPen(color, 1))
             painter.drawPath(transform.map(path))
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor("#607c9b"))
+        painter.setBrush(QColor(tokens["text_muted"]))
         for node in self.nodes:
             painter.drawEllipse(transform.map(node), 2.2, 2.2)
         visible = self.canvas.mapToScene(self.canvas.viewport().rect()).boundingRect()
         window = transform.mapRect(visible).intersected(mapped_bounds)
         if not window.isEmpty():
-            painter.setPen(QPen(QColor("#2268b8"), 1.2))
-            painter.setBrush(QColor(75, 149, 232, 36))
+            accent = QColor(tokens["accent"])
+            fill = QColor(accent)
+            fill.setAlpha(46)
+            painter.setPen(QPen(accent, 1.2))
+            painter.setBrush(fill)
             painter.drawRect(window)
         painter.end()
 

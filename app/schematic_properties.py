@@ -27,7 +27,9 @@ from schematic_symbols import SYMBOLS, catalog_model_matches_symbol, category_ic
 def field_form(widget):
     form = QFormLayout(widget)
     form.setContentsMargins(2, 2, 4, 2)
+    form.setVerticalSpacing(5)
     form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
+    form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
     return form
 
 
@@ -36,7 +38,7 @@ def property_form():
     form.setContentsMargins(0, 0, 0, 0)
     form.setHorizontalSpacing(7)
     form.setVerticalSpacing(5)
-    form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+    form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
     form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
     return form
 
@@ -589,9 +591,30 @@ class BeamFields(QWidget):
 class SchematicInspector(QWidget):
     def __init__(self, catalog):
         super().__init__()
-        panel = QVBoxLayout(self)
-        panel.setContentsMargins(8, 0, 0, 0)
-        panel.addWidget(heading("Properties"))
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        card = QFrame(self)
+        card.setObjectName("sidebarCard")
+        outer.addWidget(card, 1)
+        card_layout = QVBoxLayout(card)
+        card_layout.setContentsMargins(0, 0, 0, 10)
+        card_layout.setSpacing(8)
+
+        header = QFrame(card)
+        header.setObjectName("cardHeader")
+        header_row = QHBoxLayout(header)
+        header_row.setContentsMargins(12, 9, 10, 9)
+        prop_title = QLabel(ui_text("Properties"))
+        prop_title.setObjectName("cardTitle")
+        header_row.addWidget(prop_title, 1)
+        card_layout.addWidget(header)
+
+        panel = QVBoxLayout()
+        panel.setContentsMargins(10, 0, 10, 0)
+        panel.setSpacing(8)
+        card_layout.addLayout(panel, 1)
         self.title = detail_text()
         self.title.setProperty("role", "secondary")
         panel.addWidget(self.title)
@@ -607,7 +630,7 @@ class SchematicInspector(QWidget):
         self.stack.addWidget(self.scroll_page(self.beam))
         panel.addWidget(self.stack, 1)
         self.error = detail_text()
-        self.error.setStyleSheet("color: #9e2531")
+        self.error.setProperty("role", "error")
         panel.addWidget(self.error)
         panel.addWidget(self.beam.apply)
         self.beam.apply.hide()

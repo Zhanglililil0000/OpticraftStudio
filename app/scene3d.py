@@ -23,6 +23,7 @@ from placement_geometry import (PLACEHOLDER_OPTICAL_POINT, POST_RADIUS_MM, beam_
                                 minimum_beam_height, mounting_origin, table_point)
 from project import PLACEHOLDER_XY_BOUNDS
 from scene3d_effects import LaserBeam, brushed_aluminum_textures, hole_marker, tabletop_meshes
+from appearance import theme_tokens
 from schematic_symbols import component_symbol
 from reflectors import RETROREFLECTORS
 from stage_motion import stage_body
@@ -449,8 +450,12 @@ class TableScene:
         self.presentation = presentation
         plotter = self.plotter
         plotter.remove_all_lights()
+        is_dark = theme_tokens()["is_dark"]
         if presentation:
-            plotter.set_background("#e8edf2", top="#fafbfd")
+            if is_dark:
+                plotter.set_background("#0b1324", top="#182742")
+            else:
+                plotter.set_background("#e8edf2", top="#fafbfd")
             width, height = self.board_size
             center = np.array((width / 2, height / 2, 0))
             span = max(width, height)
@@ -466,7 +471,7 @@ class TableScene:
             enable_studio_reflections(plotter.renderer)
             plotter.enable_ssao(radius=4, bias=0.4, kernel_size=16)
         else:
-            plotter.set_background("#f7f9fb")
+            plotter.set_background("#0b1324" if is_dark else "#f7f9fb")
             plotter.enable_lightkit()
             plotter.renderer.UseImageBasedLightingOff()
             plotter.disable_ssao()

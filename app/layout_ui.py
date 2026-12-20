@@ -6,7 +6,7 @@ from dataclasses import replace
 from PySide6.QtCore import QPointF, QSignalBlocker, Qt, Signal
 from PySide6.QtWidgets import (
     QApplication, QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QFrame,
-    QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QPushButton, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
+    QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QPushButton, QSizePolicy, QSplitter, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from board_view import BoardView
@@ -48,12 +48,15 @@ class LayoutWorkspace(QWidget):
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(10, 10, 10, 10)
+        self.layout_split = QSplitter(Qt.Orientation.Horizontal)
+        self.layout_split.setChildrenCollapsible(False)
+        layout.addWidget(self.layout_split)
         self.view = BoardView(editable=True, catalog=catalog, aim_preview=self.poses_with_aim)
         self.view.placementsRequested.connect(self.commit_placements)
         self.view.markerActivated.connect(self.schematicRequested)
         self.view.rotateRequested.connect(self.rotate_marker)
         self.view.unplaceRequested.connect(self.unplace)
-        layout.addWidget(self.view, 1)
+        self.layout_split.addWidget(self.view)
 
         panel = QFrame()
         panel.setObjectName("layoutInspector")
@@ -77,6 +80,9 @@ class LayoutWorkspace(QWidget):
         self.coordinates = QWidget()
         self.fields = QFormLayout(self.coordinates)
         self.fields.setContentsMargins(0, 5, 0, 3)
+        self.fields.setVerticalSpacing(5)
+        self.fields.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
+        self.fields.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         self.x = number_field(0, 10000, 1)
         self.y = number_field(0, 10000, 1)
         self.yaw = number_field(-360, 360, 1)
@@ -128,17 +134,36 @@ class LayoutWorkspace(QWidget):
         controls.addWidget(self.focus_position)
         controls.addStretch()
         self.inspector = QStackedWidget()
-        self.inspector.setFixedWidth(252)
+        self.inspector.setMinimumWidth(252)
+        self.inspector.setMaximumWidth(276)
         self.inspector.addWidget(panel)
         self.dimensions_panel = TableDimensionsPanel(self.view)
         self.dimensions_panel.createRequested.connect(self.add_dimension)
         self.dimensions_panel.removeRequested.connect(self.remove_dimension)
         self.dimensions_panel.done.connect(self.show_selection_panel)
         self.inspector.addWidget(self.dimensions_panel)
-        layout.addWidget(self.inspector)
+        self.layout_split.addWidget(self.inspector)
+        self.layout_split.setStretchFactor(0, 1)
+        self._compact_layout = False
 
         self.view.selectionChanged.connect(self.update_inspector)
         self.update_inspector()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        w = event.size().width()
+        if not self._compact_layout and w < 980:
+            self._compact_layout = True
+            self.layout_split.setOrientation(Qt.Orientation.Vertical)
+            self.inspector.setMaximumWidth(16777215)
+            self.inspector.setMinimumHeight(200)
+            self.layout_split.setSizes([int(self.height() * 0.66), int(self.height() * 0.34)])
+        elif self._compact_layout and w > 1040:
+            self._compact_layout = False
+            self.layout_split.setOrientation(Qt.Orientation.Horizontal)
+            self.inspector.setMinimumHeight(0)
+            self.inspector.setMaximumWidth(276)
+            self.layout_split.setSizes([max(500, w - 280), 260])
 
     def set_project(self, project):
         selection = self.view.selected_ids if project is self.project else ()
@@ -599,7 +624,7 @@ class LayoutWorkspace(QWidget):
         form.addRow(ui_text("Hole Edge Margin"), margin)
         feedback = QLabel()
         feedback.setWordWrap(True)
-        feedback.setStyleSheet("color: #a43831")
+        feedback.setProperty("role", "error")
         feedback.hide()
         form.addRow(feedback)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)

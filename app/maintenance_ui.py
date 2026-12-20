@@ -110,15 +110,34 @@ class MaintenanceWorkspace(QWidget):
         self.project = None
         layout = QHBoxLayout(self)
         layout.setContentsMargins(10, 10, 10, 10)
+        self.outer_split = QSplitter(Qt.Orientation.Vertical)
+        self.outer_split.setChildrenCollapsible(False)
+        layout.addWidget(self.outer_split)
         split = QSplitter(Qt.Orientation.Horizontal)
         split.setChildrenCollapsible(False)
-        layout.addWidget(split)
+        self.top_split = split
+        self.outer_split.addWidget(split)
+        self._compact_layout = False
 
-        panel = QWidget()
-        panel.setMinimumWidth(174)
-        controls = QVBoxLayout(panel)
-        controls.setContentsMargins(0, 0, 5, 0)
-        controls.addWidget(heading("Components"))
+        left_card = QFrame()
+        left_card.setObjectName("sidebarCard")
+        left_card.setMinimumWidth(196)
+        left_card_box = QVBoxLayout(left_card)
+        left_card_box.setContentsMargins(0, 0, 0, 10)
+        left_card_box.setSpacing(8)
+        left_head = QFrame(left_card)
+        left_head.setObjectName("cardHeader")
+        left_head_row = QHBoxLayout(left_head)
+        left_head_row.setContentsMargins(12, 9, 10, 9)
+        left_title = QLabel(ui_text("Components"))
+        left_title.setObjectName("cardTitle")
+        left_head_row.addWidget(left_title, 1)
+        left_card_box.addWidget(left_head)
+
+        controls = QVBoxLayout()
+        controls.setContentsMargins(10, 0, 10, 0)
+        controls.setSpacing(8)
+        left_card_box.addLayout(controls, 1)
         self.search = QLineEdit()
         self.search.setPlaceholderText(ui_text("Search components"))
         self.search.setToolTip(ui_text("Search by name, brand or part number."))
@@ -147,7 +166,7 @@ class MaintenanceWorkspace(QWidget):
         self.note_action.triggered.connect(self.add_note)
         self.history_action = QAction(ui_text("Maintenance History…"), self)
         self.history_action.triggered.connect(self.show_history)
-        split.addWidget(panel)
+        split.addWidget(left_card)
 
         self.view = BoardView(catalog=catalog, keep_table_fit=True)
         self.view.markerPicked.connect(self.pick_marker)
@@ -160,29 +179,70 @@ class MaintenanceWorkspace(QWidget):
         self.location_ring.hide()
         split.addWidget(self.view)
 
+        right_card = QFrame()
+        right_card.setObjectName("sidebarCard")
+        right_card.setMinimumWidth(260)
+        self.right_card = right_card
+        right_card_box = QVBoxLayout(right_card)
+        right_card_box.setContentsMargins(0, 0, 0, 10)
+        right_card_box.setSpacing(0)
+        right_head = QFrame(right_card)
+        right_head.setObjectName("cardHeader")
+        right_head_row = QHBoxLayout(right_head)
+        right_head_row.setContentsMargins(12, 9, 10, 9)
+        right_title = QLabel(ui_text("Details"))
+        right_title.setObjectName("cardTitle")
+        right_head_row.addWidget(right_title, 1)
+        right_card_box.addWidget(right_head)
+
         details = QScrollArea()
         details.setWidgetResizable(True)
-        details.setMinimumWidth(275)
         details.setFrameShape(QFrame.Shape.NoFrame)
         details.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         details.setWidget(self.create_details())
-        split.addWidget(details)
-        split.setSizes([220, 700, 340])
+        right_card_box.addWidget(details, 1)
+        split.addWidget(right_card)
+        split.setSizes([236, 724, 320])
         split.setStretchFactor(1, 1)
 
         self.components_action = QAction(ui_text("Components"), self)
         self.components_action.setCheckable(True)
         self.components_action.setChecked(True)
-        self.components_action.toggled.connect(panel.setVisible)
+        self.components_action.toggled.connect(left_card.setVisible)
         self.details_action = QAction(ui_text("Details"), self)
         self.details_action.setCheckable(True)
         self.details_action.setChecked(True)
-        self.details_action.toggled.connect(details.setVisible)
+        self.details_action.toggled.connect(right_card.setVisible)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        w = event.size().width()
+        if not self._compact_layout and w < 980:
+            self._set_compact_layout(True)
+        elif self._compact_layout and w > 1040:
+            self._set_compact_layout(False)
+
+    def _set_compact_layout(self, compact):
+        self._compact_layout = compact
+        if compact:
+            self.outer_split.addWidget(self.right_card)
+            self.right_card.setMinimumHeight(180)
+            self.outer_split.setStretchFactor(0, 3)
+            self.outer_split.setStretchFactor(1, 1)
+            h = max(480, self.height())
+            self.outer_split.setSizes([int(h * 0.66), int(h * 0.34)])
+            self.top_split.setSizes([220, max(320, self.width() - 240)])
+        else:
+            self.right_card.setMinimumHeight(0)
+            self.top_split.addWidget(self.right_card)
+            self.top_split.setStretchFactor(1, 1)
+            w = max(1040, self.width())
+            self.top_split.setSizes([236, max(440, w - 576), 320])
 
     def create_details(self):
         panel = QWidget()
         controls = QVBoxLayout(panel)
-        controls.setContentsMargins(7, 0, 5, 0)
+        controls.setContentsMargins(10, 8, 10, 0)
         controls.setSpacing(10)
 
         self.title = heading("Component Details")

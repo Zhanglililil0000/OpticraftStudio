@@ -3,6 +3,7 @@
 from ui_language import ui_message, ui_text, configure_language, add_language_menu
 import argparse
 import json
+import re
 import sqlite3
 import sys
 from collections import defaultdict
@@ -10,14 +11,16 @@ from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
 
-from PySide6.QtCore import QLocale, QSignalBlocker, QSize, Qt, QStandardPaths
-from PySide6.QtGui import QActionGroup, QKeySequence, QSurfaceFormat, QUndoStack
-from PySide6.QtWidgets import (QApplication, QFileDialog, QLabel, QMainWindow, QMessageBox, QProgressDialog,
-                               QPushButton, QStyle, QTabWidget, QToolBar, QToolButton)
+from PySide6.QtCore import QLocale, QSignalBlocker, QSize, Qt, QStandardPaths, QTimer
+from PySide6.QtGui import QActionGroup, QKeySequence, QShortcut, QSurfaceFormat, QUndoStack
+from PySide6.QtWidgets import (QApplication, QFileDialog, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
+                               QProgressDialog, QPushButton, QStyle, QTabWidget, QToolBar, QToolButton, QWidget)
 
 from reflectors import RETROREFLECTORS
 from schematic_marks import MarkItem
-from appearance import apply_appearance
+from appearance import (SYMBOL_PACKS, ThemeSwitcher, apply_appearance, current_symbol_pack, cycle_appearance,
+                        install_hover_tooltips, is_dynamic_enabled, set_dynamic_enabled, set_symbol_pack,
+                        set_toolbar_labels, show_toolbar_labels, theme_notifier, ui_icon)
 from beam_path_ui import BeamPathsDialog
 from beam_ui import BeamItem, beam_style
 from catalog import Catalog
@@ -127,6 +130,7 @@ class MainWindow(QMainWindow):
         browser_action = view_menu.addAction(ui_text("Symbol Palette"))
         browser_action.setCheckable(True)
         browser_action.setChecked(True)
+        browser_action.setShortcut(QKeySequence("Ctrl+B"))
         grid_action = view_menu.addAction(ui_text("Schematic Grid"))
         grid_action.setCheckable(True)
         grid_action.setChecked(True)
@@ -172,6 +176,26 @@ class MainWindow(QMainWindow):
         self.preferences_separator = settings_menu.addSeparator()
         settings_menu.addAction(ui_text("Component Library…"), self.open_catalog_settings)
         settings_menu.addAction(ui_text("Manage DLCs…"), self.open_dlc_manager)
+        settings_menu.addSeparator()
+        symbol_pack_menu = settings_menu.addMenu(ui_text("Symbol Icons"))
+        self.symbol_pack_group = QActionGroup(self)
+        self.symbol_pack_actions = {}
+        active_pack = current_symbol_pack()
+        for pack_key, pack_label in SYMBOL_PACKS:
+            act = symbol_pack_menu.addAction(ui_text(pack_label))
+            act.setCheckable(True)
+            act.setChecked(pack_key == active_pack)
+            act.triggered.connect(lambda checked, key=pack_key: checked and set_symbol_pack(key, persist=True))
+            self.symbol_pack_group.addAction(act)
+            self.symbol_pack_actions[pack_key] = act
+        self.dynamic_action = settings_menu.addAction(ui_text("Dynamic"))
+        self.dynamic_action.setCheckable(True)
+        self.dynamic_action.setChecked(is_dynamic_enabled())
+        self.dynamic_action.toggled.connect(lambda checked: set_dynamic_enabled(checked, persist=True))
+        self.toolbar_labels_action = settings_menu.addAction(ui_text("Show Toolbar Labels"))
+        self.toolbar_labels_action.setCheckable(True)
+        self.toolbar_labels_action.setChecked(show_toolbar_labels())
+        self.toolbar_labels_action.toggled.connect(lambda checked: set_toolbar_labels(checked, persist=True))
 
         self.schematic = SchematicWorkspace(catalog)
         canvas = self.schematic.canvas
@@ -192,10 +216,18 @@ class MainWindow(QMainWindow):
         lengths_action.toggled.connect(self.layout_workspace.view.set_show_lengths)
         show_dimensions.toggled.connect(self.layout_workspace.view.set_show_dimensions)
         self.tabs = QTabWidget()
-        self.tabs.addTab(self.schematic, ui_text("Schematic"))
-        self.tabs.addTab(self.layout_workspace, ui_text("Layout"))
-        self.tabs.addTab(self.maintenance_workspace, ui_text("Maintenance"))
+        self.tabs.setIconSize(QSize(15, 15))
+        self.tabs.addTab(self.schematic, ui_icon("beam", 15), ui_text("Schematic"))
+        self.tabs.addTab(self.layout_workspace, ui_icon("components", 15), ui_text("Layout"))
+        self.tabs.addTab(self.maintenance_workspace, ui_icon("wrench", 15), ui_text("Maintenance"))
         self.setCentralWidget(self.tabs)
+        self._tab_shortcuts = []
+        for tab_idx in range(3):
+            sc = QShortcut(QKeySequence(f"Ctrl+{tab_idx + 1}"), self)
+            sc.activated.connect(lambda idx=tab_idx: self.tabs.setCurrentIndex(idx))
+            self._tab_shortcuts.append(sc)
+        self._theme_shortcut = QShortcut(QKeySequence("Ctrl+T"), self)
+        self._theme_shortcut.activated.connect(lambda: cycle_appearance(persist=True))
         snap_action = self.layout_snap_menu.menuAction()
         layout_tools = ((self.arrange_action, "Sync from Schematic"), (self.table_action, "Table Settings"),
                         (preview_action, "3D Preview"), (snap_action, "Snap"), (check_action, "Table Check"),
@@ -248,6 +280,19 @@ class MainWindow(QMainWindow):
         browser_action.toggled.connect(self.schematic.browser.setVisible)
         grid_action.toggled.connect(self.schematic.scene.set_grid_visible)
         overview_action.toggled.connect(canvas.set_overview_enabled)
+        corner = QWidget(self.menuBar())
+        corner.setFixedSize(84, 26)
+        corner_layout = QHBoxLayout(corner)
+        corner_layout.setContentsMargins(0, 2, 8, 2)
+        corner_layout.setSpacing(0)
+        self.theme_switcher = ThemeSwitcher(corner)
+        corner_layout.addWidget(self.theme_switcher)
+        self.menuBar().setCornerWidget(corner, Qt.Corner.TopRightCorner)
+        self._dynamic_timer = QTimer(self)
+        self._dynamic_timer.setInterval(33)
+        self._dynamic_timer.timeout.connect(self._tick_dynamic_effects)
+        theme_notifier().changed.connect(self.refresh_theme_visuals)
+        self._sync_dynamic_timer()
         self.set_project(Project())
 
     def create_layout_snap_menu(self):
@@ -286,27 +331,44 @@ class MainWindow(QMainWindow):
         view = self.layout_workspace.view
         step = view.snap_spacing(self.project.hole_grid)
         self.layout_snap_menu.menuAction().setIconText(ui_text("Snap") + f" {step:g} mm" if view.snap_to_grid else ui_text("Snap Off"))
+        self.sync_toolbar_tooltips()
 
     def create_toolbar(self, file_actions, parts_action, layout_tools, popup_actions):
         toolbar = QToolBar(ui_text("Workspace"), self)
+        self.workspace_toolbar = toolbar
         toolbar.setObjectName("workspaceToolbar")
         toolbar.setMovable(False)
         toolbar.setFloatable(False)
         toolbar.setIconSize(QSize(16, 16))
-        toolbar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        toolbar.setContentsMargins(0, 0, 0, 0)
+        toolbar.setToolButtonStyle(
+            Qt.ToolButtonStyle.ToolButtonTextBesideIcon if show_toolbar_labels()
+            else Qt.ToolButtonStyle.ToolButtonIconOnly
+        )
         self.addToolBar(toolbar)
-        for action, label, icon in zip(file_actions, ("New", "Open", "Save"),
-                                       ("SP_FileIcon", "SP_DialogOpenButton", "SP_DialogSaveButton")):
-            action.setIcon(self.style().standardIcon(getattr(QStyle.StandardPixmap, icon)))
+        self._themed_icons = []
+
+        def bind_icon(action, icon_name):
+            self._themed_icons.append((action, icon_name))
+            action.setIcon(ui_icon(icon_name, 16))
+
+        for action, label, icon_name in zip(file_actions, ("New", "Open", "Save"),
+                                            ("file_new", "folder_open", "save")):
+            bind_icon(action, icon_name)
             action.setIconText(ui_text(label))
             toolbar.addAction(action)
         self.history_tools = self.add_toolbar_group(toolbar, ((self.undo_action, "Undo"), (self.redo_action, "Redo")))
-        for action, icon in ((self.undo_action, "SP_ArrowBack"), (self.redo_action, "SP_ArrowForward")):
-            action.setIcon(self.style().standardIcon(getattr(QStyle.StandardPixmap, icon)))
+        for action, icon_name in ((self.undo_action, "undo"), (self.redo_action, "redo")):
+            bind_icon(action, icon_name)
             toolbar.widgetForAction(action).setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
         schematic = self.add_toolbar_group(toolbar, (
             (self.select_action, "Select"), (self.connect_action, "Beam"),
             (self.text_action, "Text"), (self.box_action, "Dashed Box")))
+        for action, icon_name in (
+            (self.select_action, "select"), (self.connect_action, "beam"),
+            (self.text_action, "text"), (self.box_action, "dashed_box"),
+        ):
+            bind_icon(action, icon_name)
         wavelength_label = QLabel(ui_text("New Beam"))
         wavelength_label.setBuddy(self.schematic.wavelength)
         self.schematic.wavelength.setAccessibleName(ui_text("New Beam Wavelength"))
@@ -316,23 +378,149 @@ class MainWindow(QMainWindow):
             schematic.append(toolbar.addWidget(widget))
         schematic.extend(self.add_toolbar_group(toolbar, ((self.fit_action, "Fit"), (self.zoom_in, "+"),
                                                            (self.zoom_out, "−"), (parts_action, "Parts List"))))
+        for action, icon_name in (
+            (self.fit_action, "fit"), (self.zoom_in, "zoom_in"),
+            (self.zoom_out, "zoom_out"), (parts_action, "parts_list"),
+        ):
+            bind_icon(action, icon_name)
 
         layout = self.add_toolbar_group(toolbar, layout_tools)
+        layout_icon_map = {
+            "Sync from Schematic": "sync",
+            "Table Settings": "table",
+            "3D Preview": "cube3d",
+            "Snap": "snap",
+            "Table Check": "check",
+            "Display": "display",
+            "Beam Paths": "paths",
+            "Beam Simulation": "simulate",
+        }
+        for action, label in layout_tools:
+            if label in layout_icon_map:
+                bind_icon(action, layout_icon_map[label])
         for action in popup_actions:
             toolbar.widgetForAction(action).setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
 
         maintenance = self.maintenance_workspace
-        maintenance_tools = [toolbar.addSeparator(), toolbar.addAction(ui_text("Fit Table"), maintenance.view.fit_board)]
-        for action, label in ((maintenance.record_action, "Record Measurement"), (maintenance.note_action, "Add Note"),
-                              (maintenance.history_action, "History"), (maintenance.components_action, "Components"),
-                              (maintenance.details_action, "Details")):
+        fit_table_action = toolbar.addAction(ui_text("Fit Table"), maintenance.view.fit_board)
+        bind_icon(fit_table_action, "fit")
+        maintenance_tools = [toolbar.addSeparator(), fit_table_action]
+        for action, label, icon_name in (
+            (maintenance.record_action, "Record Measurement", "measure"),
+            (maintenance.note_action, "Add Note", "note"),
+            (maintenance.history_action, "History", "history"),
+            (maintenance.components_action, "Components", "components"),
+            (maintenance.details_action, "Details", "details"),
+        ):
+            bind_icon(action, icon_name)
             action.setIconText(ui_text(label))
             toolbar.addAction(action)
             maintenance_tools.append(action)
         self.workspace_actions = {self.schematic: schematic, self.layout_workspace: layout,
                                   self.maintenance_workspace: maintenance_tools}
+        self.sync_toolbar_tooltips()
         self.show_workspace_actions()
         self.update_toolbar_width()
+
+    def sync_toolbar_tooltips(self):
+        toolbar = getattr(self, "workspace_toolbar", None)
+        if toolbar is None:
+            return
+        toolbar.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips, True)
+        for action in toolbar.actions():
+            if action.isSeparator():
+                continue
+            widget = toolbar.widgetForAction(action)
+            if not isinstance(widget, QToolButton):
+                continue
+            widget.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips, True)
+            full_text = re.sub(r"\(&[A-Za-z]\)", "", action.text() or "").replace("&", "").rstrip("….").strip()
+            icon_text = re.sub(r"\(&[A-Za-z]\)", "", action.iconText() or "").replace("&", "").rstrip("….").strip()
+            title = full_text if (full_text and len(icon_text) <= 2) else (icon_text or full_text)
+            existing = (action.toolTip() or "").replace("&", "").strip()
+            if existing and "·" in existing:
+                base = existing
+            elif title:
+                base = title
+            else:
+                base = existing
+            shortcut = action.shortcut().toString(QKeySequence.SequenceFormat.NativeText)
+            tip = f"{base} ({shortcut})" if (shortcut and shortcut not in base) else base
+            if tip:
+                action.setToolTip(tip)
+                widget.setToolTip(tip)
+        if hasattr(self, "schematic"):
+            self.schematic.wavelength.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips, True)
+            self.schematic.snap.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips, True)
+            self.schematic.wavelength.setToolTip(ui_text("New Beam Wavelength"))
+            self.schematic.snap.setToolTip(ui_text("Snap"))
+        install_hover_tooltips(toolbar)
+
+    def refresh_theme_visuals(self, *_args):
+        active_pack = current_symbol_pack()
+        for key, act in getattr(self, "symbol_pack_actions", {}).items():
+            act.setChecked(key == active_pack)
+        if hasattr(self, "dynamic_action"):
+            with QSignalBlocker(self.dynamic_action):
+                self.dynamic_action.setChecked(is_dynamic_enabled())
+        if hasattr(self, "toolbar_labels_action"):
+            with QSignalBlocker(self.toolbar_labels_action):
+                self.toolbar_labels_action.setChecked(show_toolbar_labels())
+        if hasattr(self, "workspace_toolbar"):
+            self.workspace_toolbar.setToolButtonStyle(
+                Qt.ToolButtonStyle.ToolButtonTextBesideIcon if show_toolbar_labels()
+                else Qt.ToolButtonStyle.ToolButtonIconOnly
+            )
+            for act in (self.undo_action, self.redo_action):
+                w = self.workspace_toolbar.widgetForAction(act)
+                if w is not None:
+                    w.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
+            self.sync_toolbar_tooltips()
+        self._sync_dynamic_timer()
+        for action, icon_name in getattr(self, "_themed_icons", ()):
+            action.setIcon(ui_icon(icon_name, 16))
+        if hasattr(self, "tabs"):
+            for idx, icon_name in enumerate(("beam", "components", "wrench")):
+                self.tabs.setTabIcon(idx, ui_icon(icon_name, 15))
+        if hasattr(self, "schematic"):
+            self.schematic.refresh_theme()
+        for workspace in (getattr(self, "layout_workspace", None), getattr(self, "maintenance_workspace", None)):
+            if workspace is not None:
+                if hasattr(workspace.view, "refresh_theme"):
+                    workspace.view.refresh_theme()
+                elif hasattr(workspace.view.scene(), "refresh_theme"):
+                    workspace.view.scene().refresh_theme()
+                    workspace.view.viewport().update()
+        if hasattr(self, "maintenance_workspace") and hasattr(self.maintenance_workspace, "trend"):
+            self.maintenance_workspace.trend.refresh_theme()
+
+    def _sync_dynamic_timer(self):
+        timer = getattr(self, "_dynamic_timer", None)
+        if timer is None:
+            return
+        if is_dynamic_enabled():
+            if not timer.isActive():
+                timer.start()
+        else:
+            if timer.isActive():
+                timer.stop()
+            self._tick_dynamic_effects()
+
+    def _tick_dynamic_effects(self):
+        page = self.tabs.currentWidget() if hasattr(self, "tabs") else None
+        if page is getattr(self, "schematic", None):
+            self.schematic.canvas.viewport().update()
+        elif page is getattr(self, "layout_workspace", None):
+            self.layout_workspace.view.viewport().update()
+        elif page is getattr(self, "maintenance_workspace", None):
+            self.maintenance_workspace.view.viewport().update()
+
+    def retranslate_ui(self, *_args):
+        if hasattr(self, "theme_switcher"):
+            self.theme_switcher.refresh()
+        self.sync_toolbar_tooltips()
+        if hasattr(self, "schematic"):
+            self.schematic.browser.tree.viewport().update()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
