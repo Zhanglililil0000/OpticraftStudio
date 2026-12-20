@@ -3,6 +3,7 @@
 from collections import defaultdict
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
+import sys
 
 from asset_library import identity
 from component_pack import load_pack
@@ -14,7 +15,9 @@ from schematic_symbols import component_symbol
 
 BUILTIN_PACK_ID = "opticraftstudio.defaults"
 BUILTIN_PACK_NAME = "OpticraftStudio Defaults"
-BUILTIN_PACK_PATH = Path(__file__).resolve().parents[1] / "dlc" / "builtin" / "OpticraftStudio-Defaults.opticraft-dlc"
+BUILTIN_PACK_PATH = (
+    Path(sys._MEIPASS) if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[1]
+) / "dlc" / "builtin" / "OpticraftStudio-Defaults.opticraft-dlc"
 
 
 def dlc_name(pack_id, name, publisher):

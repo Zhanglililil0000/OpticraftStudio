@@ -1,13 +1,16 @@
 """Shared drawing symbols, legacy model identities and installed top views."""
 
 import json
+import sys
 import unicodedata
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
 
-ASSET_ROOT = Path(__file__).resolve().parent.parent / "assets"
+ASSET_ROOT = (
+    Path(sys._MEIPASS) if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
+) / "assets"
 
 
 def identity(text):

@@ -1518,6 +1518,7 @@ class MainWindow(QMainWindow):
 
 def main():
     parser = argparse.ArgumentParser(description="OpticraftStudio desktop application")
+    parser.add_argument("project", nargs="?", type=Path, help="Optional .opticraft project file to open")
     parser.add_argument("--db", type=Path, help="Use a separate catalog database")
     parser.add_argument("--empty", action="store_true", help="Skip installing the default DLC at startup")
     options = parser.parse_args()
@@ -1576,6 +1577,13 @@ def main():
     window.show()
     startup.setValue(4)
     startup.close()
+    if options.project is not None and options.project.is_file():
+        try:
+            loaded = Project.load(options.project)
+        except (OSError, ValueError, OverflowError) as error:
+            QMessageBox.warning(window, ui_text("Could Not Open Project"), ui_message(str(error)))
+        else:
+            window.set_project(loaded, options.project)
     if asset_error:
         QMessageBox.warning(window, ui_text("Could Not Load the Built-in DLC"), ui_message(asset_error))
     sys.exit(app.exec())
