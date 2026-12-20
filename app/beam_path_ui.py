@@ -1,5 +1,6 @@
 """Modeless editor and comparison table for the active project's beam paths."""
 
+from ui_language import ui_message, ui_text
 from dataclasses import replace
 from uuid import uuid4
 
@@ -22,23 +23,25 @@ class BeamPathsDialog(QDialog):
         self.catalog = catalog
         self.project = None
         self.results = {}
-        self.setWindowTitle("Beam Path Comparison")
+        self.setWindowTitle(ui_text("Beam Path Comparison"))
         self.resize(760, 620)
         panel = QVBoxLayout(self)
 
         tools = QHBoxLayout()
-        self.new_button = QPushButton("New Path…")
+        self.new_button = QPushButton(ui_text("New Path…"))
         self.new_button.clicked.connect(lambda: self.edit_name())
         tools.addWidget(self.new_button)
-        self.rename_button = QPushButton("Rename…")
+        self.rename_button = QPushButton(ui_text("Rename…"))
         self.rename_button.clicked.connect(lambda: self.edit_name(self.current_path()))
         tools.addWidget(self.rename_button)
-        self.delete_button = QPushButton("Delete Path")
+        self.delete_button = QPushButton(ui_text("Delete Path"))
         self.delete_button.clicked.connect(self.delete_path)
         tools.addWidget(self.delete_button)
         tools.addStretch()
-        tools.addWidget(QLabel("Compare against"))
+        tools.addWidget(QLabel(ui_text("Compare against")))
         self.reference = QComboBox()
+        self.reference.setProperty("userItems",True)
+        self.reference.setProperty("firstCaption","No reference")
         self.reference.currentIndexChanged.connect(self.set_reference)
         tools.addWidget(self.reference, 1)
         panel.addLayout(tools)
@@ -49,13 +52,13 @@ class BeamPathsDialog(QDialog):
 
         options = QHBoxLayout()
         self.components = QComboBox()
-        self.components.setAccessibleName("Component to append")
+        self.components.setAccessibleName(ui_text("Component to append"))
         self.components.currentIndexChanged.connect(self.update_buttons)
         options.addWidget(self.components, 1)
-        self.append_button = QPushButton("Append Visit")
+        self.append_button = QPushButton(ui_text("Append Visit"))
         self.append_button.clicked.connect(lambda: self.append_visit(self.components.currentData()))
         options.addWidget(self.append_button)
-        self.record = QCheckBox("Record board clicks")
+        self.record = QCheckBox(ui_text("Record board clicks"))
         self.finished.connect(lambda: self.record.setChecked(False))
         options.addWidget(self.record)
         panel.addLayout(options)
@@ -64,21 +67,21 @@ class BeamPathsDialog(QDialog):
         self.visits.itemSelectionChanged.connect(self.update_buttons)
         panel.addWidget(self.visits, 2)
         order = QHBoxLayout()
-        self.up = QPushButton("Move Up")
+        self.up = QPushButton(ui_text("Move Up"))
         self.up.clicked.connect(lambda: self.move_visit(-1))
         order.addWidget(self.up)
-        self.down = QPushButton("Move Down")
+        self.down = QPushButton(ui_text("Move Down"))
         self.down.clicked.connect(lambda: self.move_visit(1))
         order.addWidget(self.down)
-        self.remove = QPushButton("Remove Visit")
+        self.remove = QPushButton(ui_text("Remove Visit"))
         self.remove.clicked.connect(self.remove_visit)
         order.addWidget(self.remove)
         order.addStretch()
-        close = QPushButton("Close")
+        close = QPushButton(ui_text("Close"))
         close.clicked.connect(self.close)
         order.addWidget(close)
         panel.addLayout(order)
-        description = QLabel("Board-plane lengths from each exit to the next input. Uses the placement point when CAD is unavailable.")
+        description = QLabel(ui_text("Board-plane lengths from each exit to the next input. Uses the placement point when CAD is unavailable."))
         description.setWordWrap(True)
         panel.addWidget(description)
 
@@ -101,7 +104,7 @@ class BeamPathsDialog(QDialog):
         reference_mm = reference.total_mm if reference else None
         with QSignalBlocker(self.reference), QSignalBlocker(self.paths), QSignalBlocker(self.components):
             self.reference.clear()
-            self.reference.addItem("No reference", None)
+            self.reference.addItem(ui_message("No reference"), None)
             self.paths.setRowCount(0)
             for path in project.beam_paths.values():
                 result = self.results[path.id]
@@ -118,7 +121,7 @@ class BeamPathsDialog(QDialog):
                     if result.anchors:
                         notes.append(f"{result.anchors} estimated endpoints")
                     status = ", ".join(notes) or "Complete"
-                add_row(self.paths, (path.name, f"{total:.3f}" if total is not None else "—", delta, status), path.id)
+                add_row(self.paths, (path.name, f"{total:.3f}" if total is not None else "—", delta, status), path.id, translated=(3,))
                 self.reference.addItem(path.name, path.id)
                 if path.id == path_id:
                     self.paths.selectRow(self.paths.rowCount() - 1)
@@ -150,7 +153,7 @@ class BeamPathsDialog(QDialog):
                             status = "Previous component unavailable"
                         elif not segment.connected:
                             status = "No directed beam link"
-                    add_row(self.visits, (index + 1, title, f"{length:.3f}" if length is not None else "—", status))
+                    add_row(self.visits, (index + 1, title, f"{length:.3f}" if length is not None else "—", status), translated=(3,))
                 if selected >= 0 and self.visits.rowCount():
                     self.visits.selectRow(min(selected, self.visits.rowCount() - 1))
         self.update_buttons()
@@ -172,7 +175,7 @@ class BeamPathsDialog(QDialog):
         title = "Rename Beam Path" if path else "New Beam Path"
         name = path.name if path else ""
         while True:
-            name, accepted = QInputDialog.getText(self, title, "Path name", text=name)
+            name, accepted = QInputDialog.getText(self, ui_message(title), ui_text("Path name"), text=name)
             if not accepted:
                 return
             updated = replace(path, name=name.strip()) if path else BeamPath(uuid4().hex, name.strip())
@@ -181,7 +184,7 @@ class BeamPathsDialog(QDialog):
             try:
                 self.project.store_beam_path(updated)
             except ValueError as error:
-                QMessageBox.warning(self, title, str(error))
+                QMessageBox.warning(self, ui_message(title), ui_message(str(error)))
             else:
                 self.refresh(self.project, updated.id)
                 self.changed.emit()
@@ -189,7 +192,7 @@ class BeamPathsDialog(QDialog):
 
     def delete_path(self):
         path = self.current_path()
-        if path and QMessageBox.question(self, "Delete Beam Path", f"Delete '{path.name}'?") == QMessageBox.StandardButton.Yes:
+        if path and QMessageBox.question(self, ui_text("Delete Beam Path"), ui_message(f"Delete '{path.name}'?")) == QMessageBox.StandardButton.Yes:
             self.project.remove_beam_path(path.id)
             self.refresh(self.project, visit=-1)
             self.changed.emit()

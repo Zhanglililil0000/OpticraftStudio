@@ -1,4 +1,5 @@
 """Position one optic along a drawn leg using optical reference distances."""
+from ui_language import ui_message, ui_text
 from collections import defaultdict, deque
 from dataclasses import dataclass, replace
 from math import cos, radians, sin
@@ -104,17 +105,17 @@ class FocusPosition(QWidget):
         self.refs = []
         box = QVBoxLayout(self)
         box.setContentsMargins(0,3,0,0)
-        box.addWidget(QLabel("Beam path distance (mm)"))
+        box.addWidget(QLabel(ui_text("Beam path distance (mm)")))
         self.reference = QComboBox()
         self.reference.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.reference.setMinimumContentsLength(8)
-        self.reference.setToolTip("Position the selected optic after an upstream reference or before a downstream reference. Distance follows the beam path.")
+        self.reference.setToolTip(ui_text("Position the selected optic after an upstream reference or before a downstream reference. Distance follows the beam path."))
         box.addWidget(self.reference)
         self.distance = QDoubleSpinBox()
         self.distance.setDecimals(4)
         self.distance.setRange(0,1e9)
         self.distance.setKeyboardTracking(False)
-        self.apply = QPushButton("Set distance")
+        self.apply = QPushButton(ui_text("Set distance"))
         row = QHBoxLayout()
         row.addWidget(self.distance,1)
         row.addWidget(self.apply)
@@ -172,13 +173,13 @@ class FocusPosition(QWidget):
         self.apply.setEnabled(i>=0)
         self.distance.setEnabled(i>=0)
         self.distance.setValue(self.refs[i].distance if i>=0 else 0)
-        self.note.setText("" if i>=0 else "Place and connect the adjacent optics.")
+        self.note.setText(ui_message("" if i>=0 else "Place and connect the adjacent optics."))
 
     def set_distance(self):
         ref = self.refs[self.reference.currentIndex()]
         delta = self.distance.value()-ref.distance
         if ref.leg+delta<=1e-6:
-            self.note.setText(f"Distance must exceed {ref.distance-ref.leg:.4f} mm.")
+            self.note.setText(ui_message(f"Distance must exceed {ref.distance-ref.leg:.4f} mm."))
             return
         self.move_optic(delta*ref.dx,delta*ref.dy,"Set beam distance")
 
@@ -186,25 +187,25 @@ class FocusPosition(QWidget):
         ws = self.workspace
         pose = ws.inspector_pose(self.key)
         if ws.project.stage_for(self.key) is not None:
-            self.note.setText("Adjust the stage or detach the optic first.")
+            self.note.setText(ui_text("Adjust the stage or detach the optic first."))
             return
         if abs(dx)+abs(dy)<1e-7:
-            self.note.setText("Already at target.")
+            self.note.setText(ui_text("Already at target."))
             return
         if not (ws.project.components[self.key].beam_parameters or {}).get("shared_focus"):
             for r in self.refs:
                 if (r.distance==r.leg and abs(r.dx*dy-r.dy*dx)<1e-6
                         and r.leg+r.dx*dx+r.dy*dy<=1e-6):
-                    self.note.setText("Target would cross an adjacent optic.")
+                    self.note.setText(ui_text("Target would cross an adjacent optic."))
                     return
         target = replace(pose,x_mm=pose.x_mm+dx,y_mm=pose.y_mm+dy)
         if (ws.project.components[self.key].beam_parameters or {}).get("shared_focus"):
             trial = list(references(ws.view,self.key,target))
             if {r.edge for r in trial}!={r.edge for r in self.refs}:
-                self.note.setText("Both beams must stay inside the shared lens.")
+                self.note.setText(ui_text("Both beams must stay inside the shared lens."))
                 return
         if not ws.commit_placements({self.key:target},title):
-            self.note.setText("Cannot move there. Check table limits.")
+            self.note.setText(ui_text("Cannot move there. Check table limits."))
             return
         message = f"Moved {(dx*dx+dy*dy)**.5:.4f} mm"
         overlaps = sorted(ws.project.components[k].display_label for pair in ws.view.clash_pairs
@@ -213,4 +214,4 @@ class FocusPosition(QWidget):
             message += " · Overlap: " + ", ".join(overlaps)
         if self.key in ws.view.outside:
             message += " · Beyond table edge"
-        self.note.setText(message)
+        self.note.setText(ui_message(message))

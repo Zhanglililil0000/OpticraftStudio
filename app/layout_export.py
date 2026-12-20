@@ -1,5 +1,6 @@
 """Export the whole table with physical page units and a 100 mm reference bar."""
 
+from ui_language import ui_text
 from math import ceil, sqrt
 from pathlib import Path
 
@@ -78,7 +79,7 @@ def write_layout(view, destination, *, vector):
         output.setResolution(round(25.4 * SVG_PIXELS_PER_MM))
         output.setSize(size)
         output.setViewBox(QRect(0, 0, size.width(), size.height()))
-        output.setTitle("OpticraftStudio Layout")
+        output.setTitle(ui_text("OpticraftStudio Layout"))
     else:
         output = QImage(size, QImage.Format.Format_RGB32)
         if output.isNull():

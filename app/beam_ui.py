@@ -1,5 +1,6 @@
 """Graphics and wavelength editing for directed schematic beams."""
 
+from ui_language import ui_text
 import math
 import re
 from schematic_symbols import component_symbol
@@ -85,7 +86,7 @@ class BeamItem(QGraphicsPathItem):
         if self.band and component_symbol(self.source_item.part) in ("source","beam_entry","crystal","nonlinear_crystal","filter"):
             caption = " · ".join(filter(None,(caption,(self.band.role+" "+self.band.limits).strip())))
         self.label.setText(caption)
-        self.setToolTip(self.band.label if self.band else self.beam.label or "Beam (wavelength unspecified)")
+        self.setToolTip(self.band.label if self.band else self.beam.label or ui_text("Beam (wavelength unspecified)"))
         self.update_pen()
         self.update_geometry()
 

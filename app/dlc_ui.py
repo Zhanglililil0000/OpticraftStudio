@@ -1,5 +1,6 @@
 """DLC management and project dependency dialogs."""
 
+from ui_language import ui_message, ui_text
 import sqlite3
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
@@ -24,7 +25,7 @@ INSTALL_ERRORS = (OSError, ValueError, TypeError, KeyError, OverflowError, Impor
 def choose_dlc(catalog, parent, *, builtin_only=False):
     title = "Install or Replace Built-in DLC" if builtin_only else "Install Component DLC"
     filename, _ = QFileDialog.getOpenFileName(
-        parent, title, "", "Opticraft DLC (*.opticraft-dlc)",
+        parent, ui_message(title), "", ui_message("Opticraft DLC (*.opticraft-dlc)"),
         options=QFileDialog.Option.DontUseNativeDialog,
     )
     if not filename:
@@ -35,7 +36,7 @@ def choose_dlc(catalog, parent, *, builtin_only=False):
             raise ValueError(f"Choose a built-in package with ID {BUILTIN_PACK_ID}.")
         return pack.manifest, catalog.install_pack(pack)
     except INSTALL_ERRORS as error:
-        QMessageBox.warning(parent, "Could Not Install DLC", str(error))
+        QMessageBox.warning(parent, ui_text("Could Not Install DLC"), ui_message(str(error)))
         return None
 
 
@@ -49,17 +50,17 @@ class DlcManager(QDialog):
         super().__init__(parent)
         self.catalog = catalog
         self.packages = {}
-        self.setWindowTitle("Manage DLCs")
+        self.setWindowTitle(ui_text("Manage DLCs"))
         self.resize(780, 415)
         layout = QVBoxLayout(self)
         install_actions = QHBoxLayout()
-        self.install = QPushButton("Install Model DLC…")
+        self.install = QPushButton(ui_text("Install Model DLC…"))
         self.install.clicked.connect(self.install_package)
         install_actions.addWidget(self.install)
-        feature = QPushButton("Install / Update Feature…")
+        feature = QPushButton(ui_text("Install / Update Feature…"))
         feature.clicked.connect(self.install_feature)
         install_actions.addWidget(feature)
-        self.replace_builtin = QPushButton("Install / Replace Built-in…")
+        self.replace_builtin = QPushButton(ui_text("Install / Replace Built-in…"))
         self.replace_builtin.clicked.connect(lambda: self.install_package(builtin_only=True))
         install_actions.addWidget(self.replace_builtin)
         install_actions.addStretch()
@@ -73,10 +74,10 @@ class DlcManager(QDialog):
         layout.addWidget(self.listing, 1)
 
         actions = QHBoxLayout()
-        self.toggle = QPushButton("Disable")
+        self.toggle = QPushButton(ui_text("Disable"))
         self.toggle.clicked.connect(self.toggle_package)
         actions.addWidget(self.toggle)
-        self.remove = QPushButton("Remove DLC…")
+        self.remove = QPushButton(ui_text("Remove DLC…"))
         self.remove.clicked.connect(self.remove_package)
         actions.addWidget(self.remove)
         actions.addStretch()
@@ -89,7 +90,7 @@ class DlcManager(QDialog):
         self.status.setWordWrap(True)
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         footer.addWidget(self.status, 1)
-        close = QPushButton("Close")
+        close = QPushButton(ui_text("Close"))
         close.clicked.connect(self.accept)
         footer.addWidget(close)
         layout.addLayout(footer)
@@ -108,11 +109,11 @@ class DlcManager(QDialog):
             for pack_id, package in self.packages.items():
                 name = dlc_name(pack_id, package["name"], package["publisher"]) if package else BUILTIN_PACK_NAME
                 status = ("Enabled" if package["enabled"] else "Disabled") if package else "Not installed"
-                add_row(self.listing, (name, pack_id, "Model", status), pack_id)
+                add_row(self.listing, (name, pack_id, "Model", status), pack_id, translated=(2, 3))
                 if pack_id == selected:
                     self.listing.selectRow(self.listing.rowCount() - 1)
             if self.prefs.installed.is_file():
-                add_row(self.listing, ("Beam Propagation", FEATURE, "Feature", self.prefs.state), FEATURE_ROW)
+                add_row(self.listing, ("Beam Propagation", FEATURE, "Feature", self.prefs.state), FEATURE_ROW, translated=(0, 2, 3))
                 if selected == FEATURE_ROW:
                     self.listing.selectRow(self.listing.rowCount() - 1)
         if self.listing.currentRow() < 0:
@@ -124,20 +125,20 @@ class DlcManager(QDialog):
         package = self.packages.get(pack_id)
         if pack_id == FEATURE_ROW:
             state = self.prefs.state
-            self.toggle.setText("Disable" if state == "Enabled" else "Enable")
+            self.toggle.setText(ui_message("Disable" if state == "Enabled" else "Enable"))
             self.toggle.setEnabled(bool(self.prefs.local_version))
             self.remove.setEnabled(True)
-            self.status.setText(f"Beam Propagation v{self.prefs.local_version}" if self.prefs.local_version
-                                else "Incompatible or damaged package. Install a compatible release or remove it.")
+            self.status.setText(ui_message(f"Beam Propagation v{self.prefs.local_version}" if self.prefs.local_version
+                                else "Incompatible or damaged package. Install a compatible release or remove it."))
             return
         self.status.clear()
         self.toggle.setEnabled(package is not None)
-        self.toggle.setText("Disable" if package and package["enabled"] else "Enable")
+        self.toggle.setText(ui_message("Disable" if package and package["enabled"] else "Enable"))
         self.remove.setEnabled(package is not None and pack_id != BUILTIN_PACK_ID)
 
     def notify_change(self, pack_id, message):
         self.reload_packages(pack_id)
-        self.status.setText(message)
+        self.status.setText(ui_message(message))
         self.changed.emit()
 
     def install_package(self, *, builtin_only=False):
@@ -151,8 +152,8 @@ class DlcManager(QDialog):
         self.notify_change(pack_id, message)
 
     def install_feature(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Install Feature", "",
-                                              "Opticraft DLC (*.opticraft-dlc)")
+        path, _ = QFileDialog.getOpenFileName(self, ui_text("Install Feature"), "",
+                                              ui_message("Opticraft DLC (*.opticraft-dlc)"))
         if path:
             self.change_feature(source=Path(path))
 
@@ -160,7 +161,7 @@ class DlcManager(QDialog):
         try:
             ok = self.prefs.install(self, source) if source else self.prefs.change(self, remove)
         except INSTALL_ERRORS as error:
-            QMessageBox.warning(self, "Feature DLC", str(error))
+            QMessageBox.warning(self, ui_text("Feature DLC"), ui_message(str(error)))
             return
         if ok:
             self.notify_change(FEATURE_ROW, f"Beam Propagation · {self.prefs.state}")
@@ -177,15 +178,15 @@ class DlcManager(QDialog):
         try:
             self.catalog.set_pack_enabled(pack_id, enabled)
         except (ValueError, sqlite3.Error) as error:
-            QMessageBox.warning(self, "Could Not Change DLC Status", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Change DLC Status"), ui_message(str(error)))
             return
         name = dlc_name(pack_id, package["name"], package["publisher"])
         self.notify_change(pack_id, f"{'Enabled' if enabled else 'Disabled'} {name}.")
 
     def remove_package(self):
         if self.selected_pack() == FEATURE_ROW:
-            if QMessageBox.question(self, "Remove Feature DLC",
-                                    "Remove the installed copy of Beam Propagation? Project data will be kept."
+            if QMessageBox.question(self, ui_text("Remove Feature DLC"),
+                                    ui_text("Remove the installed copy of Beam Propagation? Project data will be kept.")
                                     ) == QMessageBox.StandardButton.Yes:
                 self.change_feature(remove=True)
             return
@@ -195,9 +196,9 @@ class DlcManager(QDialog):
             return
         name = dlc_name(pack_id, package["name"], package["publisher"])
         choice = QMessageBox.question(
-            self, "Remove DLC",
-            f"Remove {name} from Component Library?\n"
-            "Project references and local CAD changes will be kept.",
+            self, ui_text("Remove DLC"),
+            ui_message(f"Remove {name} from Component Library?\n"
+            "Project references and local CAD changes will be kept."),
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No,
         )
         if choice != QMessageBox.StandardButton.Yes:
@@ -205,7 +206,7 @@ class DlcManager(QDialog):
         try:
             self.catalog.remove_pack(pack_id)
         except (ValueError, sqlite3.Error) as error:
-            QMessageBox.warning(self, "Could Not Remove DLC", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Remove DLC"), ui_message(str(error)))
             return
         self.notify_change(BUILTIN_PACK_ID, f"Removed {name} from Component Library.")
 
@@ -213,24 +214,24 @@ class DlcManager(QDialog):
 class DlcRequirementsDialog(QDialog):
     def __init__(self, missing, parent):
         super().__init__(parent)
-        self.setWindowTitle("Project DLC Requirements")
+        self.setWindowTitle(ui_text("Project DLC Requirements"))
         self.resize(900, 360)
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("Install or enable the following DLCs to restore the required models."))
+        layout.addWidget(QLabel(ui_text("Install or enable the following DLCs to restore the required models.")))
         self.listing = table(("DLC", "Status", "Required Models"))
         self.listing.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         for name, status, parts in missing:
             models = "\n".join(parts)
-            add_row(self.listing, (name, status, models))
+            add_row(self.listing, (name, status, models), translated=(1,))
             self.listing.item(self.listing.rowCount() - 1, 2).setToolTip(models)
         self.listing.resizeRowsToContents()
         layout.addWidget(self.listing, 1)
         actions = QHBoxLayout()
         actions.addStretch()
-        manage = QPushButton("Manage DLCs…")
+        manage = QPushButton(ui_text("Manage DLCs…"))
         manage.clicked.connect(self.accept)
         actions.addWidget(manage)
-        close = QPushButton("Continue")
+        close = QPushButton(ui_text("Continue"))
         close.clicked.connect(self.reject)
         actions.addWidget(close)
         layout.addLayout(actions)

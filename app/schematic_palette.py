@@ -1,5 +1,6 @@
 """The reusable optical symbols available to place on the schematic."""
 
+from ui_language import ui_text, translated_node
 from collections import Counter
 
 from PySide6.QtCore import QSize, Qt, Signal
@@ -60,7 +61,7 @@ class ComponentPalette(QWidget):
         panel.addWidget(heading("Schematic Symbols"))
 
         self.query = QLineEdit()
-        self.query.setPlaceholderText("Search symbols")
+        self.query.setPlaceholderText(ui_text("Search symbols"))
         self.query.setClearButtonEnabled(True)
         panel.addWidget(self.query)
 
@@ -80,27 +81,27 @@ class ComponentPalette(QWidget):
         self.tree.dragRequested.connect(self.drag_current)
         self.query.textChanged.connect(self.refresh_symbols)
 
-        self.empty = QLabel("Install or enable a DLC to place its components.")
+        self.empty = QLabel(ui_text("Install or enable a DLC to place its components."))
         self.empty.setProperty("role", "secondary")
         self.empty.setWordWrap(True)
         panel.addWidget(self.empty)
-        self.manage_dlcs = QPushButton("Manage DLCs…")
+        self.manage_dlcs = QPushButton(ui_text("Manage DLCs…"))
         self.manage_dlcs.clicked.connect(self.manageDlcsRequested)
         panel.addWidget(self.manage_dlcs)
-        self.place = QPushButton("Place Symbol")
+        self.place = QPushButton(ui_text("Place Symbol"))
         self.place.setObjectName("primary")
-        self.place.setToolTip("Click to place, or drag a symbol to the drawing.")
+        self.place.setToolTip(ui_text("Click to place, or drag a symbol to the drawing."))
         self.place.clicked.connect(self.place_current)
         panel.addWidget(self.place)
         self.refresh_icons()
 
     def opened_group(self, item):
         if item.parent() is None and not self.query.text().strip():
-            self.groups_open.add(item.text(0))
+            self.groups_open.add(item.source_label)
 
     def closed_group(self, item):
         if item.parent() is None and not self.query.text().strip():
-            self.groups_open.discard(item.text(0))
+            self.groups_open.discard(item.source_label)
 
     def selected_symbol(self):
         item = self.tree.currentItem()
@@ -130,12 +131,12 @@ class ComponentPalette(QWidget):
                 aliases = SEARCH_ALIASES.get(symbol, "")
                 variant = variant_info(model)
                 hint = variant[1] if variant else ""
-                text = normalize(" ".join((key, titles[key], model.spec_label, model.pack_name, aliases, hint)))
+                text = normalize(" ".join((key, titles[key], ui_text(titles[key]), model.spec_label, model.pack_name, aliases, hint)))
                 if all(token in text for token in tokens):
                     matches.append((key, model, symbol))
             if not matches:
                 continue
-            group = QTreeWidgetItem(self.tree, [title])
+            group = translated_node(QTreeWidgetItem(self.tree), title)
             group.setFlags(Qt.ItemFlag.ItemIsEnabled)
             font = group.font(0)
             font.setBold(True)
@@ -145,7 +146,7 @@ class ComponentPalette(QWidget):
                 caption = titles[key]
                 if model.component_kind and counts[normalize(caption)] > 1:
                     caption = f"{caption} ({model.pack_name})"
-                item = QTreeWidgetItem(group, [caption])
+                item = translated_node(QTreeWidgetItem(group), caption)
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsDragEnabled)
                 item.setData(0, USER_DATA, key)
                 item.setIcon(0, category_icon(TYPES_BY_SYMBOL[symbol], self.category_icons))

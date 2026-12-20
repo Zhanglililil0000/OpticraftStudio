@@ -1,5 +1,6 @@
 """Interactive thumbnail of the schematic and its current viewport."""
 
+from ui_language import ui_text
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen, QTransform
 from PySide6.QtWidgets import QWidget
@@ -13,8 +14,8 @@ class SchematicOverview(QWidget):
         self.beams = ()
         self.bounds = QRectF()
         self.setFixedSize(184, 116)
-        self.setAccessibleName("Schematic Overview")
-        self.setToolTip("Click or drag to navigate. Double-click to fit the drawing.")
+        self.setAccessibleName(ui_text("Schematic Overview"))
+        self.setToolTip(ui_text("Click or drag to navigate. Double-click to fit the drawing."))
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.hide()
 
@@ -44,7 +45,7 @@ class SchematicOverview(QWidget):
         painter.setBrush(QColor("#fbfdff"))
         painter.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 6, 6)
         painter.setPen(QColor("#364e68"))
-        painter.drawText(QRectF(9, 3, self.width() - 18, 19), Qt.AlignmentFlag.AlignVCenter, "Overview")
+        painter.drawText(QRectF(9, 3, self.width() - 18, 19), Qt.AlignmentFlag.AlignVCenter, ui_text("Overview"))
         if self.bounds.isEmpty():
             painter.end()
             return

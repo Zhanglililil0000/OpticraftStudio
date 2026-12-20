@@ -1,5 +1,6 @@
 """Separate, modeless view of the active project's derived parts list."""
 
+from ui_language import ui_message, ui_text, translated_node
 import csv
 import io
 from pathlib import Path
@@ -19,7 +20,7 @@ def group_parameters(group):
 
 
 def group_header(parent, title, symbol=None):
-    node = QTreeWidgetItem(parent, [title])
+    node = translated_node(QTreeWidgetItem(parent), title)
     if symbol is not None:
         node.setIcon(0, symbol_icon(symbol))
     font = node.font(0)
@@ -38,7 +39,7 @@ class PartsListDialog(QDialog):
         super().__init__(parent)
         self.resize(900, 470)
         self.setMinimumSize(620, 300)
-        self.setWindowTitle("Project Parts List")
+        self.setWindowTitle(ui_text("Project Parts List"))
         layout = QVBoxLayout(self)
         layout.setContentsMargins(18, 16, 18, 14)
 
@@ -46,7 +47,7 @@ class PartsListDialog(QDialog):
         self.summary.setProperty("role", "secondary")
         layout.addWidget(self.summary)
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(("Category", "Part Number", "Brand", "Parameters", "Qty"))
+        self.tree.setHeaderLabels((ui_text("Category"), ui_text("Part Number"), ui_text("Brand"), ui_text("Parameters"), ui_text("Qty")))
         self.tree.setAlternatingRowColors(True)
         self.tree.setUniformRowHeights(True)
         header = self.tree.header()
@@ -60,11 +61,11 @@ class PartsListDialog(QDialog):
         self.tree.itemActivated.connect(self.locate_and_close)
         layout.addWidget(self.tree, 1)
         actions = QHBoxLayout()
-        self.export_button = QPushButton("Export CSV…")
+        self.export_button = QPushButton(ui_text("Export CSV…"))
         self.export_button.clicked.connect(self.export_csv)
         actions.addWidget(self.export_button)
         actions.addStretch()
-        close = QPushButton("Close")
+        close = QPushButton(ui_text("Close"))
         close.clicked.connect(self.close)
         actions.addWidget(close)
         layout.addLayout(actions)
@@ -75,11 +76,11 @@ class PartsListDialog(QDialog):
         for index in range(self.tree.topLevelItemCount()):
             section = self.tree.topLevelItem(index)
             if not section.isExpanded():
-                collapsed.add((section.text(0),))
+                collapsed.add((section.source_label,))
             for child in range(section.childCount()):
                 category = section.child(child)
                 if not category.isExpanded():
-                    collapsed.add((section.text(0), category.text(0)))
+                    collapsed.add((section.source_label, category.source_label))
         self.tree.clear()
         groups = project.bill()
         self.export_button.setEnabled(bool(groups))
@@ -96,7 +97,7 @@ class PartsListDialog(QDialog):
             node, component_ids = headers[category]
             number, maker = part.number, part.maker
             parameters = group_parameters(group)
-            row = QTreeWidgetItem(node, ["", number or "Unspecified", maker,
+            row = QTreeWidgetItem(node, ["", number or ui_text("Unspecified"), maker,
                                          " ".join(parameters.split()), str(len(group))])
             row.setToolTip(1, number)
             row.setToolTip(3, parameters)
@@ -111,13 +112,13 @@ class PartsListDialog(QDialog):
             node.setExpanded(key not in collapsed)
         total = len(project.components)
         self.summary.setText(
-            f"Components: {total}   ·   Line items: {len(groups)}"
-            if groups else "Add components to the schematic to build the parts list."
+            ui_message(f"Components: {total}   ·   Line items: {len(groups)}"
+            if groups else "Add components to the schematic to build the parts list.")
         )
 
     def export_csv(self):
         filename, _ = QFileDialog.getSaveFileName(
-            self, "Export Project Parts List", "parts-list.csv", "CSV (*.csv)",
+            self, ui_text("Export Project Parts List"), "parts-list.csv", ui_message("CSV (*.csv)"),
             options=QFileDialog.Option.DontUseNativeDialog,
         )
         if not filename:
@@ -131,7 +132,7 @@ class PartsListDialog(QDialog):
         data = output.getvalue().encode("utf-8-sig")
         file = QSaveFile(str(Path(filename).with_suffix(".csv")))
         if not file.open(QIODevice.OpenModeFlag.WriteOnly) or file.write(data) != len(data) or not file.commit():
-            QMessageBox.warning(self, "Could Not Export Parts List", file.errorString())
+            QMessageBox.warning(self, ui_text("Could Not Export Parts List"), ui_message(file.errorString()))
 
     def locate(self, item):
         self.componentsLocated.emit(item.data(0, USER_DATA))

@@ -1,5 +1,6 @@
 """Shared true-scale table drawing and Layout canvas interaction."""
 
+from ui_language import ui_message, ui_text
 from dataclasses import dataclass, field, replace
 from math import ceil, dist
 
@@ -218,7 +219,7 @@ class BoardBeam(QGraphicsLineItem):
         color, style = beam_style(beam.wavelength_nm)
         self.setPen(stroke(color, 2, style))
         self.arrow.setBrush(QColor(color))
-        self.setToolTip(band.label if band else beam.label or "Beam (wavelength unspecified)")
+        self.setToolTip(band.label if band else beam.label or ui_text("Beam (wavelength unspecified)"))
         self.move_ends(line)
 
     def move_ends(self, line):
@@ -401,7 +402,7 @@ class BoardView(QGraphicsView):
         self.selection_band.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.staging_title = BoardText(pixels=11, color="#526673")
         self.scene().addItem(self.staging_title)
-        self.staging_title.setText("Unplaced components")
+        self.staging_title.setText(ui_text("Unplaced components"))
         self.staging_title.hide()
         self.optical_marker = QGraphicsEllipseItem(-3.5, -3.5, 7, 7)
         self.optical_marker.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIgnoresTransformations)
@@ -663,7 +664,7 @@ class BoardView(QGraphicsView):
             else:
                 self.set_part_body(key, placed=False)
                 item.setRotation(0)
-                item.setToolTip(f"{part.caption}\nUnplaced")
+                item.setToolTip(ui_message(f"{part.caption}\nUnplaced"))
                 staged.append(key)
         self.arrange_staging(staged)
         self.sync_beams()
@@ -722,9 +723,9 @@ class BoardView(QGraphicsView):
         px, py, _ = table_point(point or PLACEHOLDER_OPTICAL_POINT, pose, point)
         stage = component_symbol(part) == "translation_stage"
         position = f"\nCarriage {pose.stage_position_mm:g} mm" if stage else ""
-        item.setToolTip(f"{part.caption}\n{part.model_description}\n"
+        item.setToolTip(ui_message(f"{part.caption}\n{part.model_description}\n"
                         f"{'Base' if stage else 'Optical'} X {px:.2f} mm · Y {py:.2f} mm · yaw {pose.yaw_deg:g}°"
-                        f"{position}")
+                        f"{position}"))
 
     def sync_beams(self):
         bands = self.project.spectral_edges()

@@ -1,5 +1,6 @@
 """Interactive drawing surface for the schematic."""
 
+from ui_language import ui_message, ui_text
 from math import floor
 from types import SimpleNamespace
 
@@ -836,14 +837,14 @@ class SchematicWorkspace(QWidget):
         split.addWidget(self.browser)
 
         self.wavelength = QLineEdit(self)
-        self.wavelength.setPlaceholderText("e.g. 532 nm or 3.4 µm")
+        self.wavelength.setPlaceholderText(ui_text("e.g. 532 nm or 3.4 µm"))
         self.wavelength.setMaximumWidth(125)
         self.snap = QComboBox(self)
-        self.snap.setAccessibleName("Schematic placement snap")
-        self.snap.setToolTip("Snap symbol centers. Hold Alt to move freely.")
+        self.snap.setAccessibleName(ui_text("Schematic placement snap"))
+        self.snap.setToolTip(ui_text("Snap symbol centers. Hold Alt to move freely."))
         for spacing in SNAP_SPACINGS:
             self.snap.addItem(f"{spacing:g} mm", spacing)
-        self.snap.addItem("Free", None)
+        self.snap.addItem(ui_message("Free"), None)
         self.scene = SchematicScene(self)
         self.scene.setBackgroundBrush(QBrush(QColor("#ffffff")))
         self.canvas = SchematicView(self.scene)

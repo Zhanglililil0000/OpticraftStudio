@@ -1,5 +1,6 @@
 """Readings over time for one component, measurement point, and quantity."""
 
+from ui_language import ui_text
 from math import isfinite
 
 from PySide6.QtCharts import QChart, QChartView, QDateTimeAxis, QLineSeries, QScatterSeries, QValueAxis
@@ -14,7 +15,7 @@ class MeasurementTrend(QChartView):
     def __init__(self):
         chart = QChart()
         super().__init__(chart)
-        self.setAccessibleName("Measurement trend over time")
+        self.setAccessibleName(ui_text("Measurement trend over time"))
         self.setRenderHint(QPainter.RenderHint.Antialiasing)
         self.setMinimumHeight(168)
         self.setMaximumHeight(210)

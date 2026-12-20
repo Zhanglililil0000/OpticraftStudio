@@ -1,5 +1,6 @@
 """Schematic-only annotations. A frame's interior never captures a click."""
 
+from ui_language import ui_text
 from dataclasses import replace
 from uuid import uuid4
 
@@ -77,7 +78,7 @@ class MarkTool:
         self.item = self.mode = None
 
     def edit_text(self, mark):
-        text, ok = QInputDialog.getMultiLineText(self.view, "Text Box", "Annotation", mark.text)
+        text, ok = QInputDialog.getMultiLineText(self.view, ui_text("Text Box"), ui_text("Annotation"), mark.text)
         if ok and text.strip():
             self.view.markChanged.emit(replace(mark, text=text.strip()))
 

@@ -1,5 +1,6 @@
 """OpticraftStudio desktop application and project actions."""
 
+from ui_language import ui_message, ui_text, configure_language, add_language_menu
 import argparse
 import json
 import sqlite3
@@ -74,103 +75,103 @@ class MainWindow(QMainWindow):
         self.resize(1400, 780)
         self.setMinimumSize(850, 540)
 
-        project_menu = self.menuBar().addMenu("&Project")
-        new_action = project_menu.addAction("&New", QKeySequence.StandardKey.New, self.new_project)
-        open_action = project_menu.addAction("&Open…", QKeySequence.StandardKey.Open, self.open_project)
-        save_action = project_menu.addAction("&Save", QKeySequence.StandardKey.Save, self.save_project)
-        project_menu.addAction("Save &As…", QKeySequence.StandardKey.SaveAs, self.save_as)
+        project_menu = self.menuBar().addMenu(ui_text("&Project"))
+        new_action = project_menu.addAction(ui_text("&New"), QKeySequence.StandardKey.New, self.new_project)
+        open_action = project_menu.addAction(ui_text("&Open…"), QKeySequence.StandardKey.Open, self.open_project)
+        save_action = project_menu.addAction(ui_text("&Save"), QKeySequence.StandardKey.Save, self.save_project)
+        project_menu.addAction(ui_text("Save &As…"), QKeySequence.StandardKey.SaveAs, self.save_as)
         if self.catalog.legacy_parts():
             project_menu.addSeparator()
-            project_menu.addAction("Recover Legacy Parts List as a New Schematic", self.import_legacy)
+            project_menu.addAction(ui_text("Recover Legacy Parts List as a New Schematic"), self.import_legacy)
         project_menu.addSeparator()
-        self.export_png = project_menu.addAction("Export Schematic PNG…", QKeySequence("Ctrl+Shift+E"),
+        self.export_png = project_menu.addAction(ui_text("Export Schematic PNG…"), QKeySequence("Ctrl+Shift+E"),
                                                  lambda: self.export_drawing("PNG"))
-        self.export_svg = project_menu.addAction("Export Schematic SVG…", QKeySequence("Ctrl+E"),
+        self.export_svg = project_menu.addAction(ui_text("Export Schematic SVG…"), QKeySequence("Ctrl+E"),
                                                  lambda: self.export_drawing("SVG"))
 
-        edit_menu = self.menuBar().addMenu("&Edit")
-        self.undo_action = edit_menu.addAction("Undo", QKeySequence.StandardKey.Undo, lambda: self.step_history())
-        self.redo_action = edit_menu.addAction("Redo", QKeySequence.StandardKey.Redo,
+        edit_menu = self.menuBar().addMenu(ui_text("&Edit"))
+        self.undo_action = edit_menu.addAction(ui_text("Undo"), QKeySequence.StandardKey.Undo, lambda: self.step_history())
+        self.redo_action = edit_menu.addAction(ui_text("Redo"), QKeySequence.StandardKey.Redo,
                                                lambda: self.step_history(redo=True))
         edit_menu.addSeparator()
-        self.cut_action = edit_menu.addAction("Cut", QKeySequence.StandardKey.Cut, self.cut_selection)
-        self.copy_action = edit_menu.addAction("Copy", QKeySequence.StandardKey.Copy, self.copy_selection)
-        self.paste_action = edit_menu.addAction("Paste", QKeySequence.StandardKey.Paste, self.paste_selection)
-        self.duplicate_action = edit_menu.addAction("Duplicate", QKeySequence("Ctrl+D"), self.duplicate_selection)
-        self.select_all_action = edit_menu.addAction("Select All", QKeySequence.StandardKey.SelectAll, self.select_all)
-        self.delete_action = edit_menu.addAction("Delete Selection", QKeySequence.StandardKey.Delete,
+        self.cut_action = edit_menu.addAction(ui_text("Cut"), QKeySequence.StandardKey.Cut, self.cut_selection)
+        self.copy_action = edit_menu.addAction(ui_text("Copy"), QKeySequence.StandardKey.Copy, self.copy_selection)
+        self.paste_action = edit_menu.addAction(ui_text("Paste"), QKeySequence.StandardKey.Paste, self.paste_selection)
+        self.duplicate_action = edit_menu.addAction(ui_text("Duplicate"), QKeySequence("Ctrl+D"), self.duplicate_selection)
+        self.select_all_action = edit_menu.addAction(ui_text("Select All"), QKeySequence.StandardKey.SelectAll, self.select_all)
+        self.delete_action = edit_menu.addAction(ui_text("Delete Selection"), QKeySequence.StandardKey.Delete,
                                                  self.delete_components)
         edit_menu.addSeparator()
-        self.select_action = edit_menu.addAction("Select", self.cancel_drawing)
+        self.select_action = edit_menu.addAction(ui_text("Select"), self.cancel_drawing)
         self.select_action.setCheckable(True)
-        self.connect_action = edit_menu.addAction("Connect Beam")
+        self.connect_action = edit_menu.addAction(ui_text("Connect Beam"))
         self.connect_action.setShortcut(QKeySequence("B"))
         self.connect_action.setCheckable(True)
         self.connect_action.toggled.connect(self.set_connect_mode)
-        self.component_properties_action = edit_menu.addAction("Component Properties", self.edit_selected_component)
-        self.beam_properties_action = edit_menu.addAction("Beam Properties", self.edit_selected_beam)
-        self.rotate_action = edit_menu.addAction("Rotate Symbol 45°", QKeySequence("R"), self.rotate_selection)
-        self.reverse_action = edit_menu.addAction("Reverse Beam", self.reverse_beam)
+        self.component_properties_action = edit_menu.addAction(ui_text("Component Properties"), self.edit_selected_component)
+        self.beam_properties_action = edit_menu.addAction(ui_text("Beam Properties"), self.edit_selected_beam)
+        self.rotate_action = edit_menu.addAction(ui_text("Rotate Symbol 45°"), QKeySequence("R"), self.rotate_selection)
+        self.reverse_action = edit_menu.addAction(ui_text("Reverse Beam"), self.reverse_beam)
 
-        self.text_action = edit_menu.addAction("Text Box", lambda: self.begin_mark("text"))
-        self.box_action = edit_menu.addAction("Dashed Box", lambda: self.begin_mark("box"))
+        self.text_action = edit_menu.addAction(ui_text("Text Box"), lambda: self.begin_mark("text"))
+        self.box_action = edit_menu.addAction(ui_text("Dashed Box"), lambda: self.begin_mark("box"))
 
-        view_menu = self.menuBar().addMenu("&View")
-        parts_action = view_menu.addAction("Parts List…", self.show_parts_list)
+        view_menu = self.menuBar().addMenu(ui_text("&View"))
+        parts_action = view_menu.addAction(ui_text("Parts List…"), self.show_parts_list)
         view_menu.addSeparator()
-        self.fit_action = view_menu.addAction("Fit Drawing", QKeySequence("F"), self.fit_drawing)
-        self.zoom_in = view_menu.addAction("Zoom In", QKeySequence.StandardKey.ZoomIn,
+        self.fit_action = view_menu.addAction(ui_text("Fit Drawing"), QKeySequence("F"), self.fit_drawing)
+        self.zoom_in = view_menu.addAction(ui_text("Zoom In"), QKeySequence.StandardKey.ZoomIn,
                                            lambda: self.schematic.canvas.zoom(1.2))
-        self.zoom_out = view_menu.addAction("Zoom Out", QKeySequence.StandardKey.ZoomOut,
+        self.zoom_out = view_menu.addAction(ui_text("Zoom Out"), QKeySequence.StandardKey.ZoomOut,
                                             lambda: self.schematic.canvas.zoom(1 / 1.2))
-        browser_action = view_menu.addAction("Symbol Palette")
+        browser_action = view_menu.addAction(ui_text("Symbol Palette"))
         browser_action.setCheckable(True)
         browser_action.setChecked(True)
-        grid_action = view_menu.addAction("Schematic Grid")
+        grid_action = view_menu.addAction(ui_text("Schematic Grid"))
         grid_action.setCheckable(True)
         grid_action.setChecked(True)
-        overview_action = view_menu.addAction("Schematic Overview")
+        overview_action = view_menu.addAction(ui_text("Schematic Overview"))
         overview_action.setCheckable(True)
         overview_action.setChecked(True)
-        self.label_menu = view_menu.addMenu("Schematic Labels")
-        self.show_part_number = self.label_menu.addAction("Part Number")
-        self.show_parameters = self.label_menu.addAction("Parameters")
+        self.label_menu = view_menu.addMenu(ui_text("Schematic Labels"))
+        self.show_part_number = self.label_menu.addAction(ui_text("Part Number"))
+        self.show_parameters = self.label_menu.addAction(ui_text("Parameters"))
         for action in (self.show_part_number, self.show_parameters):
             action.setCheckable(True)
             action.setChecked(action is self.show_part_number)
             action.toggled.connect(self.refresh_label_display)
 
-        layout_menu = self.menuBar().addMenu("&Layout")
-        self.arrange_action = layout_menu.addAction("Arrange from Schematic", self.arrange_layout)
-        self.arrange_action.setToolTip("Place schematic components from the tray and aim calibrated mirrors")
-        self.locate_layout_action = layout_menu.addAction("Locate Selected Component", self.locate_layout_selection)
-        self.table_action = layout_menu.addAction("Optical Table Settings…", self.show_table_settings)
-        self.table_action.setToolTip("Set table size, beam height and hole pattern")
-        check_action = layout_menu.addAction("Table Check…", self.show_table_check)
-        paths_action = layout_menu.addAction("Beam Paths…", self.show_beam_paths)
-        self.sim_action = layout_menu.addAction("Beam Simulation")
+        layout_menu = self.menuBar().addMenu(ui_text("&Layout"))
+        self.arrange_action = layout_menu.addAction(ui_text("Arrange from Schematic"), self.arrange_layout)
+        self.arrange_action.setToolTip(ui_text("Place schematic components from the tray and aim calibrated mirrors"))
+        self.locate_layout_action = layout_menu.addAction(ui_text("Locate Selected Component"), self.locate_layout_selection)
+        self.table_action = layout_menu.addAction(ui_text("Optical Table Settings…"), self.show_table_settings)
+        self.table_action.setToolTip(ui_text("Set table size, beam height and hole pattern"))
+        check_action = layout_menu.addAction(ui_text("Table Check…"), self.show_table_check)
+        paths_action = layout_menu.addAction(ui_text("Beam Paths…"), self.show_beam_paths)
+        self.sim_action = layout_menu.addAction(ui_text("Beam Simulation"))
         self.sim_action.setCheckable(True)
         self.sim_action.toggled.connect(self.show_simulation)
-        self.profile_action = layout_menu.addAction("Beam Profile…", self.show_profile)
-        dimensions_action = layout_menu.addAction("Dimensions…", self.show_layout_dimensions)
-        preview_action = layout_menu.addAction("3D Preview…", self.show_layout_preview)
-        display = layout_menu.addMenu("Display")
-        display.addAction("Fit Table", lambda: self.layout_workspace.view.fit_board())
-        display.addAction("Fit Optics", lambda: self.layout_workspace.view.fit_parts())
+        self.profile_action = layout_menu.addAction(ui_text("Beam Profile…"), self.show_profile)
+        dimensions_action = layout_menu.addAction(ui_text("Dimensions…"), self.show_layout_dimensions)
+        preview_action = layout_menu.addAction(ui_text("3D Preview…"), self.show_layout_preview)
+        display = layout_menu.addMenu(ui_text("Display"))
+        display.addAction(ui_text("Fit Table"), lambda: self.layout_workspace.view.fit_board())
+        display.addAction(ui_text("Fit Optics"), lambda: self.layout_workspace.view.fit_parts())
         display.addSeparator()
-        lengths_action = display.addAction("Beam Lengths")
+        lengths_action = display.addAction(ui_text("Beam Lengths"))
         lengths_action.setCheckable(True)
-        show_dimensions = display.addAction("Show Dimensions")
+        show_dimensions = display.addAction(ui_text("Show Dimensions"))
         show_dimensions.setCheckable(True)
         show_dimensions.setChecked(True)
         display.addAction(dimensions_action)
-        self.layout_snap_menu = layout_menu.addMenu("Snap")
+        self.layout_snap_menu = layout_menu.addMenu(ui_text("Snap"))
 
-        settings_menu = self.menuBar().addMenu("&Settings")
-        self.preferences_action = settings_menu.addAction("Preferences…", self.open_preferences)
+        settings_menu = self.menuBar().addMenu(ui_text("&Settings"))
+        self.preferences_action = settings_menu.addAction(ui_text("Preferences…"), self.open_preferences)
         self.preferences_separator = settings_menu.addSeparator()
-        settings_menu.addAction("Component Library…", self.open_catalog_settings)
-        settings_menu.addAction("Manage DLCs…", self.open_dlc_manager)
+        settings_menu.addAction(ui_text("Component Library…"), self.open_catalog_settings)
+        settings_menu.addAction(ui_text("Manage DLCs…"), self.open_dlc_manager)
 
         self.schematic = SchematicWorkspace(catalog)
         canvas = self.schematic.canvas
@@ -191,9 +192,9 @@ class MainWindow(QMainWindow):
         lengths_action.toggled.connect(self.layout_workspace.view.set_show_lengths)
         show_dimensions.toggled.connect(self.layout_workspace.view.set_show_dimensions)
         self.tabs = QTabWidget()
-        self.tabs.addTab(self.schematic, "Schematic")
-        self.tabs.addTab(self.layout_workspace, "Layout")
-        self.tabs.addTab(self.maintenance_workspace, "Maintenance")
+        self.tabs.addTab(self.schematic, ui_text("Schematic"))
+        self.tabs.addTab(self.layout_workspace, ui_text("Layout"))
+        self.tabs.addTab(self.maintenance_workspace, ui_text("Maintenance"))
         self.setCentralWidget(self.tabs)
         snap_action = self.layout_snap_menu.menuAction()
         layout_tools = ((self.arrange_action, "Sync from Schematic"), (self.table_action, "Table Settings"),
@@ -201,14 +202,14 @@ class MainWindow(QMainWindow):
                         (display.menuAction(), "Display"), (paths_action, "Beam Paths"), (self.sim_action, "Beam Simulation"))
         self.create_toolbar((new_action, open_action, save_action), parts_action, layout_tools,
                             (display.menuAction(), snap_action))
-        self.drawing_hint = QLabel(SCHEMATIC_HINT)
+        self.drawing_hint = QLabel(ui_text(SCHEMATIC_HINT))
         self.drawing_hint.setProperty("role", "secondary")
         self.statusBar().addWidget(self.drawing_hint, 1)
         self.beam_details = QToolButton()
         self.beam_details.clicked.connect(self.show_beam_details)
         self.statusBar().addPermanentWidget(self.beam_details)
         self.beam_details.hide()
-        self.dlc_notice = QPushButton("DLC Requirements…")
+        self.dlc_notice = QPushButton(ui_text("DLC Requirements…"))
         self.dlc_notice.clicked.connect(self.show_dlc_requirements)
         self.statusBar().addPermanentWidget(self.dlc_notice)
         self.dlc_notice.hide()
@@ -237,7 +238,7 @@ class MainWindow(QMainWindow):
         self.layout_workspace.changed.connect(lambda: self.refresh_layout_preview(placements_only=True))
         self.layout_workspace.changed.connect(self.update_selection)
         self.layout_workspace.schematicRequested.connect(lambda key: self.locate_components((key,)))
-        self.layout_workspace.statusMessage.connect(lambda message: self.statusBar().showMessage(message, 7000))
+        self.layout_workspace.statusMessage.connect(lambda message: self.statusBar().showMessage(ui_message(message), 7000))
         for workspace in (self.layout_workspace, self.maintenance_workspace):
             workspace.view.statusChanged.connect(lambda message, page=workspace: self.update_workspace_hint(page, message))
         self.maintenance_workspace.changed.connect(self.mark_non_schematic_edit)
@@ -251,7 +252,7 @@ class MainWindow(QMainWindow):
 
     def create_layout_snap_menu(self):
         menu = self.layout_snap_menu
-        self.layout_snap_enabled = menu.addAction("Enable Snap")
+        self.layout_snap_enabled = menu.addAction(ui_text("Enable Snap"))
         self.layout_snap_enabled.setCheckable(True)
         self.layout_snap_enabled.setChecked(True)
         steps = [("Match Hole Pitch", None), *((f"{step:g} mm", step) for step in SNAP_STEPS_MM)]
@@ -260,14 +261,14 @@ class MainWindow(QMainWindow):
             "Reference", (("Optical Point", OPTICAL_REFERENCE), ("Mount Anchor", MOUNT_REFERENCE)),
         )
         self.layout_snap_enabled.toggled.connect(self.apply_layout_snap)
-        menu.menuAction().setToolTip("Select the snap step and reference point · Hold Alt for free movement")
+        menu.menuAction().setToolTip(ui_text("Select the snap step and reference point · Hold Alt for free movement"))
 
     def add_snap_choices(self, title, choices):
         menu = self.layout_snap_menu
-        menu.addSection(title)
+        menu.addSection(ui_text(title))
         group = QActionGroup(menu)
         for label, value in choices:
-            option = menu.addAction(label)
+            option = menu.addAction(ui_text(label))
             option.setCheckable(True)
             option.setData(value)
             group.addAction(option)
@@ -284,10 +285,10 @@ class MainWindow(QMainWindow):
     def update_layout_snap_label(self):
         view = self.layout_workspace.view
         step = view.snap_spacing(self.project.hole_grid)
-        self.layout_snap_menu.menuAction().setIconText(f"Snap {step:g} mm" if view.snap_to_grid else "Snap Off")
+        self.layout_snap_menu.menuAction().setIconText(ui_text("Snap") + f" {step:g} mm" if view.snap_to_grid else ui_text("Snap Off"))
 
     def create_toolbar(self, file_actions, parts_action, layout_tools, popup_actions):
-        toolbar = QToolBar("Workspace", self)
+        toolbar = QToolBar(ui_text("Workspace"), self)
         toolbar.setObjectName("workspaceToolbar")
         toolbar.setMovable(False)
         toolbar.setFloatable(False)
@@ -297,7 +298,7 @@ class MainWindow(QMainWindow):
         for action, label, icon in zip(file_actions, ("New", "Open", "Save"),
                                        ("SP_FileIcon", "SP_DialogOpenButton", "SP_DialogSaveButton")):
             action.setIcon(self.style().standardIcon(getattr(QStyle.StandardPixmap, icon)))
-            action.setIconText(label)
+            action.setIconText(ui_text(label))
             toolbar.addAction(action)
         self.history_tools = self.add_toolbar_group(toolbar, ((self.undo_action, "Undo"), (self.redo_action, "Redo")))
         for action, icon in ((self.undo_action, "SP_ArrowBack"), (self.redo_action, "SP_ArrowForward")):
@@ -306,10 +307,10 @@ class MainWindow(QMainWindow):
         schematic = self.add_toolbar_group(toolbar, (
             (self.select_action, "Select"), (self.connect_action, "Beam"),
             (self.text_action, "Text"), (self.box_action, "Dashed Box")))
-        wavelength_label = QLabel("New Beam")
+        wavelength_label = QLabel(ui_text("New Beam"))
         wavelength_label.setBuddy(self.schematic.wavelength)
-        self.schematic.wavelength.setAccessibleName("New Beam Wavelength")
-        snap_label = QLabel("Snap")
+        self.schematic.wavelength.setAccessibleName(ui_text("New Beam Wavelength"))
+        snap_label = QLabel(ui_text("Snap"))
         snap_label.setBuddy(self.schematic.snap)
         for widget in (wavelength_label, self.schematic.wavelength, snap_label, self.schematic.snap):
             schematic.append(toolbar.addWidget(widget))
@@ -321,11 +322,11 @@ class MainWindow(QMainWindow):
             toolbar.widgetForAction(action).setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
 
         maintenance = self.maintenance_workspace
-        maintenance_tools = [toolbar.addSeparator(), toolbar.addAction("Fit Table", maintenance.view.fit_board)]
+        maintenance_tools = [toolbar.addSeparator(), toolbar.addAction(ui_text("Fit Table"), maintenance.view.fit_board)]
         for action, label in ((maintenance.record_action, "Record Measurement"), (maintenance.note_action, "Add Note"),
                               (maintenance.history_action, "History"), (maintenance.components_action, "Components"),
                               (maintenance.details_action, "Details")):
-            action.setIconText(label)
+            action.setIconText(ui_text(label))
             toolbar.addAction(action)
             maintenance_tools.append(action)
         self.workspace_actions = {self.schematic: schematic, self.layout_workspace: layout,
@@ -340,14 +341,14 @@ class MainWindow(QMainWindow):
 
     def update_toolbar_width(self):
         compact = self.width() < 1000
-        self.arrange_action.setIconText("Sync" if compact else "Sync from Schematic")
-        self.table_action.setIconText("Table" if compact else "Table Settings")
+        self.arrange_action.setIconText(ui_text("Sync" if compact else "Sync from Schematic"))
+        self.table_action.setIconText(ui_text("Table" if compact else "Table Settings"))
 
     @staticmethod
     def add_toolbar_group(toolbar, tools):
         actions = [toolbar.addSeparator()]
         for action, label in tools:
-            action.setIconText(label)
+            action.setIconText(ui_text(label))
             toolbar.addAction(action)
             actions.append(action)
         return actions
@@ -360,18 +361,18 @@ class MainWindow(QMainWindow):
         overlay = page.view.envelope if active else None
         self.beam_details.setVisible(bool(getattr(overlay,"details","")))
         count = len(getattr(overlay,"issues",()))
-        self.beam_details.setText("Beam details" + (f" · {count} issue(s)" if count else ""))
+        self.beam_details.setText(ui_message(ui_text("Beam details") + (ui_text(" · {count} issue(s)").format(count=count) if count else "")))
 
     def show_beam_details(self):
         if not self.preferences.simulating or not self.preferences.module:
             return
         overlay = self.tabs.currentWidget().view.envelope
         dialog = QMessageBox(self)
-        dialog.setWindowTitle("Beam details")
+        dialog.setWindowTitle(ui_text("Beam details"))
         dialog.setTextFormat(Qt.PlainText)
-        dialog.setText(overlay.details)
+        dialog.setText(ui_message(overlay.details))
         dialog.setStandardButtons(QMessageBox.Close)
-        profile = dialog.addButton("Beam Profile…",QMessageBox.ActionRole)
+        profile = dialog.addButton(ui_text("Beam Profile…"),QMessageBox.ActionRole)
         dialog.exec()
         if dialog.clickedButton() is profile:
             self.show_profile()
@@ -387,7 +388,7 @@ class MainWindow(QMainWindow):
 
     def update_workspace_hint(self, workspace, message):
         if self.tabs.currentWidget() is workspace:
-            self.drawing_hint.setText(message)
+            self.drawing_hint.setText(ui_message(message))
 
     def arrange_layout(self):
         self.tabs.setCurrentWidget(self.layout_workspace)
@@ -418,7 +419,7 @@ class MainWindow(QMainWindow):
         try:
             if self.layout_preview is None:
                 status = self.statusBar()
-                status.showMessage("Opening 3D preview…")
+                status.showMessage(ui_text("Opening 3D preview…"))
                 status.repaint()
                 QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
                 try:
@@ -432,7 +433,7 @@ class MainWindow(QMainWindow):
             self.layout_preview.envelope_renderer = self.envelope_renderer()
             self.layout_preview.present(self)
         except (ImportError, OSError, RuntimeError, ValueError) as error:
-            QMessageBox.warning(self, "Could Not Open 3D Preview", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Open 3D Preview"), ui_message(str(error)))
 
     def envelope_renderer(self):
         if self.preferences.simulating and self.preferences.module:
@@ -475,7 +476,7 @@ class MainWindow(QMainWindow):
         focus.set_feature(plugin)
         focus.samples = self.samples
         focus.refresh(self.layout_workspace.current_id())
-        self.sim_action.setToolTip("Toggle automatic propagation")
+        self.sim_action.setToolTip(ui_text("Toggle automatic propagation"))
         self.preferences_action.setVisible(plugin is not None)
         self.preferences_action.setEnabled(plugin is not None)
         self.preferences_separator.setVisible(plugin is not None)
@@ -537,7 +538,7 @@ class MainWindow(QMainWindow):
     def save_probes(self, values):
         original = self.project.feature_extensions.get(FEATURE, {})
         if not isinstance(original, dict):
-            QMessageBox.warning(self, "Beam Probe", "Incompatible project data.")
+            QMessageBox.warning(self, ui_text("Beam Probe"), ui_text("Incompatible project data."))
             return
         if original.get("probes") != values:
             self.project.feature_extensions[FEATURE] = dict(original, probes=values)
@@ -616,8 +617,17 @@ class MainWindow(QMainWindow):
         self.refresh_layout_preview()
         self.refresh_dlc_requirements(force=True)
 
+    def retranslate_ui(self, language):
+        self.update_title()
+        self.update_layout_snap_label()
+        if self.maintenance_workspace.project is not None:
+            self.maintenance_workspace.refresh_details()
+        for workspace in (self.layout_workspace, self.maintenance_workspace):
+            workspace.view.staging_title.setText(ui_text("Unplaced components"))
+        self.update_toolbar_width()
+
     def update_title(self):
-        label = self.path.name if self.path else "Untitled Project"
+        label = self.path.name if self.path else ui_text("Untitled Project")
         self.setWindowTitle(f"{label}[*] — OpticraftStudio")
 
     def mark_non_schematic_edit(self):
@@ -689,7 +699,7 @@ class MainWindow(QMainWindow):
         self.refresh_dlc_requirements()
         self.update_selection()
         if skipped_placements:
-            self.statusBar().showMessage("Restored components whose original positions are outside the current table were left unplaced.", 7000)
+            self.statusBar().showMessage(ui_text("Restored components whose original positions are outside the current table were left unplaced."), 7000)
 
     def begin_mark(self, mode):
         self.cancel_drawing()
@@ -698,8 +708,8 @@ class MainWindow(QMainWindow):
         canvas.mark_tool.mode = mode
         canvas.reset_pointer()
         canvas.setFocus()
-        self.statusBar().showMessage("Click to place text. Esc to cancel." if mode == "text" else
-                                     "Drag to draw a dashed box. Esc to cancel.")
+        self.statusBar().showMessage(ui_message("Click to place text. Esc to cancel." if mode == "text" else
+                                     "Drag to draw a dashed box. Esc to cancel."))
         self.update_selection()
 
     def change_mark(self, mark):
@@ -756,7 +766,7 @@ class MainWindow(QMainWindow):
             return
         self.pending_component = snapshot
         self.schematic.canvas.set_placing(snapshot)
-        self.statusBar().showMessage("Click the drawing to place the component, or click a beam to insert it. Esc cancels.")
+        self.statusBar().showMessage(ui_text("Click the drawing to place the component, or click a beam to insert it. Esc cancels."))
         self.update_selection()
 
     def place_on_schematic(self, point, beam_id):
@@ -804,7 +814,7 @@ class MainWindow(QMainWindow):
                and optic_type_matches_symbol(model.type_id, symbol)
                for model in self.catalog.drawing_models()):
             return True
-        self.statusBar().showMessage("This component needs an enabled DLC with a compatible CAD model.", 6000)
+        self.statusBar().showMessage(ui_text("This component needs an enabled DLC with a compatible CAD model."), 6000)
         return False
 
     def split_beam(self, beam_id, part_id, components):
@@ -829,7 +839,7 @@ class MainWindow(QMainWindow):
             beams = self.split_beam(beam_id, part_id, components)
         except ValueError as error:
             self.items[part_id].setPos(original.x, original.y)
-            self.statusBar().showMessage(str(error), 5000)
+            self.statusBar().showMessage(ui_message(str(error)), 5000)
             return
         self.commit_schematic("Insert Component on Beam", components=components, beams=beams, orient=True)
 
@@ -863,12 +873,12 @@ class MainWindow(QMainWindow):
         editing_project = self.tabs.currentWidget() is not self.maintenance_workspace
         self.undo_action.setEnabled(editing_project and self.project_history.canUndo())
         self.redo_action.setEnabled(editing_project and self.project_history.canRedo())
-        self.undo_action.setText(f"Undo {self.project_history.undoText()}".rstrip())
-        self.redo_action.setText(f"Redo {self.project_history.redoText()}".rstrip())
+        self.undo_action.setText(ui_message(f"Undo {self.project_history.undoText()}".rstrip()))
+        self.redo_action.setText(ui_message(f"Redo {self.project_history.redoText()}".rstrip()))
         layout_active = self.tabs.currentWidget() is self.layout_workspace
         export_target = "Layout" if layout_active else "Schematic"
         for action, extension in ((self.export_png, "PNG"), (self.export_svg, "SVG")):
-            action.setText(f"Export {export_target} {extension}…")
+            action.setText(ui_message(f"Export {export_target} {extension}…"))
             action.setEnabled(layout_active or (editing and bool(self.items or self.mark_items)))
         self.paste_action.setEnabled(editing)
         self.schematic.inspector.show_selection(
@@ -889,7 +899,7 @@ class MainWindow(QMainWindow):
         grid_action.setEnabled(schematic_active)
         overview_action.setEnabled(schematic_active)
         self.label_menu.setEnabled(schematic_active)
-        self.drawing_hint.setText(SCHEMATIC_HINT if schematic_active else "")
+        self.drawing_hint.setText(ui_message(ui_text(SCHEMATIC_HINT) if schematic_active else ""))
         self.refresh_active_workspace()
         self.update_selection()
 
@@ -909,7 +919,7 @@ class MainWindow(QMainWindow):
         if layout_active and self.path:
             name += "-layout"
         filename, _ = QFileDialog.getSaveFileName(
-            self, f"Export {kind}", f"{name}.{extension}", f"{image_format} (*.{extension})",
+            self, ui_message(f"Export {kind}"), f"{name}.{extension}", ui_message(f"{image_format} (*.{extension})"),
             options=QFileDialog.Option.DontUseNativeDialog,
         )
         if filename:
@@ -920,7 +930,7 @@ class MainWindow(QMainWindow):
                 else:
                     export_schematic(self.schematic.scene, destination)
             except (OSError, ValueError) as error:
-                QMessageBox.warning(self, f"Could Not Export {kind}", str(error))
+                QMessageBox.warning(self, ui_message(f"Could Not Export {kind}"), ui_message(str(error)))
 
     def select_all(self):
         with QSignalBlocker(self.schematic.scene):
@@ -958,13 +968,13 @@ class MainWindow(QMainWindow):
         text = QApplication.clipboard().text() if self.offscreen_clipboard is None else self.offscreen_clipboard
         header, separator, payload = text.partition("\n")
         if not separator or header.rstrip("\r") != SCHEMATIC_CLIPBOARD_HEADER:
-            self.statusBar().showMessage("The clipboard has no OpticraftStudio components.", 4000)
+            self.statusBar().showMessage(ui_text("The clipboard has no OpticraftStudio components."), 4000)
             return
         try:
             fragment = Project.from_data(json.loads(payload))
             self.insert_fragment(list(fragment.components.values()), fragment.beams.values(), "Paste Selection")
         except (TypeError, ValueError, OverflowError) as error:
-            QMessageBox.warning(self, "Could Not Paste Schematic", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Paste Schematic"), ui_message(str(error)))
 
     def duplicate_selection(self):
         components, beams = self.selection_fragment()
@@ -1040,14 +1050,14 @@ class MainWindow(QMainWindow):
                 self.beam_wavelength = self.schematic.new_beam_wavelength()
             except ValueError as error:
                 self.connect_action.setChecked(False)
-                QMessageBox.warning(self, "Invalid New Beam Wavelength", str(error))
+                QMessageBox.warning(self, ui_text("Invalid New Beam Wavelength"), ui_message(str(error)))
                 self.schematic.wavelength.setFocus()
                 return
             self.pending_component = None
             self.schematic.canvas.cancel_gestures()
             self.schematic.canvas.cancel_drag()
             self.schematic.scene.clearSelection()
-            self.statusBar().showMessage("Select the source component. Press Esc to cancel.")
+            self.statusBar().showMessage(ui_text("Select the source component. Press Esc to cancel."))
         else:
             self.statusBar().clearMessage()
         self.schematic.canvas.set_connecting(active)
@@ -1064,7 +1074,7 @@ class MainWindow(QMainWindow):
             wavelength = self.schematic.new_beam_wavelength()
             self.add_beam(source, target, wavelength)
         except ValueError as error:
-            self.statusBar().showMessage(str(error), 5000)
+            self.statusBar().showMessage(ui_message(str(error)), 5000)
 
     def pick_beam_endpoint(self, part_id):
         if part_id == self.beam_source:
@@ -1073,13 +1083,13 @@ class MainWindow(QMainWindow):
             try:
                 self.add_beam(self.beam_source, part_id, self.beam_wavelength)
             except ValueError as error:
-                self.statusBar().showMessage(str(error), 5000)
+                self.statusBar().showMessage(ui_message(str(error)), 5000)
                 return
         else:
             self.items[part_id].setSelected(True)
         self.beam_source = part_id
         self.schematic.canvas.set_beam_source(self.items[part_id], beam_style(self.beam_wavelength)[0])
-        self.statusBar().showMessage("Click the next component to continue the beam. Press Esc to finish.")
+        self.statusBar().showMessage(ui_text("Click the next component to continue the beam. Press Esc to finish."))
 
     def refresh_beams(self):
         bands = self.project.spectral_edges()
@@ -1214,7 +1224,7 @@ class MainWindow(QMainWindow):
         try:
             validate_beam(reversed_beam, self.project.components, self.project.beams)
         except ValueError as error:
-            QMessageBox.warning(self, "Could Not Reverse Beam", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Reverse Beam"), ui_message(str(error)))
             return
         self.commit_schematic("Reverse Beam", beams={**self.project.beams, beam.id: reversed_beam}, orient=True)
 
@@ -1241,7 +1251,7 @@ class MainWindow(QMainWindow):
         save = QMessageBox.StandardButton.Save
         discard = QMessageBox.StandardButton.Discard
         result = QMessageBox.question(
-            self, "Unsaved Project", "Save changes to the current project?",
+            self, ui_text("Unsaved Project"), ui_text("Save changes to the current project?"),
             save | discard | QMessageBox.StandardButton.Cancel, save,
         )
         return result == discard or (result == save and self.save_project())
@@ -1261,14 +1271,14 @@ class MainWindow(QMainWindow):
 
     def open_project(self):
         filename, _ = QFileDialog.getOpenFileName(
-            self, "Open Project", "", "OpticraftStudio Project (*.opticraft);;All Files (*)",
+            self, ui_text("Open Project"), "", ui_message("OpticraftStudio Project (*.opticraft);;All Files (*)"),
             options=QFileDialog.Option.DontUseNativeDialog,
         )
         if filename and self.confirm_leave():
             try:
                 project = Project.load(filename)
             except (OSError, ValueError, OverflowError) as error:
-                QMessageBox.warning(self, "Could Not Open Project", str(error))
+                QMessageBox.warning(self, ui_text("Could Not Open Project"), ui_message(str(error)))
                 return
             self.set_project(project, Path(filename))
             if self.dlc_issues:
@@ -1279,8 +1289,8 @@ class MainWindow(QMainWindow):
 
     def save_as(self):
         filename, _ = QFileDialog.getSaveFileName(
-            self, "Save Project", str(self.path or "untitled.opticraft"),
-            "OpticraftStudio Project (*.opticraft)",
+            self, ui_text("Save Project"), str(self.path or "untitled.opticraft"),
+            ui_message("OpticraftStudio Project (*.opticraft)"),
             options=QFileDialog.Option.DontUseNativeDialog,
         )
         if not filename:
@@ -1298,7 +1308,7 @@ class MainWindow(QMainWindow):
             requirements = self.catalog.dlc_requirements(models, self.project.dlc_requirements)
             self.project.save(path, dlc_requirements=requirements)
         except (OSError, ValueError, sqlite3.Error) as error:
-            QMessageBox.warning(self, "Could Not Save Project", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Save Project"), ui_message(str(error)))
             return False
         self.path = path
         self.update_title()
@@ -1340,9 +1350,10 @@ def main():
     app = QApplication(sys.argv[:1])
     app.setApplicationName("OpticraftStudio")
     QLocale.setDefault(QLocale(QLocale.Language.English, QLocale.Country.UnitedStates))
+    configure_language(app)
     apply_appearance(app)
-    startup = QProgressDialog("Opening the component library…", "", 0, 4)
-    startup.setWindowTitle("Starting OpticraftStudio")
+    startup = QProgressDialog(ui_text("Opening the component library…"), "", 0, 4)
+    startup.setWindowTitle(ui_text("Starting OpticraftStudio"))
     startup.setCancelButton(None)
     startup.setMinimumDuration(0)
     startup.setAutoClose(False)
@@ -1351,7 +1362,7 @@ def main():
     app.processEvents()
     data_dir = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
     catalog = Catalog(options.db or Path(data_dir) / "catalog.sqlite3")
-    startup.setLabelText("Checking the built-in DLC…")
+    startup.setLabelText(ui_text("Checking the built-in DLC…"))
     startup.setValue(1)
     app.processEvents()
     asset_error = ""
@@ -1360,7 +1371,7 @@ def main():
             install_builtin_file(catalog)
         except INSTALL_ERRORS as error:
             asset_error = str(error)
-    startup.setLabelText("Loading board drawings…")
+    startup.setLabelText(ui_text("Loading board drawings…"))
     startup.setValue(2)
     app.processEvents()
     try:
@@ -1369,15 +1380,16 @@ def main():
         pass
     else:
         preload_plan_drawings()
-    startup.setLabelText("Preparing the workspace…")
+    startup.setLabelText(ui_text("Preparing the workspace…"))
     startup.setValue(3)
     app.processEvents()
     window = MainWindow(catalog)
+    add_language_menu(window, app)
     window.show()
     startup.setValue(4)
     startup.close()
     if asset_error:
-        QMessageBox.warning(window, "Could Not Load the Built-in DLC", asset_error)
+        QMessageBox.warning(window, ui_text("Could Not Load the Built-in DLC"), ui_message(asset_error))
     sys.exit(app.exec())
 
 

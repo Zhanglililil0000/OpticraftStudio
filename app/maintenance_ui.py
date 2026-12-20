@@ -1,5 +1,6 @@
 """Read-only layout inspection with component measurements and notes."""
 
+from ui_language import ui_message, ui_text
 from collections import defaultdict
 from datetime import datetime
 from math import hypot
@@ -40,13 +41,13 @@ def detail_text(text=""):
 class MeasurementDialog(QDialog):
     def __init__(self, project, component_id, parent):
         super().__init__(parent)
-        self.setWindowTitle("Record Measurement")
+        self.setWindowTitle(ui_text("Record Measurement"))
         self.resize(450, 220)
         self.project, self.component_id = project, component_id
         form = QFormLayout(self)
-        form.addRow("Component", heading(project.components[component_id].caption))
+        form.addRow(ui_text("Component"), heading(project.components[component_id].caption))
         self.point = QLineEdit()
-        self.point.setPlaceholderText("e.g. Before sample")
+        self.point.setPlaceholderText(ui_text("e.g. Before sample"))
         previous = sorted(
             (entry for entry in reversed(project.measurements) if entry.component_id == component_id),
             key=record_time, reverse=True,
@@ -57,28 +58,30 @@ class MeasurementDialog(QDialog):
             completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
             self.point.setCompleter(completer)
         self.quantity = QComboBox()
-        self.quantity.addItems(list(MEASUREMENT_UNITS))
+        self.quantity.setProperty("localizedChoices", True)
+        for quantity in MEASUREMENT_UNITS:
+            self.quantity.addItem(ui_text(quantity), quantity)
         self.value = QDoubleSpinBox()
         self.value.setRange(0, 1e9)
         self.value.setDecimals(6)
         self.unit = QComboBox()
         self.note = QPlainTextEdit()
-        self.note.setPlaceholderText("Optional adjustment or observation")
+        self.note.setPlaceholderText(ui_text("Optional adjustment or observation"))
         self.note.setMaximumHeight(92)
-        form.addRow("Measurement point", self.point)
-        form.addRow("Quantity", self.quantity)
-        form.addRow("Value", self.value)
-        form.addRow("Unit", self.unit)
-        form.addRow("Note", self.note)
+        form.addRow(ui_text("Measurement point"), self.point)
+        form.addRow(ui_text("Quantity"), self.quantity)
+        form.addRow(ui_text("Value"), self.value)
+        form.addRow(ui_text("Unit"), self.unit)
+        form.addRow(ui_text("Note"), self.note)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save
                                    | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         form.addRow(buttons)
-        self.quantity.currentTextChanged.connect(self.update_units)
+        self.quantity.currentIndexChanged.connect(lambda: self.update_units(self.quantity.currentData()))
         if previous:
-            self.quantity.setCurrentText(previous[0].quantity)
-        self.update_units(self.quantity.currentText())
+            self.quantity.setCurrentIndex(self.quantity.findData(previous[0].quantity))
+        self.update_units(self.quantity.currentData())
         if previous:
             self.unit.setCurrentText(previous[0].unit)
 
@@ -90,11 +93,11 @@ class MeasurementDialog(QDialog):
     def accept(self):
         try:
             self.project.record_measurement(
-                self.component_id, self.point.text().strip(), self.quantity.currentText(),
+                self.component_id, self.point.text().strip(), self.quantity.currentData(),
                 self.value.value(), self.unit.currentText(), self.note.toPlainText().strip(),
             )
         except ValueError as error:
-            QMessageBox.warning(self, "Could Not Record Measurement", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Record Measurement"), ui_message(str(error)))
             return
         super().accept()
 
@@ -117,8 +120,8 @@ class MaintenanceWorkspace(QWidget):
         controls.setContentsMargins(0, 0, 5, 0)
         controls.addWidget(heading("Components"))
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search components")
-        self.search.setToolTip("Search by name, brand or part number.")
+        self.search.setPlaceholderText(ui_text("Search components"))
+        self.search.setToolTip(ui_text("Search by name, brand or part number."))
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self.reload_parts)
         controls.addWidget(self.search)
@@ -126,23 +129,23 @@ class MaintenanceWorkspace(QWidget):
         self.parts.currentItemChanged.connect(self.select_part)
         self.parts.viewport().installEventFilter(self)
         controls.addWidget(self.parts, 1)
-        self.locate = QPushButton("Locate on Table")
+        self.locate = QPushButton(ui_text("Locate on Table"))
         self.locate.setCheckable(True)
         self.locate.setEnabled(False)
         self.locate.toggled.connect(self.toggle_location)
         controls.addWidget(self.locate)
-        self.probe = QPushButton("Beam Probe…")
-        self.probe.setToolTip("Start Layout → Beam Simulation, then click a beam or choose a segment here.")
+        self.probe = QPushButton(ui_text("Beam Probe…"))
+        self.probe.setToolTip(ui_text("Start Layout → Beam Simulation, then click a beam or choose a segment here."))
         self.probe.setEnabled(False)
         controls.addWidget(self.probe)
         self.located_id = None
-        self.record_action = QAction("Record Measurement…", self)
+        self.record_action = QAction(ui_text("Record Measurement…"), self)
         self.record_action.setEnabled(False)
         self.record_action.triggered.connect(self.record_measurement)
-        self.note_action = QAction("Add Note…", self)
+        self.note_action = QAction(ui_text("Add Note…"), self)
         self.note_action.setEnabled(False)
         self.note_action.triggered.connect(self.add_note)
-        self.history_action = QAction("Maintenance History…", self)
+        self.history_action = QAction(ui_text("Maintenance History…"), self)
         self.history_action.triggered.connect(self.show_history)
         split.addWidget(panel)
 
@@ -167,11 +170,11 @@ class MaintenanceWorkspace(QWidget):
         split.setSizes([220, 700, 340])
         split.setStretchFactor(1, 1)
 
-        self.components_action = QAction("Components", self)
+        self.components_action = QAction(ui_text("Components"), self)
         self.components_action.setCheckable(True)
         self.components_action.setChecked(True)
         self.components_action.toggled.connect(panel.setVisible)
-        self.details_action = QAction("Details", self)
+        self.details_action = QAction(ui_text("Details"), self)
         self.details_action.setCheckable(True)
         self.details_action.setChecked(True)
         self.details_action.toggled.connect(details.setVisible)
@@ -186,7 +189,7 @@ class MaintenanceWorkspace(QWidget):
         self.title.setTextFormat(Qt.TextFormat.PlainText)
         self.title.setWordWrap(True)
         controls.addWidget(self.title)
-        self.summary = detail_text("Select a component on the table or in the list.")
+        self.summary = detail_text(ui_text("Select a component on the table or in the list."))
         self.summary.setProperty("role", "secondary")
         controls.addWidget(self.summary)
 
@@ -195,7 +198,8 @@ class MaintenanceWorkspace(QWidget):
         activity.setContentsMargins(0, 6, 0, 0)
         activity.addWidget(heading("Measurement Trend"))
         self.series = QComboBox()
-        self.series.setAccessibleName("Measurement quantity and point")
+        self.series.setProperty("userItems", True)
+        self.series.setAccessibleName(ui_text("Measurement quantity and point"))
         self.series.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.series.setMinimumContentsLength(14)
         self.series.currentIndexChanged.connect(self.show_series)
@@ -297,12 +301,14 @@ class MaintenanceWorkspace(QWidget):
         part = self.project.components.get(component_id)
         self.activity.setVisible(part is not None)
         if part is None:
-            self.title.setText("Component Details")
-            self.summary.setText("Select a component on the table or in the list.")
+            self.title.setProperty("userText", False)
+            self.title.setText(ui_text("Component Details"))
+            self.summary.setText(ui_text("Select a component on the table or in the list."))
             return
 
+        self.title.setProperty("userText", True)
         self.title.setText(part.caption)
-        lines = [part.component_type]
+        lines = [ui_text(part.component_type)]
         lines.extend(line for line in part.model_description.splitlines() if line not in (part.spec_label, part.caption))
         pose = self.project.placements.get(component_id)
         if pose is None:
@@ -311,8 +317,8 @@ class MaintenanceWorkspace(QWidget):
             pose = optical_placement(pose, self.view.optical_point(component_id))
             lines.append(f"Optical X {pose.x_mm:.2f} mm · Y {pose.y_mm:.2f} mm · Yaw {pose.yaw_deg:g}°")
         if part.notes:
-            lines.append(f"Schematic note\n{part.notes}")
-        self.summary.setText("\n".join(lines))
+            lines.append(ui_text("Schematic note\n{}").format(part.notes))
+        self.summary.setText(ui_message("\n".join(lines)))
 
         readings = [entry for entry in self.project.measurements if entry.component_id == component_id]
         self.readings = defaultdict(list)
@@ -322,7 +328,7 @@ class MaintenanceWorkspace(QWidget):
         with QSignalBlocker(self.series):
             self.series.clear()
             for key in sorted(self.readings, key=lambda key: (key[0] != "Pulse Energy", key[1].casefold())):
-                self.series.addItem(f"{key[0]} · {key[1]}", key)
+                self.series.addItem(f"{ui_text(key[0])} · {key[1]}", key)
             index = next((row for row in range(self.series.count()) if self.series.itemData(row) == previous), 0)
             self.series.setCurrentIndex(index)
         self.show_series()
@@ -335,7 +341,8 @@ class MaintenanceWorkspace(QWidget):
             if isinstance(entry, Measurement):
                 heading_text += f" · {entry.point}"
             text.append(f"{heading_text}\n{entry.note}")
-        self.notes.setText("\n\n".join(text) if text else "No notes recorded.")
+        self.notes.setProperty("userText", bool(text))
+        self.notes.setText("\n\n".join(text) if text else ui_text("No notes recorded."))
 
     def show_series(self):
         key = self.series.currentData()
@@ -344,10 +351,10 @@ class MaintenanceWorkspace(QWidget):
         self.trend.setVisible(bool(readings))
         if readings:
             last_value = self.trend.plot(readings)
-            self.trend_status.setText(f"Latest {last_value} · {len(readings)} "
-                                      f"{'reading' if len(readings) == 1 else 'readings'}")
+            self.trend_status.setText(ui_message(f"Latest {last_value} · {len(readings)} "
+                                      f"{'reading' if len(readings) == 1 else 'readings'}"))
         else:
-            self.trend_status.setText("No measurements recorded.")
+            self.trend_status.setText(ui_text("No measurements recorded."))
 
     def pick_marker(self, component_id):
         for row in range(self.parts.count()):
@@ -370,13 +377,13 @@ class MaintenanceWorkspace(QWidget):
         if component_id is None:
             return
         dialog = QDialog(self)
-        dialog.setWindowTitle("Add Maintenance Note")
+        dialog.setWindowTitle(ui_text("Add Maintenance Note"))
         dialog.resize(450, 240)
         layout = QVBoxLayout(dialog)
         layout.addWidget(detail_text(self.project.components[component_id].caption))
         note = QPlainTextEdit()
-        note.setPlaceholderText("Enter an observation or adjustment")
-        note.setAccessibleName("Maintenance note")
+        note.setPlaceholderText(ui_text("Enter an observation or adjustment"))
+        note.setAccessibleName(ui_text("Maintenance note"))
         layout.addWidget(note)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         save = buttons.button(QDialogButtonBox.StandardButton.Save)
@@ -392,18 +399,18 @@ class MaintenanceWorkspace(QWidget):
 
     def show_history(self):
         dialog = QDialog(self)
-        dialog.setWindowTitle("Maintenance History")
+        dialog.setWindowTitle(ui_text("Maintenance History"))
         dialog.resize(960, 470)
         layout = QVBoxLayout(dialog)
         entries = table(("Recorded", "Component", "Point", "Quantity", "Value", "Unit", "Note"))
         entries.horizontalHeader().setSectionResizeMode(5, QHeaderView.ResizeMode.ResizeToContents)
         records = self.project.measurements + self.project.maintenance_notes
         for record in sorted(reversed(records), key=record_time, reverse=True):
-            values = ((record.point, record.quantity, f"{record.value:g}", record.unit)
-                      if isinstance(record, Measurement) else ("", "Note", "", ""))
+            values = ((record.point, ui_text(record.quantity), f"{record.value:g}", record.unit)
+                      if isinstance(record, Measurement) else ("", ui_text("Note"), "", ""))
             add_row(entries, (local_time(record), record.component_label, *values, record.note))
         layout.addWidget(entries)
-        close = QPushButton("Close")
+        close = QPushButton(ui_text("Close"))
         close.clicked.connect(dialog.accept)
         layout.addWidget(close, 0, Qt.AlignmentFlag.AlignRight)
         dialog.exec()

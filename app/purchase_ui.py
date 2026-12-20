@@ -1,5 +1,6 @@
 """Editable project purchase details shared by the optic and mount panels."""
 
+from ui_language import ui_text
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QFormLayout, QLineEdit, QPlainTextEdit, QWidget
 
@@ -27,13 +28,13 @@ class PurchaseFields(QWidget):
         self.parameters = PropertyText()
         self.parameters.setTabChangesFocus(True)
         self.parameters.setFixedHeight(62)
-        self.parameters.setPlaceholderText("Optional details")
+        self.parameters.setPlaceholderText(ui_text("Optional details"))
         if schematic:
-            self.number.setToolTip("View > Schematic Labels > Part Number")
-            self.parameters.setToolTip("View > Schematic Labels > Parameters")
-        form.addRow("Brand", self.brand)
-        form.addRow("Part Number", self.number)
-        form.addRow("Parameters", self.parameters)
+            self.number.setToolTip(ui_text("View > Schematic Labels > Part Number"))
+            self.parameters.setToolTip(ui_text("View > Schematic Labels > Parameters"))
+        form.addRow(ui_text("Brand"), self.brand)
+        form.addRow(ui_text("Part Number"), self.number)
+        form.addRow(ui_text("Parameters"), self.parameters)
         self.editors = self.brand, self.number, self.parameters
 
     def set_part(self, part):

@@ -1,5 +1,6 @@
 """True-scale layout canvas and its selection inspector."""
 
+from ui_language import ui_message, ui_text
 from dataclasses import replace
 
 from PySide6.QtCore import QPointF, QSignalBlocker, Qt, Signal
@@ -62,15 +63,15 @@ class LayoutWorkspace(QWidget):
         self.title.setTextFormat(Qt.TextFormat.PlainText)
         self.title.setWordWrap(True)
         controls.addWidget(self.title)
-        self.details = QLabel("Select a component on the table.")
+        self.details = QLabel(ui_text("Select a component on the table."))
         self.details.setTextFormat(Qt.TextFormat.PlainText)
         self.details.setProperty("role", "secondary")
         self.details.setWordWrap(True)
         self.details.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         controls.addWidget(self.details)
 
-        self.lock_position = QCheckBox("Lock position")
-        self.lock_position.setToolTip("Freeze Layout coordinates, yaw and stage travel. Unlock to move or unplace.")
+        self.lock_position = QCheckBox(ui_text("Lock position"))
+        self.lock_position.setToolTip(ui_text("Freeze Layout coordinates, yaw and stage travel. Unlock to move or unplace."))
         self.lock_position.clicked.connect(self.set_position_lock)
         controls.addWidget(self.lock_position)
         self.coordinates = QWidget()
@@ -80,11 +81,11 @@ class LayoutWorkspace(QWidget):
         self.y = number_field(0, 10000, 1)
         self.yaw = number_field(-360, 360, 1)
         self.stage_position = number_field(0, 0, 0.1)
-        self.stage_position.setToolTip("Offset from the CAD zero along the stage's local X axis.")
-        self.fields.addRow("Optical X (mm)", self.x)
-        self.fields.addRow("Optical Y (mm)", self.y)
-        self.fields.addRow("Yaw (°)", self.yaw)
-        self.fields.addRow("Stage position (mm)", self.stage_position)
+        self.stage_position.setToolTip(ui_text("Offset from the CAD zero along the stage's local X axis."))
+        self.fields.addRow(ui_text("Optical X (mm)"), self.x)
+        self.fields.addRow(ui_text("Optical Y (mm)"), self.y)
+        self.fields.addRow(ui_text("Yaw (°)"), self.yaw)
+        self.fields.addRow(ui_text("Stage position (mm)"), self.stage_position)
         for name, field in (("x_mm", self.x), ("y_mm", self.y), ("yaw_deg", self.yaw),
                             ("stage_position_mm", self.stage_position)):
             field.setKeyboardTracking(False)
@@ -96,29 +97,31 @@ class LayoutWorkspace(QWidget):
         mounts.setContentsMargins(0, 2, 0, 0)
         mounts.addWidget(heading("Mounted components"))
         self.stage_members = QListWidget()
-        self.stage_members.setAccessibleName("Mounted components")
+        self.stage_members.setAccessibleName(ui_text("Mounted components"))
         self.stage_members.setMinimumHeight(54)
         self.stage_members.setMaximumHeight(106)
         mounts.addWidget(self.stage_members)
         attach_row = QHBoxLayout()
         self.payload_choices = QComboBox()
-        self.payload_choices.setAccessibleName("Component to attach")
+        self.payload_choices.setProperty("userItems",True)
+        self.payload_choices.setProperty("firstCaption","Select component…")
+        self.payload_choices.setAccessibleName(ui_text("Component to attach"))
         self.payload_choices.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.payload_choices.setMinimumContentsLength(9)
-        self.attach_button = QPushButton("Attach")
+        self.attach_button = QPushButton(ui_text("Attach"))
         self.attach_button.clicked.connect(self.attach_stage_component)
         attach_row.addWidget(self.payload_choices, 1)
         attach_row.addWidget(self.attach_button)
         mounts.addLayout(attach_row)
-        self.detach_button = QPushButton("Detach")
+        self.detach_button = QPushButton(ui_text("Detach"))
         self.detach_button.clicked.connect(self.detach_stage_component)
         self.stage_members.currentItemChanged.connect(self.update_stage_actions)
         self.payload_choices.currentIndexChanged.connect(self.update_stage_actions)
         mounts.addWidget(self.detach_button, 0, Qt.AlignmentFlag.AlignRight)
         controls.addWidget(self.stage_mounts)
 
-        self.auto_aim = QCheckBox("Auto Aim from Beams")
-        self.auto_aim.setToolTip("Update the yaw when the connected beams move.")
+        self.auto_aim = QCheckBox(ui_text("Auto Aim from Beams"))
+        self.auto_aim.setToolTip(ui_text("Update the yaw when the connected beams move."))
         self.auto_aim.clicked.connect(self.set_auto_aim)
         controls.addWidget(self.auto_aim)
         self.focus_position = FocusPosition(self)
@@ -208,28 +211,29 @@ class LayoutWorkspace(QWidget):
             mixed = bool(tracked) and len(tracked) < len(optics)
             mirrors_only = optics and all(component_symbol(self.project.components[member]) in MOUNTABLE_MIRRORS
                                           for member in optics)
-            self.auto_aim.setText("Auto Aim from Beams" if mirrors_only else "Auto Align from Beams")
+            self.auto_aim.setText(ui_text("Auto Aim from Beams" if mirrors_only else "Auto Align from Beams"))
             self.auto_aim.setTristate(mixed)
             self.auto_aim.setCheckState(Qt.CheckState.PartiallyChecked if mixed else
                                         Qt.CheckState.Checked if tracked else Qt.CheckState.Unchecked)
         self.yaw.setReadOnly(bool(tracked))
 
+        self.title.setProperty("userText", part is not None)
         if part is None:
-            self.title.setText(f"{len(keys)} components selected" if keys else "Selection")
+            self.title.setText(ui_text("{count} components selected").format(count=len(keys)) if keys else ui_text("Selection"))
             if keys:
                 names = [self.project.components[key].display_label for key in keys[:6]]
                 if len(keys) > len(names):
                     names.append(f"+ {len(keys) - len(names)} more")
                 self.details.setText(", ".join(names))
             else:
-                self.details.setText("Select a component on the table.")
+                self.details.setText(ui_text("Select a component on the table."))
             return
 
         self.title.setText(part.caption)
         stage = component_symbol(part) == "translation_stage"
         x_label, y_label = ("Base X (mm)", "Base Y (mm)") if stage else ("Optical X (mm)", "Optical Y (mm)")
-        self.fields.labelForField(self.x).setText(x_label)
-        self.fields.labelForField(self.y).setText(y_label)
+        self.fields.labelForField(self.x).setText(ui_text(x_label))
+        self.fields.labelForField(self.y).setText(ui_text(y_label))
         status = component_cad_status(part, self.model_records)
         details = ["On table" if pose is not None else "Unplaced", part.model_description, status]
         if geometry is not None and geometry.status:
@@ -246,7 +250,7 @@ class LayoutWorkspace(QWidget):
             _, pending = aim_optics(self.project, self.view.geometries, self.project.placements, (key,))
             if key in pending:
                 details.append(pending[key])
-        self.details.setText("\n".join(details))
+        self.details.setText(ui_message("\n".join(details)))
 
         pose = self.inspector_pose(key)
         with QSignalBlocker(self.x), QSignalBlocker(self.y), QSignalBlocker(self.yaw):
@@ -276,7 +280,7 @@ class LayoutWorkspace(QWidget):
                 if key == selected:
                     self.stage_members.setCurrentItem(row)
             self.payload_choices.clear()
-            self.payload_choices.addItem("Select component…")
+            self.payload_choices.addItem(ui_message("Select component…"))
             if can_carry:
                 for part in self.project.components.values():
                     if part.id not in assigned and part.id not in self.project.position_locks and can_mount_on_stage(part):
@@ -560,7 +564,7 @@ class LayoutWorkspace(QWidget):
 
     def show_table_settings(self):
         dialog = QDialog(self)
-        dialog.setWindowTitle("Optical Table Settings")
+        dialog.setWindowTitle(ui_text("Optical Table Settings"))
         dialog.resize(405, 310)
         form = QFormLayout(dialog)
         width = number_field(1, 10000, 25)
@@ -570,36 +574,36 @@ class LayoutWorkspace(QWidget):
         height.setValue(self.project.board_height_mm)
         beam_height.setValue(self.project.beam_height_mm or 0)
         beam_height.setSpecialValueText("CAD heights")
-        beam_height.setToolTip("Optical plane above the table. Use 0 for the CAD mounting heights.")
+        beam_height.setToolTip(ui_text("Optical plane above the table. Use 0 for the CAD mounting heights."))
         for field in (width, height, beam_height):
-            field.setSuffix(" mm")
-        form.addRow("Table Width", width)
-        form.addRow("Table Depth", height)
-        form.addRow("Beam Height", beam_height)
+            field.setSuffix(ui_text(" mm"))
+        form.addRow(ui_text("Table Width"), width)
+        form.addRow(ui_text("Table Depth"), height)
+        form.addRow(ui_text("Beam Height"), beam_height)
         grid = self.project.hole_grid
         pitch = QComboBox()
         for value in HOLE_PITCHES_MM:
             pitch.addItem(f"{value:g} mm", value)
         pitch.setCurrentIndex(pitch.findData(grid.pitch_mm))
-        form.addRow("Hole Pitch", pitch)
+        form.addRow(ui_text("Hole Pitch"), pitch)
         origin_x, origin_y, margin = (number_field(0, 10000, 1) for _ in range(3))
         for field, value in ((origin_x, grid.origin_x_mm), (origin_y, grid.origin_y_mm),
                              (margin, grid.edge_margin_mm)):
             field.setValue(value)
-            field.setSuffix(" mm")
+            field.setSuffix(ui_text(" mm"))
         for field in (origin_x, origin_y):
-            field.setToolTip("Grid datum measured from the lower-left corner of the table.")
-        margin.setToolTip("Minimum distance from a hole center to the nearest table edge.")
-        form.addRow("Hole Origin X", origin_x)
-        form.addRow("Hole Origin Y", origin_y)
-        form.addRow("Hole Edge Margin", margin)
+            field.setToolTip(ui_text("Grid datum measured from the lower-left corner of the table."))
+        margin.setToolTip(ui_text("Minimum distance from a hole center to the nearest table edge."))
+        form.addRow(ui_text("Hole Origin X"), origin_x)
+        form.addRow(ui_text("Hole Origin Y"), origin_y)
+        form.addRow(ui_text("Hole Edge Margin"), margin)
         feedback = QLabel()
         feedback.setWordWrap(True)
         feedback.setStyleSheet("color: #a43831")
         feedback.hide()
         form.addRow(feedback)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-        buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Apply")
+        buttons.button(QDialogButtonBox.StandardButton.Ok).setText(ui_text("Apply"))
         buttons.rejected.connect(dialog.reject)
         form.addRow(buttons)
 
