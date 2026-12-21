@@ -33,6 +33,12 @@ def check_bundle(editor):
                 window.set_project(Project.load(path))
                 if window.dlc_issues:
                     raise RuntimeError(str(window.dlc_issues))
+            # Validate the new read-only analysis in the frozen application without opening IPC.
+            from optical_analysis import diagram
+            from project_api import inspect_project
+            inspect_project(window.project, cat, alignment=True)
+            if window.mcp_bridge.server.isListening() or not diagram(window, "layout")["png"]:
+                raise RuntimeError("MCP initialization or layout export failed")
             if not cat.drawing_models():
                 raise RuntimeError("Missing models")
         window.show()

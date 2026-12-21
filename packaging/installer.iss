@@ -1,6 +1,6 @@
 ; Inno Setup 6 installer script for OpticraftStudio
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "0.2.0"
 #endif
 #define AppName "OpticraftStudio"
 #define AppDisplayName "Opticraft Studio"
@@ -23,7 +23,7 @@ OutputDir={#RepoRoot}\release
 OutputBaseFilename={#AppName}-Setup-{#AppVersion}
 SetupIconFile={#RepoRoot}\build\{#AppName}.ico
 UninstallDisplayIcon={app}\{#AppExeName}
-Compression=lzma2/fast
+Compression=lzma2/normal
 SolidCompression=yes
 WizardStyle=modern
 ChangesAssociations=yes

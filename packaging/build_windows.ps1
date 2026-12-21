@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "0.1.0",
+    [string]$Version = "0.2.0",
     [string]$Python,
     [switch]$SkipInstaller
 )
@@ -49,7 +49,7 @@ try {
     $ZipPath = Join-Path $ReleaseDir "$AppName-win64-portable-$Version.zip"
     if (Test-Path $ZipPath) { Remove-Item -Force $ZipPath }
     Write-Host "[OpticraftStudio] Creating portable archive $ZipPath..."
-    & $Python -c "import shutil,sys; shutil.make_archive(sys.argv[1], 'zip', 'dist', 'OpticraftStudio')" ([IO.Path]::ChangeExtension($ZipPath,$null))
+    & $Python -c "import shutil,sys; shutil.make_archive(sys.argv[1], 'zip', 'dist', 'OpticraftStudio')" (Join-Path $ReleaseDir "$AppName-win64-portable-$Version")
     if ($LASTEXITCODE -ne 0) { throw "Portable archive failed" }
 
     if (-not $SkipInstaller) {
@@ -77,7 +77,7 @@ try {
 
     $Artifacts = @($ZipPath)
     if (-not $SkipInstaller) { $Artifacts += Join-Path $ReleaseDir "$AppName-Setup-$Version.exe" }
-    $Artifacts | Get-FileHash -Algorithm SHA256 | ForEach-Object {
+    Get-FileHash -LiteralPath $Artifacts -Algorithm SHA256 | ForEach-Object {
         "$($_.Hash)  $(Split-Path $_.Path -Leaf)"
     } | Set-Content -Encoding ascii (Join-Path $ReleaseDir "SHA256SUMS.txt")
     Write-Host "[OpticraftStudio] Done. Artifacts in: $ReleaseDir"

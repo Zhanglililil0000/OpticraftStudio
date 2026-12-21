@@ -66,7 +66,10 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["tkinter", "PyQt5", "PyQt6", "IPython", "notebook", "pytest", "PySide6.QtWebEngineCore"],
+    excludes=["tkinter", "PyQt5", "PyQt6", "IPython", "notebook", "pytest", "PySide6.QtWebEngineCore",
+              "PySide6.QtQuick", "PySide6.QtQml", "PySide6.QtQuickWidgets", "PySide6.QtMultimedia",
+              "PySide6.QtDesigner", "PySide6.QtHelp", "PySide6.QtTest", "PySide6.QtPdf",
+              "PySide6.Qt3DCore", "PySide6.QtBluetooth", "PySide6.QtPositioning", "PySide6.QtSensors"],
     noarchive=False,
 )
 

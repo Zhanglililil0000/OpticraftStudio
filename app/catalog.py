@@ -10,7 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from asset_library import identity, is_archived_model
-from dlc_support import BUILTIN_PACK_ID, DlcModel, DlcRequirement, distinguish_dlc_models, dlc_name, migrated_stage
+from dlc_support import BUILTIN_PACK_ID, DlcModel, DlcRequirement, distinguish_dlc_models, dlc_name, migrated_stage, STAGE_SUCCESSORS
 from library_types import (MAX_REVISION, PART_TYPES, TYPES_BY_SYMBOL, UNCLASSIFIED, DlcComponentType,
                            category_path, has_model, model_key, pack_categories)
 from mirror_assembly import adds_interfaces
@@ -1041,7 +1041,9 @@ class Catalog:
         if require_cad:
             builtin = {model.part_id for model in models if model.pack_id == BUILTIN_PACK_ID}
             models = [model for model in models
-                      if not (model.part_id in builtin and model.geometry_revision == 1
+                      if not (model.pack_id in (BUILTIN_PACK_ID, "opticraftstudio.thorlabs-models")
+                              and STAGE_SUCCESSORS.get(model.part_id) in builtin)
+                      and not (model.part_id in builtin and model.geometry_revision == 1
                               and migrated_stage(model.model_revision))]
         return distinguish_dlc_models(models)
 

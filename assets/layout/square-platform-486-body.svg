@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25 -25 50 50">
+<g id="opticraft-filled-plan" stroke="#506b81" stroke-width=".48" stroke-linejoin="round">
+<path d="M-24.3 -21.1L-21.1 -24.3H21.1L24.3 -21.1V21.1L21.1 24.3H-21.1L-24.3 21.1Z" fill="#afc1d0"/>
+<rect x="-22.5" y="-22.5" width="45" height="45" rx="3" fill="#d3dfe7"/>
+<circle cx="-12" cy="-12" r="2.1" fill="#e4ecf2"/>
+<circle cx="-12" cy="-12" r="1.65" fill="#627b90" stroke="none"/>
+<circle cx="-12" cy="12" r="2.1" fill="#e4ecf2"/>
+<circle cx="-12" cy="12" r="1.65" fill="#627b90" stroke="none"/>
+<circle cx="12" cy="-12" r="2.1" fill="#e4ecf2"/>
+<circle cx="12" cy="-12" r="1.65" fill="#627b90" stroke="none"/>
+<circle cx="12" cy="12" r="2.1" fill="#e4ecf2"/>
+<circle cx="12" cy="12" r="1.65" fill="#627b90" stroke="none"/>
+<circle cx="0" cy="0" r="2.1" fill="#e4ecf2"/>
+<circle cx="0" cy="0" r="1.65" fill="#627b90" stroke="none"/>
+</g>
+</svg>

@@ -12,7 +12,7 @@ from uuid import uuid4
 from PySide6.QtCore import QIODevice, QSaveFile
 
 from dispersion import validate as validate_dispersion
-from dlc_support import BUILTIN_PACK_ID, BUILTIN_PACK_NAME, DlcRequirement, migrated_stage
+from dlc_support import BUILTIN_PACK_ID, BUILTIN_PACK_NAME, DlcRequirement, migrated_stage, stage_successor
 from hole_grid import HoleGrid
 from library_types import (MOUNTABLE_MIRRORS, MOUNT_TYPES_BY_SYMBOL, PART_TYPES, TYPES_BY_SYMBOL, DlcComponentType, ModelRevision,
                            has_model, model_key)
@@ -247,6 +247,8 @@ def restore_model_source(model, legacy_sources):
         pack_id = legacy_sources.get((identity(model.maker), identity(model.number), ref))
         if pack_id is not None:
             ref = replace(ref, pack_id=pack_id) if ref is not None else ModelRevision(None, pack_id=pack_id)
+    if successor := stage_successor(ref):
+        return replace(ref, pack_id=BUILTIN_PACK_ID, part_id=successor)
     if migrated_stage(ref):
         ref = replace(ref, pack_id=BUILTIN_PACK_ID)
     return ref
@@ -603,7 +605,10 @@ class Project:
         legacy_sources = {}
         for item in dependencies:
             dependency = DlcRequirement.from_data(item)
-            if migrated_stage(dependency):
+            if successor := stage_successor(dependency):
+                dependency = replace(dependency, pack_id=BUILTIN_PACK_ID, publisher=BUILTIN_PACK_NAME,
+                                     part_id=successor, version=None)
+            elif migrated_stage(dependency):
                 dependency = replace(dependency, pack_id=BUILTIN_PACK_ID, publisher=BUILTIN_PACK_NAME,
                                      version="1.9.0" if dependency.revision else None)
             project.dlc_requirements[dependency.model_key] = dependency
@@ -686,6 +691,10 @@ class Project:
             if part.mount_purchase is None and mount is not None and mount.model_revision is None:
                 part.mount_purchase = PurchasePart(mount.maker, mount.number)
             part.model_revision = restore_model_source(part, legacy_sources)
+            if stage_successor(binding):
+                side = "Left" if binding.part_id.endswith("-left") else "Right"
+                if part.spec_label == f"XR25P/M {side}-Handed":
+                    part.spec_label = f"OCS-TS25-{side[0]} 25 mm Translation Stage ({side})"
             if mount is not None:
                 part.mount = replace(mount, model_revision=restore_model_source(mount, legacy_sources))
             if (mount is not None or part.mount_purchase is not None) and component_symbol(part) not in MOUNT_TYPES_BY_SYMBOL:

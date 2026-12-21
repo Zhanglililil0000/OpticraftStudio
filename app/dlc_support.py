@@ -20,9 +20,22 @@ BUILTIN_PACK_PATH = (
 ) / "dlc" / "builtin" / "OpticraftStudio-Defaults.opticraft-dlc"
 
 
+STAGE_SUCCESSORS = {
+    "thorlabs.xr25p-m-left": "opticraftstudio.defaults.ocs-ts25-l",
+    "thorlabs.xr25p-m-right": "opticraftstudio.defaults.ocs-ts25-r",
+}
+
+
+def stage_successor(ref):
+    # Only floating references follow the new design. Keep explicit CAD pins.
+    if ref and ref.pack_id in (BUILTIN_PACK_ID, "opticraftstudio.thorlabs-models") and ref.revision is None:
+        return STAGE_SUCCESSORS.get(ref.part_id)
+    return None
+
+
 def migrated_stage(ref):
     return (ref is not None and ref.pack_id == "opticraftstudio.thorlabs-models"
-            and ref.part_id in {"thorlabs.xr25p-m-left", "thorlabs.xr25p-m-right"}
+            and ref.part_id in STAGE_SUCCESSORS
             and ref.revision in (None, 1))
 
 

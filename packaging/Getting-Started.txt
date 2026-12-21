@@ -14,6 +14,10 @@ DLC Editor 可独立制作元件包。选择 Open DLC，打开 examples/Referenc
 发布自己的型号时请使用独立 Pack ID。元件包中包含原始 CAD。
 
 可选包
-  在 Settings → Manage DLCs 中用 Install DLC 安装元件包，例如 WHFGroup。
+  在 Settings → Manage DLCs 中用 Install DLC 安装元件包，例如 examples/ReferenceCell.opticraft-dlc。
   若要查看模拟结果，用 Install / Update Feature 安装 dlc/BeamPropagation.opticraft-dlc 并启用。
   功能包需要与主程序版本匹配。普通绘图和布局不需要安装功能包。
+
+外部 AI（可选）
+  MCP 默认关闭。配置说明见 docs/mcp.md，客户端脚本位于 integrations/mcp。
+  在设置中允许本机 MCP 访问后，应用修改仍需在程序中确认。图片与标注另行授权。

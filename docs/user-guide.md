@@ -112,7 +112,7 @@
 
 ### 平移台
 
-1. 内置默认包从 1.9.0 起提供 **XR25P/M Left-Handed** 和 **XR25P/M Right-Handed** 两款模型。
+1. 内置默认包从 2.0.0 起提供 **OCS-TS25-L** 和 **OCS-TS25-R** 两款模型。
 2. 在 **Schematic Symbols → Samples and Stages** 放置 **Translation Stage**，在右侧 **Properties → CAD → Model** 选择左右手型号。再把元件放到 Layout 台面。
 3. 在 Layout 选中平移台。**Base X/Y** 和 **Yaw** 设定底座位置及朝向，**Stage position (mm)** 设定滑台相对行程中心的偏移，范围为 −12.5 至 +12.5 mm。滑台沿自身的 +X 轴移动，2D、3D 和导出采用同一位置。行程可撤销并随项目保存。
 4. 在 **Mounted components** 下选择元件并点 **Attach**，可逐件安装多个元件。已装元件仍可单独拖动并按台面孔阵吸附。移动底座、转动平移台或调整行程时，所有已装元件及对应的光束端点和尺寸随之更新。

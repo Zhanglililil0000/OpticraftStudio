@@ -26,10 +26,10 @@ class StageMotionTests(unittest.TestCase):
         pack = load_pack(BUILTIN_PACK_PATH)
         parts = {part.metadata["part_id"]: part for part in pack.parts
                  if part.metadata["type_id"] == "optomechanics.translation_stage"}
-        expected = {"thorlabs.xr25p-m-left", "thorlabs.xr25p-m-right"}
+        expected = {"opticraftstudio.defaults.ocs-ts25-l", "opticraftstudio.defaults.ocs-ts25-r"}
         self.assertEqual(set(parts), expected)
         for side, sign in (("left", -1), ("right", 1)):
-            part = parts[f"thorlabs.xr25p-m-{side}"]
+            part = parts[f"opticraftstudio.defaults.ocs-ts25-{side[0]}"]
             travel = StageTravel.from_metadata(part.metadata)
             self.assertEqual(travel, StageTravel(-12.5, 12.5))
             mesh = decode_mesh(part.mesh)
@@ -55,7 +55,9 @@ class StageMotionTests(unittest.TestCase):
                 data["dlc_requirements"] = [dict(legacy, publisher="ThorlabsModels")]
                 project = Project.from_data(data)
                 ref = project.components[key].model_revision
-                self.assertEqual((ref.pack_id, ref.part_id, ref.revision), (BUILTIN_PACK_ID, part_id, revision))
+                resolved = part_id if revision else "opticraftstudio.defaults.ocs-ts25-" + side[0]
+                self.assertEqual((ref.pack_id, ref.part_id, ref.revision), (BUILTIN_PACK_ID, resolved, revision))
+                self.assertIn(resolved, {dep.part_id for dep in project.dlc_requirements.values()})
                 self.assertEqual(next(iter(project.dlc_requirements.values())).pack_id, BUILTIN_PACK_ID)
 
     def test_stages_require_a_fixed_and_moving_group(self):

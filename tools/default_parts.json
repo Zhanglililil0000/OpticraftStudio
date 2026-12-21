@@ -1,0 +1,1920 @@
+[
+  {
+    "part_id": "opticraftstudio.defaults.mirror-1inch",
+    "revision": 2,
+    "type_id": "optics.mirror",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "Mirror1inch",
+    "name": "1-inch Mirror",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -12.7
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "shape": "round",
+      "diameter_mm": 25.4,
+      "thickness_mm": 5
+    },
+    "interfaces": {
+      "back_face": {
+        "point_mm": [
+          -5,
+          0,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "reflecting_surface": {
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.mirror-mount-1inch",
+    "revision": 2,
+    "type_id": "optomechanics.mirror_mount",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "MirrorMount1inch",
+    "name": "MirrorMount1inch",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        17.1,
+        0,
+        25.4
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "optic_shape": "round",
+      "optic_diameter_mm": 25.4,
+      "max_optic_thickness_mm": 6.9,
+      "face_width_mm": 50.8,
+      "face_height_mm": 50.8,
+      "optic_axis_height_mm": 25.4,
+      "opening_diameter_mm": 24.2
+    },
+    "interfaces": {
+      "optic_seat": {
+        "point_mm": [
+          10.2,
+          0,
+          25.4
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.xy-lens-mount-1inch",
+    "revision": 4,
+    "type_id": "optomechanics.lens_mount",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "LensMount1inch",
+    "name": "1-inch XY Lens Mount",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        1.4,
+        -0.44,
+        25.91
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "optic_shape": "round",
+      "optic_diameter_mm": 25.4,
+      "max_optic_thickness_mm": 5,
+      "retaining_thread": "SM1",
+      "optic_axis_height_mm": 25.91,
+      "body_width_mm": 45,
+      "overall_width_mm": 61.56,
+      "overall_height_mm": 65.41
+    },
+    "interfaces": {
+      "optic_seat": {
+        "point_mm": [
+          1.4,
+          -0.44,
+          25.91
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "geometry_parameters": {
+      "optic_shape": "round",
+      "optic_diameter_mm": 25.4,
+      "optic_thread": "SM1",
+      "post_thread": "M4",
+      "max_optic_thickness_mm": 5
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.fixed-lens-mount-1inch",
+    "revision": 4,
+    "type_id": "optomechanics.lens_mount",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "FixedLensMount1inch",
+    "name": "1-inch Fixed Lens Mount",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        -3,
+        0,
+        25.4
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "optic_shape": "round",
+      "optic_diameter_mm": 25.4,
+      "max_optic_thickness_mm": 5,
+      "retaining_thread": "SM1",
+      "mounting_thread": "M4",
+      "optic_axis_height_mm": 25.4,
+      "overall_height_mm": 40.1,
+      "thickness_mm": 10
+    },
+    "interfaces": {
+      "optic_seat": {
+        "point_mm": [
+          -3,
+          0,
+          25.4
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "geometry_parameters": {
+      "optic_shape": "round",
+      "optic_diameter_mm": 25.4,
+      "optic_thread": "SM1",
+      "post_thread": "M4",
+      "max_optic_thickness_mm": 5
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.rotation-mount-1inch",
+    "revision": 2,
+    "type_id": "optomechanics.rotation_mount",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "RotationMount1inch",
+    "name": "1-inch Rotation Mount",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        -5.3,
+        0,
+        28
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "optic_shape": "round",
+      "optic_diameter_mm": 25.4,
+      "max_optic_thickness_mm": 12.65,
+      "retaining_thread": "SM1",
+      "optic_axis_height_mm": 28,
+      "outer_diameter_mm": 55.5,
+      "thickness_mm": 16.8,
+      "opening_diameter_mm": 23.4
+    },
+    "interfaces": {
+      "optic_seat": {
+        "point_mm": [
+          -5.3,
+          0,
+          28
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.iris-25mm",
+    "revision": 2,
+    "type_id": "optics.aperture",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "Iris25mm",
+    "name": "25 mm Iris",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        -0.53,
+        0,
+        21.5
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "outer_diameter_mm": 44,
+      "min_opening_mm": 1.5,
+      "max_opening_mm": 25,
+      "modeled_opening_mm": 25,
+      "optic_axis_height_mm": 21.5,
+      "thickness_mm": 8
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.half-wave-plate-1inch",
+    "revision": 2,
+    "type_id": "optics.half_wave_plate",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "HalfWavePlate1inch",
+    "name": "1-inch Half-Wave Plate",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -12.7
+      ],
+      "optical_point": [
+        -1.5,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "shape": "round",
+      "diameter_mm": 25.4,
+      "thickness_mm": 3,
+      "optical_opening_mm": 10,
+      "optical_plate_thickness_mm": 1
+    },
+    "interfaces": {
+      "back_face": {
+        "point_mm": [
+          -3,
+          0,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.quarter-wave-plate-1inch",
+    "revision": 2,
+    "type_id": "optics.quarter_wave_plate",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "QuarterWavePlate1inch",
+    "name": "1-inch Quarter-Wave Plate",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -12.7
+      ],
+      "optical_point": [
+        -1.5,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "shape": "round",
+      "diameter_mm": 25.4,
+      "thickness_mm": 3,
+      "optical_opening_mm": 10,
+      "optical_plate_thickness_mm": 1
+    },
+    "interfaces": {
+      "back_face": {
+        "point_mm": [
+          -3,
+          0,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.beam-splitter-cube-15mm",
+    "revision": 4,
+    "type_id": "optics.beam_splitter",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "BeamSplitterCube15mm",
+    "name": "15 mm Beam Splitter Cube",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        0,
+        0,
+        7.5
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "shape": "cube",
+      "edge_length_mm": 15,
+      "bond_plane": "X = Y"
+    },
+    "interfaces": {
+      "optical_input": {
+        "point_mm": [
+          -7.5,
+          0,
+          7.5
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "transmitted_output": {
+        "point_mm": [
+          7.5,
+          0,
+          7.5
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "reflected_output": {
+        "point_mm": [
+          0,
+          7.5,
+          7.5
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "back_face": {
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "geometry_parameters": {
+      "shape": "cube",
+      "edge_length_mm": 15,
+      "bond_plane": "X = Y",
+      "platform_contact_mm": [
+        15,
+        15
+      ],
+      "body_span_mm": 15
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.pbs-cube-15mm",
+    "revision": 4,
+    "type_id": "optics.polarizing_beam_splitter",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "PBSCube15mm",
+    "name": "15 mm PBS Cube",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        0,
+        0,
+        7.5
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "shape": "cube",
+      "edge_length_mm": 15,
+      "bond_plane": "X = Y"
+    },
+    "interfaces": {
+      "optical_input": {
+        "point_mm": [
+          -7.5,
+          0,
+          7.5
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "transmitted_output": {
+        "point_mm": [
+          7.5,
+          0,
+          7.5
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "reflected_output": {
+        "point_mm": [
+          0,
+          7.5,
+          7.5
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "back_face": {
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "geometry_parameters": {
+      "shape": "cube",
+      "edge_length_mm": 15,
+      "bond_plane": "X = Y",
+      "platform_contact_mm": [
+        15,
+        15
+      ],
+      "body_span_mm": 15
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.diode-laser-source",
+    "revision": 3,
+    "type_id": "instruments.light_source",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "DiodeLaserSource",
+    "name": "Diode Laser Source",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        40,
+        0,
+        8
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "length_mm": 80,
+      "body_diameter_mm": 16,
+      "exit_aperture_mm": 3
+    },
+    "interfaces": {
+      "optical_output": {
+        "point_mm": [
+          40,
+          0,
+          8
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.beam-entry",
+    "revision": 2,
+    "type_id": "general.beam_entry",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "BeamEntry",
+    "name": "Beam Entry",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "marker_diameter_mm": 2
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.optical-crystal-10mm",
+    "revision": 4,
+    "type_id": "optics.crystal",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "OpticalCrystal10mm",
+    "name": "10 mm Optical Crystal",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        0,
+        0,
+        5
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "shape": "cube",
+      "edge_length_mm": 10,
+      "thickness_mm": 10
+    },
+    "interfaces": {
+      "optical_input": {
+        "point_mm": [
+          -5,
+          0,
+          5
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "optical_output": {
+        "point_mm": [
+          5,
+          0,
+          5
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "back_face": {
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "geometry_parameters": {
+      "shape": "cube",
+      "edge_length_mm": 10,
+      "thickness_mm": 10,
+      "platform_contact_mm": [
+        10,
+        10
+      ],
+      "body_span_mm": 10
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.beam-dump",
+    "revision": 3,
+    "type_id": "optics.beam_dump",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "BeamDump",
+    "name": "Beam Dump",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        -2,
+        0,
+        10
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "face_width_mm": 20,
+      "face_height_mm": 20,
+      "thickness_mm": 4
+    },
+    "interfaces": {
+      "optical_input": {
+        "point_mm": [
+          -2,
+          0,
+          10
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.detector-probe",
+    "revision": 3,
+    "type_id": "instruments.detector",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "DetectorProbe",
+    "name": "Detector Probe",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        -14.3,
+        0,
+        10
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "parameters": {
+      "body_diameter_mm": 20,
+      "overall_length_mm": 38,
+      "sensor_diameter_mm": 8
+    },
+    "interfaces": {
+      "optical_input": {
+        "point_mm": [
+          -14.3,
+          0,
+          10
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.plano-convex-lens-1inch",
+    "revision": 2,
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "DEFAULT-PCX-1IN",
+    "type_id": "optics.lens",
+    "name": "1-inch Plano-Convex Lens",
+    "geometry_parameters": {
+      "shape": "round",
+      "diameter_mm": 25.4,
+      "thickness_mm": 5,
+      "curvature_radius_mm": 45
+    },
+    "alignment": {
+      "anchor": [
+        0.0,
+        0.0,
+        -12.7
+      ],
+      "optical_point": [
+        2.5,
+        0.0,
+        0.0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "interfaces": {
+      "back_face": {
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "optical_input": {
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "optical_output": {
+        "point_mm": [
+          5,
+          0,
+          0
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.filter",
+    "revision": 3,
+    "type_id": "optics.filter",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "Filter",
+    "name": "Filter",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -12.699999809265137
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "geometry_parameters": {
+      "shape": "round",
+      "diameter_mm": 25.4,
+      "thickness_mm": 3
+    },
+    "interfaces": {
+      "back_face": {
+        "point_mm": [
+          -1.5,
+          0,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.window",
+    "revision": 2,
+    "type_id": "optics.window",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "Window",
+    "name": "Optical Window",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -12.699999809265137
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.convex-mirror",
+    "revision": 3,
+    "type_id": "optics.convex_mirror",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "ConvexMirror",
+    "name": "Convex Mirror",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -12.699999809265137
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "geometry_parameters": {
+      "shape": "round",
+      "diameter_mm": 25.4,
+      "thickness_mm": 5.0,
+      "curvature_radius_mm": 48
+    },
+    "interfaces": {
+      "back_face": {
+        "point_mm": [
+          5,
+          0,
+          0
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "reflecting_surface": {
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.concave-mirror",
+    "revision": 3,
+    "type_id": "optics.concave_mirror",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "ConcaveMirror",
+    "name": "Concave Mirror",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -12.699999809265137
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "geometry_parameters": {
+      "shape": "round",
+      "diameter_mm": 25.4,
+      "thickness_mm": 6.710584363161374,
+      "curvature_radius_mm": 48
+    },
+    "interfaces": {
+      "back_face": {
+        "point_mm": [
+          5,
+          0,
+          0
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "reflecting_surface": {
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.parabolic-mirror",
+    "revision": 2,
+    "type_id": "optics.parabolic_mirror",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "ParabolicMirror",
+    "name": "Parabolic Mirror",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -12.699999809265137
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.prism",
+    "revision": 3,
+    "type_id": "optics.prism",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "Prism",
+    "name": "Prism",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -10.0
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "interfaces": {
+      "back_face": {
+        "point_mm": [
+          0,
+          3.3925,
+          -10
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "geometry_parameters": {
+      "platform_contact_mm": [
+        24,
+        20.785
+      ],
+      "body_span_mm": 20.785
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.cylindrical-lens",
+    "revision": 3,
+    "type_id": "optics.cylindrical_lens",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "CylindricalLens",
+    "name": "Cylindrical Lens (Vertical Axis)",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -10.0
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.grating",
+    "revision": 3,
+    "type_id": "optics.grating",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "Grating",
+    "name": "Grating",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -12.5
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.mask",
+    "revision": 2,
+    "type_id": "optics.mask",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "Mask",
+    "name": "Mask",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -12.0
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.chopper",
+    "revision": 2,
+    "type_id": "instruments.chopper",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "Chopper",
+    "name": "Optical Chopper",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -6.813653945922852
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.shutter",
+    "revision": 2,
+    "type_id": "instruments.shutter",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "Shutter",
+    "name": "Optical Shutter",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -23.0
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.roof-mirror",
+    "revision": 4,
+    "type_id": "optics.roof_mirror",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "RoofMirror",
+    "name": "Hollow Roof Mirror",
+    "alignment": {
+      "anchor": [
+        0,
+        12.7,
+        -12.7
+      ],
+      "optical_point": [
+        0,
+        12.7,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "interfaces": {
+      "optical_input": {
+        "point_mm": [
+          0,
+          12.7,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "optical_output": {
+        "point_mm": [
+          0,
+          -12.7,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "reflected_output": {
+        "point_mm": [
+          0,
+          -12.7,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "back_face": {
+        "point_mm": [
+          2,
+          0,
+          -12.7
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "geometry_parameters": {
+      "platform_contact_mm": [
+        29.4,
+        48.6
+      ],
+      "body_span_mm": 50.8
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.cylindrical-lens-horizontal",
+    "type_id": "optics.cylindrical_lens",
+    "revision": 2,
+    "brand": "OpticraftStudio",
+    "brand_id": "opticraftstudio",
+    "number": "CylindricalLensHorizontal",
+    "name": "Cylindrical Lens (Horizontal Axis)",
+    "geometry_parameters": {},
+    "interfaces": {},
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -10
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.plano-convex-lens-2inch",
+    "type_id": "optics.lens",
+    "revision": 2,
+    "brand": "OpticraftStudio",
+    "brand_id": "opticraftstudio",
+    "number": "DEFAULT-PCX-2IN",
+    "name": "2-inch Plano-Convex Lens",
+    "geometry_parameters": {
+      "shape": "round",
+      "diameter_mm": 50.8,
+      "thickness_mm": 10,
+      "curvature_radius_mm": 90
+    },
+    "interfaces": {
+      "back_face": {
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "optical_input": {
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "optical_output": {
+        "point_mm": [
+          10,
+          0,
+          0
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -25.4
+      ],
+      "optical_point": [
+        5,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.lens-mount-2inch",
+    "type_id": "optomechanics.lens_mount",
+    "revision": 2,
+    "brand": "OpticraftStudio",
+    "brand_id": "opticraftstudio",
+    "number": "LensMount2inch",
+    "name": "2-inch Lens Mount",
+    "geometry_parameters": {
+      "optic_shape": "round",
+      "optic_diameter_mm": 50.8,
+      "min_optic_thickness_mm": 6,
+      "max_optic_thickness_mm": 12,
+      "opening_diameter_mm": 46
+    },
+    "interfaces": {
+      "optic_seat": {
+        "point_mm": [
+          0,
+          0,
+          0
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        -31
+      ],
+      "optical_point": [
+        5,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.square-platform-486",
+    "revision": 2,
+    "type_id": "optomechanics.platform",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "OCS-PLT-486",
+    "name": "Square Optical Platform 48.6 mm",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        0,
+        0,
+        17
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "geometry_parameters": {
+      "platform_width_mm": 48.6,
+      "platform_depth_mm": 48.6,
+      "deck_height_mm": 17
+    },
+    "interfaces": {
+      "optic_seat": {
+        "point_mm": [
+          0,
+          0,
+          17
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "up": [
+          1,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.ocs-mm1-e",
+    "revision": 3,
+    "type_id": "optomechanics.mirror_mount",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "OCS-MM1-E",
+    "name": "1 inch Edge-Free Mirror Mount - Left",
+    "geometry_parameters": {
+      "optic_shape": "round",
+      "optic_diameter_mm": 25.4,
+      "optic_axis_height_mm": 25.4,
+      "max_optic_thickness_mm": 6.6
+    },
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        16.1,
+        0,
+        25.4
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "interfaces": {
+      "optic_seat": {
+        "point_mm": [
+          16.1,
+          0,
+          25.4
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.ocs-mm1-c",
+    "revision": 3,
+    "type_id": "optomechanics.mirror_mount",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "OCS-MM1-C",
+    "name": "1 inch Compact Mirror Mount",
+    "geometry_parameters": {
+      "optic_shape": "round",
+      "optic_diameter_mm": 25.4,
+      "optic_axis_height_mm": 15.88,
+      "max_optic_thickness_mm": 10,
+      "min_optic_thickness_mm": 2.5
+    },
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        14.5,
+        0,
+        15.88
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "interfaces": {
+      "optic_seat": {
+        "point_mm": [
+          14.5,
+          0,
+          15.88
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.ocs-mm1-e-r",
+    "revision": 2,
+    "type_id": "optomechanics.mirror_mount",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "OCS-MM1-E-R",
+    "name": "1 inch Edge-Free Mirror Mount - Right",
+    "geometry_parameters": {
+      "optic_shape": "round",
+      "optic_diameter_mm": 25.4,
+      "optic_axis_height_mm": 25.4,
+      "max_optic_thickness_mm": 6.6
+    },
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        16.1,
+        0,
+        25.4
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "interfaces": {
+      "optic_seat": {
+        "point_mm": [
+          16.1,
+          0,
+          25.4
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.square-platform-486-low",
+    "revision": 2,
+    "type_id": "optomechanics.platform",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "OCS-PLT-486-LP",
+    "name": "Low-Profile Stage Platform 48.6 mm",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        0,
+        0,
+        12.0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "interfaces": {
+      "optic_seat": {
+        "point_mm": [
+          0,
+          0,
+          12.0
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "up": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "geometry_parameters": {
+      "platform_width_mm": 48.6,
+      "platform_depth_mm": 48.6,
+      "deck_height_mm": 12.0
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.ocs-ts25-l",
+    "revision": 1,
+    "type_id": "optomechanics.translation_stage",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "OCS-TS25-L",
+    "name": "OCS-TS25-L 25 mm Translation Stage (Left)",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "geometry_parameters": {
+      "stage_travel": {
+        "min_mm": -12.5,
+        "max_mm": 12.5
+      },
+      "height_mm": 23.0
+    },
+    "parameters": {
+      "handedness": "left"
+    }
+  },
+  {
+    "part_id": "opticraftstudio.defaults.ocs-ts25-r",
+    "revision": 1,
+    "type_id": "optomechanics.translation_stage",
+    "brand_id": "opticraftstudio",
+    "brand": "OpticraftStudio",
+    "number": "OCS-TS25-R",
+    "name": "OCS-TS25-R 25 mm Translation Stage (Right)",
+    "alignment": {
+      "anchor": [
+        0,
+        0,
+        0
+      ],
+      "optical_point": [
+        0,
+        0,
+        0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "geometry_parameters": {
+      "stage_travel": {
+        "min_mm": -12.5,
+        "max_mm": 12.5
+      },
+      "height_mm": 23.0
+    },
+    "parameters": {
+      "handedness": "right"
+    }
+  }
+]

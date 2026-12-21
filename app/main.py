@@ -182,6 +182,9 @@ class MainWindow(QMainWindow):
         self.preferences_separator = settings_menu.addSeparator()
         settings_menu.addAction(ui_text("Component Library…"), self.open_catalog_settings)
         settings_menu.addAction(ui_text("Manage DLCs…"), self.open_dlc_manager)
+        from mcp_bridge import DesktopBridge
+        self.mcp_bridge = DesktopBridge(self, settings_menu.addAction(ui_text("Allow local MCP access")),
+                                        settings_menu.addAction(ui_text("Share diagrams and annotations via MCP")))
         settings_menu.addSeparator()
         symbol_pack_menu = settings_menu.addMenu(ui_text("Symbol Icons"))
         self.symbol_pack_group = QActionGroup(self)
@@ -840,6 +843,7 @@ class MainWindow(QMainWindow):
         self.setWindowModified(self.non_schematic_modified or not self.project_history.isClean())
 
     def set_project(self, project, path=None):
+        self.mcp_bridge.stop()
         self.cancel_drawing()
         self.schematic.canvas.cancel_drag()
         with QSignalBlocker(self.schematic.scene):
@@ -955,7 +959,9 @@ class MainWindow(QMainWindow):
         self.layout_workspace.view.cancel_drag()
         self.layout_workspace.view.cancel_band()
         self.layout_workspace.dimensions_panel.cancel_capture()
-        workspace = self.layout_workspace if isinstance(history.command(index), LayoutEdit) else self.schematic
+        command = history.command(index)
+        layout = isinstance(command, LayoutEdit) or getattr(command, "layout_only", False)
+        workspace = self.layout_workspace if layout else self.schematic
         self.tabs.setCurrentWidget(workspace)
         if redo:
             history.redo()
@@ -1460,6 +1466,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         if self.confirm_leave():
+            self.mcp_bridge.stop()
             if self.layout_preview is not None:
                 self.layout_preview.dispose()
                 self.layout_preview = None

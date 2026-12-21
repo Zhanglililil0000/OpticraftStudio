@@ -1,0 +1,4 @@
+# Keep archived CAD and optional lab assets out of source release archives.
+/asset_archive export-ignore
+/dlc/defultDLCdevelop export-ignore
+/dlc/WHFGroup.opticraft-dlc export-ignore

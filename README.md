@@ -1,5 +1,7 @@
 # OpticraftStudio
 
+[下载 Windows x64 版](https://github.com/Zhanglililil0000/OpticraftStudio/releases/latest) · [使用指南](docs/user-guide.md) · [MCP 接入](docs/mcp.md)
+
 OpticraftStudio 是一款面向光学实验室的 Windows 桌面应用。你可以先画出激光经过哪些元件，再按实际尺寸把元件摆到光学平台上。搭建完成后，打开同一个项目就能查看元件型号、测点读数和维护记录。
 
 | 工作区 | 可以做什么 | 可以得到什么 |
@@ -17,6 +19,10 @@ OpticraftStudio 是一款面向光学实验室的 Windows 桌面应用。你可�
 ## 可选的光束模拟
 
 [BeamPropagation.opticraft-dlc](dlc/BeamPropagation.opticraft-dlc) 是可单独复制的功能包。需要模拟时，在 **Settings → Manage DLCs → Install / Update Feature…** 选择文件，再选中 **Beam Propagation → Enable**。普通绘图、布局、手动调距、3D 和维护无须安装。详见[安装和停用](docs/user-guide.md#光束模拟功能包)及[开发说明](extensions/BeamPropagation/README.md)。
+
+## 外部 AI 接入（0.2.0 起）
+
+在 **设置 → 允许本机 MCP 访问** 开启当前工程的连接。外部客户端可比较几何路径、复核光学端口、求解位移台位置、调用已启用的 BeamPropagation，并提交修改预览。图像共享需另行开启。应用前由你在主程序确认，整批可一次撤销。默认关闭，切换工程后自动断开。详见 [MCP 接入与测试](docs/mcp.md)。
 
 ## 安装版与 DLC Editor
 
@@ -81,4 +87,4 @@ py -3.13 -m venv .venv
 
 ## 致谢
 
-感谢 Jiahao Lyu 开源的 OpticalDesigner（Optical Layout Designer）。该项目为 OpticraftStudio 早期的光路布局、三维预览及部分绘图素材提供了参考。沿用素材的 MIT 许可随 `assets/reference/LICENSE` 保留。XR25P/M 厂商 CAD 归属 Thorlabs。 [Optical Layout Designer](https://github.com/FrankLyu/Optical-Layout-Designer)
+感谢 Jiahao Lyu 开源的 OpticalDesigner（Optical Layout Designer）。该项目为 OpticraftStudio 早期的光路布局、三维预览及部分绘图素材提供了参考。沿用素材的 MIT 许可随 `assets/reference/LICENSE` 保留。内置几何由项目脚本生成，详见[模型来源与重建](docs/builtin-cad.md)。 [Optical Layout Designer](https://github.com/FrankLyu/Optical-Layout-Designer)
