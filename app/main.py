@@ -43,7 +43,7 @@ from project import (MOUNT_REFERENCE, OPTICAL_REFERENCE, SCHEMATIC_CARD_SIZE, Be
 from purchase_part import PurchasePart
 from schematic_export import export_schematic
 from schematic_history import SchematicEdit
-from schematic_orientation import orient_schematic_edit
+from schematic_orientation import orient_schematic_edit, orient_schematic_project
 from schematic_symbols import SYMBOLS, component_symbol
 from schematic_ui import ComponentItem, SchematicWorkspace
 
@@ -856,9 +856,13 @@ class MainWindow(QMainWindow):
         self.samples.clear()
         self.preferences.simulating = False
         self.sync_simulation()
+        oriented = orient_schematic_project(project)
+        orientation_changed = oriented != project.components
+        project.components.update(oriented)
         project.placements.update(self.layout_workspace.aim_project(project))
         self.path = path
-        self.non_schematic_modified = False
+        # Corrections to the saved angles are real project changes, not just a preview.
+        self.non_schematic_modified = path is not None and orientation_changed
         self.project_history.clear()
         self.refresh_schematic(((), ()))
         self.fit_drawing()
@@ -888,7 +892,8 @@ class MainWindow(QMainWindow):
                 item = self.items.get(key)
                 if item is None:
                     self.draw_component(part)
-                elif item.part is not part or item.pos().toTuple() != (part.x, part.y):
+                elif (item.part is not part or item.pos().toTuple() != (part.x, part.y)
+                      or item.angle != part.schematic_angle_deg):
                     item.set_component(part)
             self.refresh_beams()
             scene.clearSelection()
@@ -1346,8 +1351,29 @@ class MainWindow(QMainWindow):
         self.refresh_beam_paths()
 
     def update_incident_beams(self, part_id):
+        # The scene is rebuilt under a signal blocker after model edits and undo/redo.
+        # Do not orient against a partially rebuilt graph during those operations.
+        if self.schematic.scene.signalsBlocked() or part_id not in self.items:
+            return
+        # Use the same committed model and solver as move_selection, but preview all
+        # current item positions. Never mutate project components or undo history.
+        live = self.project.components.copy()
+        for key, item in self.items.items():
+            part = live[key]
+            position = item.pos().toTuple()
+            if position != (part.x, part.y):
+                live[key] = replace(part, x=position[0], y=position[1])
+        oriented = orient_schematic_edit(self.project, live, self.project.beams)
+        changed = {part_id}
+        # The solver can also affect optics beyond the directly incident edges (e.g.
+        # a roof mirror's exit port and the optics downstream of it).
+        for key, item in self.items.items():
+            updated = oriented[key]
+            if item.angle != updated.schematic_angle_deg:
+                item.set_glyph(component_symbol(updated), updated.schematic_angle_deg)
+                changed.add(key)
         for item in self.beam_items.values():
-            if part_id in (item.beam.source, item.beam.target):
+            if item.beam.source in changed or item.beam.target in changed:
                 item.update_geometry()
         # Moving one symbol can displace labels on unrelated branches.
         self.position_component_labels()
