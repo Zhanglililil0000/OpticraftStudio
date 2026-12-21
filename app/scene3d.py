@@ -1,5 +1,6 @@
 """Three-dimensional preview of the project's existing board layout."""
 
+from ui_language import ui_message, ui_text
 import sqlite3
 from collections import defaultdict
 from dataclasses import dataclass
@@ -22,6 +23,7 @@ from placement_geometry import (PLACEHOLDER_OPTICAL_POINT, POST_RADIUS_MM, beam_
                                 minimum_beam_height, mounting_origin, table_point)
 from project import PLACEHOLDER_XY_BOUNDS
 from scene3d_effects import LaserBeam, brushed_aluminum_textures, hole_marker, tabletop_meshes
+from appearance import theme_tokens
 from schematic_symbols import component_symbol
 from reflectors import RETROREFLECTORS
 from stage_motion import stage_body
@@ -448,8 +450,12 @@ class TableScene:
         self.presentation = presentation
         plotter = self.plotter
         plotter.remove_all_lights()
+        is_dark = theme_tokens()["is_dark"]
         if presentation:
-            plotter.set_background("#e8edf2", top="#fafbfd")
+            if is_dark:
+                plotter.set_background("#0b1324", top="#182742")
+            else:
+                plotter.set_background("#e8edf2", top="#fafbfd")
             width, height = self.board_size
             center = np.array((width / 2, height / 2, 0))
             span = max(width, height)
@@ -465,7 +471,7 @@ class TableScene:
             enable_studio_reflections(plotter.renderer)
             plotter.enable_ssao(radius=4, bias=0.4, kernel_size=16)
         else:
-            plotter.set_background("#f7f9fb")
+            plotter.set_background("#0b1324" if is_dark else "#f7f9fb")
             plotter.enable_lightkit()
             plotter.renderer.UseImageBasedLightingOff()
             plotter.disable_ssao()
@@ -509,7 +515,7 @@ class LayoutPreview(QDialog):
         # The first QOpenGLWidget in an already visible widget hierarchy can
         # recreate its native window. Keep VTK in the preview's own hierarchy.
         super().__init__()
-        self.setWindowTitle("3D Layout")
+        self.setWindowTitle(ui_text("3D Layout"))
         self.resize(1060, 730)
         self.project = project
         self.catalog = catalog
@@ -524,36 +530,36 @@ class LayoutPreview(QDialog):
         self.refresh_timer.timeout.connect(self.rebuild)
         layout = QVBoxLayout(self)
         bar = QHBoxLayout()
-        isometric = QPushButton("Isometric")
+        isometric = QPushButton(ui_text("Isometric"))
         isometric.clicked.connect(self.show_iso)
         bar.addWidget(isometric)
-        top = QPushButton("Top")
+        top = QPushButton(ui_text("Top"))
         top.clicked.connect(self.show_top)
         bar.addWidget(top)
         self.focus = QComboBox()
-        self.focus.setAccessibleName("Focus on component")
+        self.focus.setAccessibleName(ui_text("Focus on component"))
         self.focus.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.focus.setMinimumContentsLength(15)
-        self.focus.addItem("Full Table", None)
+        self.focus.addItem(ui_message("Full Table"), None)
         self.focus.currentIndexChanged.connect(self.fit_selection)
         bar.addWidget(self.focus, 1)
-        self.locate = QPushButton("Locate in Layout")
+        self.locate = QPushButton(ui_text("Locate in Layout"))
         self.locate.clicked.connect(self.locate_component)
         bar.addWidget(self.locate)
         self.profile = QComboBox()
-        self.profile.setAccessibleName("Rendering Style")
-        self.profile.addItem("Working", False)
-        self.profile.addItem("Presentation", True)
+        self.profile.setAccessibleName(ui_text("Rendering Style"))
+        self.profile.addItem(ui_message("Working"), False)
+        self.profile.addItem(ui_message("Presentation"), True)
         self.profile.currentIndexChanged.connect(self.change_profile)
         bar.addWidget(self.profile)
-        self.details_button = QPushButton("CAD Coverage…")
+        self.details_button = QPushButton(ui_text("CAD Coverage…"))
         self.details_button.clicked.connect(self.show_coverage)
         bar.addWidget(self.details_button)
-        export = QPushButton("Export PNG…")
+        export = QPushButton(ui_text("Export PNG…"))
         export.clicked.connect(self.export_image)
         bar.addWidget(export)
-        self.breadboard = QCheckBox("Breadboard")
-        self.support_rods = QCheckBox("Support Rods")
+        self.breadboard = QCheckBox(ui_text("Breadboard"))
+        self.support_rods = QCheckBox(ui_text("Support Rods"))
         for checkbox in (self.breadboard, self.support_rods):
             checkbox.setChecked(True)
             checkbox.toggled.connect(self.change_support_visibility)
@@ -562,13 +568,13 @@ class LayoutPreview(QDialog):
         layout.addLayout(bar)
         self.plotter = make_plotter(self)
         layout.addWidget(self.plotter.interactor, 1)
-        self.summary = QLabel("Preparing 3D preview…")
+        self.summary = QLabel(ui_text("Preparing 3D preview…"))
         self.summary.setProperty("role", "secondary")
         footer = QHBoxLayout()
         footer.addWidget(self.summary, 1)
         self.spectrum = QToolButton()
-        self.spectrum.setText("Spectrum")
-        self.spectrum.setToolTip("Show wavelength ranges and reference wavelengths")
+        self.spectrum.setText(ui_text("Spectrum"))
+        self.spectrum.setToolTip(ui_text("Show wavelength ranges and reference wavelengths"))
         self.spectrum.setPopupMode(QToolButton.InstantPopup)
         self.spectrum_menu = QMenu(self.spectrum)
         self.spectrum.setMenu(self.spectrum_menu)
@@ -598,7 +604,7 @@ class LayoutPreview(QDialog):
         changed_project = project is not self.project
         if changed_project:
             self.reset_view = True
-            self.summary.setText("Updating 3D preview…")
+            self.summary.setText(ui_text("Updating 3D preview…"))
         self.project = project
         self.rebuild_requested |= changed_project or not placements_only
         self.scene_dirty = True
@@ -650,7 +656,7 @@ class LayoutPreview(QDialog):
             self.plotter.render()
         except (OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as error:
             self.rebuild_requested = True
-            self.summary.setText(f"Could not build 3D preview. {error}")
+            self.summary.setText(ui_message(f"Could not build 3D preview. {error}"))
             self.set_controls_ready(False)
             return
         total = len(self.scene.parts)
@@ -663,7 +669,7 @@ class LayoutPreview(QDialog):
             summary += "  ·  " + envelope_note
         if self.scene.height_issues:
             summary += f"  ·  Height checks: {len(self.scene.height_issues)}"
-        self.summary.setText(summary)
+        self.summary.setText(ui_message(summary))
         self.set_spectrum(self.scene.spectrum_labels)
         self.scene_dirty = False
         self.rebuild_requested = False
@@ -679,9 +685,9 @@ class LayoutPreview(QDialog):
                                 show_support_rods=self.support_rods.isChecked())
         with QSignalBlocker(self.focus):
             self.focus.clear()
-            self.focus.addItem("Full Table", None)
+            self.focus.addItem(ui_message("Full Table"), None)
             if self.scene.parts:
-                self.focus.addItem("Placed Optics", PLACED_OPTICS)
+                self.focus.addItem(ui_message("Placed Optics"), PLACED_OPTICS)
             for part in self.project.components.values():
                 if part.id in self.scene.parts:
                     self.focus.addItem(part.caption, part.id)
@@ -739,17 +745,17 @@ class LayoutPreview(QDialog):
                 message += f"\n{self.scene.height_issues[part.id]}"
             lines.append(f"{part.caption} · {part.model_description}\n{message}")
         dialog = QMessageBox(self)
-        dialog.setWindowTitle("CAD Coverage")
+        dialog.setWindowTitle(ui_text("CAD Coverage"))
         dialog.setTextFormat(Qt.TextFormat.PlainText)
-        dialog.setText(self.summary.text())
-        dialog.setInformativeText("Use the CAD and Mount fields in Schematic Properties to assign geometry.")
-        dialog.setDetailedText("\n\n".join(lines))
+        dialog.setText(ui_message(self.summary.text()))
+        dialog.setInformativeText(ui_text("Use the CAD and Mount fields in Schematic Properties to assign geometry."))
+        dialog.setDetailedText(ui_message("\n\n".join(lines)))
         dialog.setStandardButtons(QMessageBox.StandardButton.Close)
         dialog.exec()
 
     def export_image(self):
         filename, _ = QFileDialog.getSaveFileName(
-            self, "Export 3D View", "OpticraftStudio.png", "PNG (*.png)",
+            self, ui_text("Export 3D View"), "OpticraftStudio.png", ui_message("PNG (*.png)"),
             options=QFileDialog.Option.DontUseNativeDialog,
         )
         if filename:
@@ -764,7 +770,7 @@ class LayoutPreview(QDialog):
                 else:
                     self.plotter.screenshot(path, scale=2)
             except (OSError, RuntimeError, ValueError) as error:
-                QMessageBox.warning(self, "Could Not Export Image", str(error))
+                QMessageBox.warning(self, ui_text("Could Not Export Image"), ui_message(str(error)))
 
     def dispose(self):
         self.refresh_timer.stop()

@@ -1,5 +1,6 @@
 """Read-only DLC model browsing and shared catalog widgets."""
 
+from ui_language import ui_message, ui_text, translated_node
 from PySide6.QtCore import QSignalBlocker, Qt, Signal
 from PySide6.QtWidgets import (
     QDialog, QDialogButtonBox, QHeaderView, QLabel, QLineEdit, QTableWidget, QTableWidgetItem,
@@ -16,7 +17,7 @@ USER_DATA = Qt.ItemDataRole.UserRole
 def table(headers):
     widget = QTableWidget()
     widget.setColumnCount(len(headers))
-    widget.setHorizontalHeaderLabels(headers)
+    widget.setHorizontalHeaderLabels([ui_text(label) for label in headers])
     widget.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
     widget.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
     widget.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
@@ -26,18 +27,22 @@ def table(headers):
     return widget
 
 
-def add_row(widget, values, data=None):
+def add_row(widget, values, data=None, translated=()):
     row = widget.rowCount()
     widget.insertRow(row)
     for column, value in enumerate(values):
         item = QTableWidgetItem(str(value))
+        if column in translated:
+            item.source_label = str(value)
+            item.setText(ui_message(item.source_label))
+            widget.setProperty("translatedRows", True)
         if column == 0:
             item.setData(USER_DATA, data)
         widget.setItem(row, column, item)
 
 
 def heading(value):
-    label = QLabel(value)
+    label = QLabel(ui_text(value))
     label.setProperty("role", "heading")
     return label
 
@@ -52,14 +57,14 @@ class CatalogBrowser(QWidget):
                         if symbol is None or optic_type_matches_symbol(model.type_id, symbol)}
         self.icons = catalog.category_icons()
         self.query = QLineEdit()
-        self.query.setPlaceholderText("Search models, DLCs or categories")
+        self.query.setPlaceholderText(ui_text("Search models, DLCs or categories"))
         self.query.setClearButtonEnabled(True)
         self.categories = QTreeWidget()
         self.categories.setHeaderHidden(True)
-        self.categories.setAccessibleName("Component categories")
+        self.categories.setAccessibleName(ui_text("Component categories"))
         self.categories.setMaximumHeight(220)
         self.models = table(("Model", "DLC"))
-        self.models.setAccessibleName("DLC models")
+        self.models.setAccessibleName(ui_text("DLC models"))
         header = self.models.horizontalHeader()
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
 
@@ -79,16 +84,16 @@ class CatalogBrowser(QWidget):
         self.models.itemSelectionChanged.connect(self.selectionChanged.emit)
 
     def populate_categories(self):
-        root = QTreeWidgetItem(self.categories, ["All Categories"])
+        root = translated_node(QTreeWidgetItem(self.categories), "All Categories")
         root.setData(0, USER_DATA, [])
         paths = {model.category_path for model in self.entries.values()}
         for group in (*CATEGORY_GROUPS, "Unclassified"):
             names = {path[1] for path in paths if path[0] == group and len(path) > 1}
             if names or (group,) in paths:
-                branch = QTreeWidgetItem(self.categories, [group])
+                branch = translated_node(QTreeWidgetItem(self.categories), group)
                 branch.setData(0, USER_DATA, [group])
                 for name in sorted(names, key=identity):
-                    leaf = QTreeWidgetItem(branch, [name])
+                    leaf = translated_node(QTreeWidgetItem(branch), name)
                     leaf.setData(0, USER_DATA, [group, name])
         self.categories.expandAll()
         self.categories.setCurrentItem(root)
@@ -118,9 +123,9 @@ class CatalogBrowser(QWidget):
             if self.models.rowCount():
                 self.models.selectRow(selected_row)
         if not self.entries:
-            self.message.setText("Install or enable a compatible DLC in Settings → Manage DLCs.")
+            self.message.setText(ui_text("Install or enable a compatible DLC in Settings → Manage DLCs."))
         else:
-            self.message.setText("" if self.models.rowCount() else "No models match this category and search.")
+            self.message.setText(ui_message("" if self.models.rowCount() else "No models match this category and search."))
         self.message.setVisible(bool(self.message.text()))
         self.selectionChanged.emit()
 
@@ -132,7 +137,7 @@ class CatalogBrowser(QWidget):
 class CatalogPicker(QDialog):
     def __init__(self, catalog, part, parent):
         super().__init__(parent)
-        self.setWindowTitle("Choose DLC Model")
+        self.setWindowTitle(ui_text("Choose DLC Model"))
         self.resize(620, 590)
         self.snapshot = None
         layout = QVBoxLayout(self)
@@ -141,7 +146,7 @@ class CatalogPicker(QDialog):
         self.browser = CatalogBrowser(catalog, symbol=component_symbol(part), current_model_id=model_id)
         layout.addWidget(self.browser)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
-        choose = buttons.addButton("Use Selected Model", QDialogButtonBox.ButtonRole.AcceptRole)
+        choose = buttons.addButton(ui_text("Use Selected Model"), QDialogButtonBox.ButtonRole.AcceptRole)
         choose.setEnabled(self.browser.current_model() is not None)
         self.browser.selectionChanged.connect(lambda: choose.setEnabled(self.browser.current_model() is not None))
         self.browser.models.cellDoubleClicked.connect(self.choose)

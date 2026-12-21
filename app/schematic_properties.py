@@ -1,5 +1,6 @@
 """The fixed schematic inspector for component instances and directed beams."""
 
+from ui_language import ui_message, ui_text
 from collections import Counter
 from dataclasses import replace
 from textwrap import shorten
@@ -26,7 +27,9 @@ from schematic_symbols import SYMBOLS, catalog_model_matches_symbol, category_ic
 def field_form(widget):
     form = QFormLayout(widget)
     form.setContentsMargins(2, 2, 4, 2)
+    form.setVerticalSpacing(5)
     form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
+    form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
     return form
 
 
@@ -35,7 +38,7 @@ def property_form():
     form.setContentsMargins(0, 0, 0, 0)
     form.setHorizontalSpacing(7)
     form.setVerticalSpacing(5)
-    form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+    form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
     form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
     return form
 
@@ -90,7 +93,7 @@ class PropertyDisclosure(QWidget):
         header.setSpacing(5)
         self.toggle = QToolButton()
         self.toggle.setProperty("role", "propertyDisclosure")
-        self.toggle.setText(title)
+        self.toggle.setText(ui_message(title))
         self.toggle.setCheckable(True)
         self.toggle.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
@@ -117,7 +120,7 @@ class PropertyDisclosure(QWidget):
         self.body.setVisible(expanded)
 
     def set_summary(self, text, tooltip=""):
-        self.summary.setText(text)
+        self.summary.setText(ui_message(text))
         self.summary.setToolTip(tooltip or text)
 
 
@@ -140,11 +143,11 @@ class ComponentFields(QWidget):
         summary_layout.addLayout(summary_form)
         layout.addWidget(summary_card)
         self.label = QLineEdit()
-        self.label.setPlaceholderText("Use the specification name")
-        summary_form.addRow("Label", self.label)
+        self.label.setPlaceholderText(ui_text("Use the specification name"))
+        summary_form.addRow(ui_text("Label"), self.label)
         self.symbol = selector()
         self.symbol.setMinimumContentsLength(11)
-        summary_form.addRow("Component Type", self.symbol)
+        summary_form.addRow(ui_text("Component Type"), self.symbol)
 
         self.project = None
         self.beam_editor = None
@@ -152,7 +155,7 @@ class ComponentFields(QWidget):
         layout.addLayout(self.extension_layout)
 
         optic_card, optic_layout = property_card()
-        self.optic_title = property_title("Optic")
+        self.optic_title = property_title(ui_text("Optic"))
         optic_layout.addWidget(self.optic_title)
         layout.addWidget(optic_card)
         self.optic_purchase = PurchaseFields(schematic=True)
@@ -161,29 +164,29 @@ class ComponentFields(QWidget):
         self.optic_cad = PropertyDisclosure("CAD")
         optic_layout.addWidget(self.optic_cad)
         self.model = selector()
-        self.model.setAccessibleName("Optic CAD")
-        self.model.setPlaceholderText("Select a DLC model")
-        self.optic_cad.form.addRow("Model", self.model)
+        self.model.setAccessibleName(ui_text("Optic CAD"))
+        self.model.setPlaceholderText(ui_text("Select a DLC model"))
+        self.optic_cad.form.addRow(ui_text("Model"), self.model)
         self.cad = detail_text()
         self.cad.setProperty("role", "secondary")
         self.optic_cad.form.addRow(self.cad)
 
         self.mount_card, mount_layout = property_card()
-        self.mount_section = PropertyDisclosure("Mount")
+        self.mount_section = PropertyDisclosure(ui_text("Mount"))
         mount_layout.addWidget(self.mount_section)
         layout.addWidget(self.mount_card)
         self.mount_purchase = PurchaseFields()
         self.mount_section.form.addRow(self.mount_purchase)
         self.mount = selector()
-        self.mount.setAccessibleName("Mount CAD")
-        self.mount_section.form.addRow("CAD Model", self.mount)
+        self.mount.setAccessibleName(ui_text("Mount CAD"))
+        self.mount_section.form.addRow(ui_text("CAD Model"), self.mount)
         self.mount_fit = detail_text()
         self.mount_fit.setProperty("role", "secondary")
         self.mount_section.form.addRow(self.mount_fit)
 
         schematic_card, schematic_layout = property_card()
         schematic_header = QHBoxLayout()
-        schematic_header.addWidget(property_title("Schematic"), 1)
+        schematic_header.addWidget(property_title(ui_text("Schematic")), 1)
         schematic_layout.addLayout(schematic_header)
         self.rotation_form = property_form()
         schematic_layout.addLayout(self.rotation_form)
@@ -195,16 +198,16 @@ class ComponentFields(QWidget):
         self.rotation.setSuffix("°")
         self.rotation.setKeyboardTracking(False)
         self.rotation.setDisabled(True)
-        self.auto_orient = QCheckBox("Auto Orient")
-        self.auto_orient.setToolTip("Follow connected beams. Clear to set a manual symbol rotation.")
+        self.auto_orient = QCheckBox(ui_text("Auto Orient"))
+        self.auto_orient.setToolTip(ui_text("Follow connected beams. Clear to set a manual symbol rotation."))
         self.auto_orient.setChecked(True)
         schematic_header.addWidget(self.auto_orient)
-        self.rotation_form.addRow("Symbol rotation", self.rotation)
+        self.rotation_form.addRow(ui_text("Symbol rotation"), self.rotation)
 
         self.notes = PropertyText()
-        self.notes.setPlaceholderText("Optional component notes")
+        self.notes.setPlaceholderText(ui_text("Optional component notes"))
         self.notes.setFixedHeight(68)
-        self.notes_section = PropertyDisclosure("Notes")
+        self.notes_section = PropertyDisclosure(ui_text("Notes"))
         self.notes_section.form.addRow(self.notes)
         schematic_layout.addWidget(self.notes_section)
         layout.addStretch()
@@ -354,7 +357,7 @@ class ComponentFields(QWidget):
         for symbol, name in standard.items():
             if saved is None and symbol == part.symbol:
                 selected = self.symbol.count()
-            self.symbol.addItem(name, symbol)
+            self.symbol.addItem(ui_text(name), symbol)
         for kind, model in sorted(custom.items(), key=lambda entry: identity(entry[0].name)):
             if saved is not None and (kind.pack_id, kind.type_id) == (saved.pack_id, saved.type_id):
                 selected = self.symbol.count()
@@ -365,7 +368,7 @@ class ComponentFields(QWidget):
                     package = f"{package} · {kind.pack_id}"
                 name = f"{name} ({package})"
             self.type_models[kind] = model
-            self.symbol.addItem(name, kind)
+            self.symbol.addItem(ui_text(name), kind)
         self.symbol.setCurrentIndex(selected)
         self.refresh_symbol_icons()
 
@@ -390,6 +393,7 @@ class ComponentFields(QWidget):
                 if optic_type_matches_symbol(model.type_id, symbol):
                     if optic_record is not None and model.model_id == optic_record["model_id"]:
                         model_index = self.model.count()
+                    self.model.setProperty("userItems", True)
                     self.model.addItem(model.label, model)
             if model_index < 0 and has_model(part):
                 model_index = self.model.count()
@@ -398,7 +402,7 @@ class ComponentFields(QWidget):
             self.saved_model_index = model_index
 
             self.mount.clear()
-            self.mount.addItem("No mount", None)
+            self.mount.addItem(ui_text("No mount"), None)
             mount_index = -1 if part.mount is not None else 0
             for model in self.dlc_models:
                 if model.type_id == mount_type:
@@ -411,7 +415,7 @@ class ComponentFields(QWidget):
             self.mount.setCurrentIndex(mount_index)
             self.saved_mount_index = mount_index
 
-        self.optic_title.setText("Optic" if TYPES_BY_SYMBOL[symbol].startswith("optics.") else "Part")
+        self.optic_title.setText(ui_text("Optic") if TYPES_BY_SYMBOL[symbol].startswith("optics.") else ui_text("Part"))
         self.mount_card.setVisible(mount_type is not None)
         self.refresh_cad_status()
 
@@ -462,10 +466,10 @@ class ComponentFields(QWidget):
             replace(part, symbol="auto"), symbol, record["type_id"],
         )
         if wrong_type:
-            self.cad.setText(f"Check the saved model type for {SYMBOLS[symbol][0]}.")
+            self.cad.setText(ui_message(f"Check the saved model type for {SYMBOLS[symbol][0]}."))
             summary = "Check model type"
         else:
-            self.cad.setText(cad_status(part, record))
+            self.cad.setText(ui_message(cad_status(part, record)))
             if not has_model(part):
                 summary = "No model"
             elif record is None and part.model_revision is not None:
@@ -483,7 +487,7 @@ class ComponentFields(QWidget):
         fit_message = ""
         if mount is not None:
             compatible, fit_message = self.fit_summary(part, mount, records)
-            self.mount_fit.setText(fit_message)
+            self.mount_fit.setText(ui_message(fit_message))
             if mount.model_revision is not None and records.get(model_key(mount)) is None:
                 mount_summary = "DLC model unavailable"
             elif compatible is False:
@@ -538,21 +542,21 @@ class BeamFields(QWidget):
         form = field_form(self)
         self.source = selector()
         self.target = selector()
-        form.addRow("From", self.source)
-        form.addRow("To", self.target)
+        form.addRow(ui_text("From"), self.source)
+        form.addRow(ui_text("To"), self.target)
         self.exit_port = selector()
         for key, caption in BEAM_EXIT_PORTS.items():
-            self.exit_port.addItem(caption, key)
-        self.exit_port.setToolTip("Set the exit explicitly for port alignment.")
+            self.exit_port.addItem(ui_text(caption), key)
+        self.exit_port.setToolTip(ui_text("Set the exit explicitly for port alignment."))
         self.source.currentIndexChanged.connect(lambda: self.exit_port.setCurrentIndex(0))
-        form.addRow("Source Exit", self.exit_port)
+        form.addRow(ui_text("Source Exit"), self.exit_port)
         self.name = QLineEdit()
-        self.name.setPlaceholderText("Optional beam name")
-        form.addRow("Name", self.name)
+        self.name.setPlaceholderText(ui_text("Optional beam name"))
+        form.addRow(ui_text("Name"), self.name)
         self.wavelength = QLineEdit()
-        self.wavelength.setPlaceholderText("e.g. 532 nm or 3.4 µm")
-        form.addRow("Wavelength", self.wavelength)
-        self.apply = QPushButton("Apply Beam")
+        self.wavelength.setPlaceholderText(ui_text("e.g. 532 nm or 3.4 µm"))
+        form.addRow(ui_text("Wavelength"), self.wavelength)
+        self.apply = QPushButton(ui_text("Apply Beam"))
         self.apply.setObjectName("primary")
         self.apply.clicked.connect(self.apply_edits)
         self.name.returnPressed.connect(self.apply_edits)
@@ -587,9 +591,30 @@ class BeamFields(QWidget):
 class SchematicInspector(QWidget):
     def __init__(self, catalog):
         super().__init__()
-        panel = QVBoxLayout(self)
-        panel.setContentsMargins(8, 0, 0, 0)
-        panel.addWidget(heading("Properties"))
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        card = QFrame(self)
+        card.setObjectName("sidebarCard")
+        outer.addWidget(card, 1)
+        card_layout = QVBoxLayout(card)
+        card_layout.setContentsMargins(0, 0, 0, 10)
+        card_layout.setSpacing(8)
+
+        header = QFrame(card)
+        header.setObjectName("cardHeader")
+        header_row = QHBoxLayout(header)
+        header_row.setContentsMargins(12, 9, 10, 9)
+        prop_title = QLabel(ui_text("Properties"))
+        prop_title.setObjectName("cardTitle")
+        header_row.addWidget(prop_title, 1)
+        card_layout.addWidget(header)
+
+        panel = QVBoxLayout()
+        panel.setContentsMargins(10, 0, 10, 0)
+        panel.setSpacing(8)
+        card_layout.addLayout(panel, 1)
         self.title = detail_text()
         self.title.setProperty("role", "secondary")
         panel.addWidget(self.title)
@@ -605,7 +630,7 @@ class SchematicInspector(QWidget):
         self.stack.addWidget(self.scroll_page(self.beam))
         panel.addWidget(self.stack, 1)
         self.error = detail_text()
-        self.error.setStyleSheet("color: #9e2531")
+        self.error.setProperty("role", "error")
         panel.addWidget(self.error)
         panel.addWidget(self.beam.apply)
         self.beam.apply.hide()
@@ -620,7 +645,7 @@ class SchematicInspector(QWidget):
         return scroll
 
     def set_error(self, message):
-        self.error.setText(message)
+        self.error.setText(ui_message(message))
         self.error.setVisible(bool(message))
 
     def show_selection(self, part, beam, parts, selection_count):
@@ -641,9 +666,11 @@ class SchematicInspector(QWidget):
             if switched or self.beam.original is not beam:
                 self.set_error("")
             self.beam.set_beam(beam, parts, reset=switched)
-            self.title.setText(beam.label or "Beam")
+            self.title.setProperty("userText", bool(beam.label))
+            self.title.setText(beam.label or ui_text("Beam"))
             self.stack.setCurrentIndex(2)
         else:
             self.set_error("")
-            self.title.setText(f"{selection_count} items selected" if selection_count else "Select a component or beam")
+            self.title.setProperty("userText", False)
+            self.title.setText(ui_text("{count} items selected").format(count=selection_count) if selection_count else ui_text("Select a component or beam"))
             self.stack.setCurrentIndex(0)

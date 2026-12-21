@@ -1,5 +1,6 @@
 """DLC Editor dialog for importing and aligning a model in a draft."""
 
+from ui_language import ui_message, ui_text
 import json
 from pathlib import Path
 
@@ -39,7 +40,7 @@ class CadModelDialog(QDialog):
         super().__init__(parent)
         self.part = draft.parts[index]
         name = self.part.get("name") or "DLC Model"
-        self.setWindowTitle(f"{name} · Import / Align CAD")
+        self.setWindowTitle(ui_message(f"{name} · Import / Align CAD"))
         self.resize(1050, 670)
         self.draft, self.index = draft, index
         self.original = self.mesh = self.mesh_data = self.original_alignment = self.worker = None
@@ -50,11 +51,11 @@ class CadModelDialog(QDialog):
         controls.setContentsMargins(0, 0, 0, 0)
         body.addWidget(form_panel)
 
-        self.source_status = QLabel("Choose a STEP, STL or PLY model.")
+        self.source_status = QLabel(ui_text("Choose a STEP, STL or PLY model."))
         self.source_status.setTextFormat(Qt.TextFormat.PlainText)
         self.source_status.setWordWrap(True)
         controls.addWidget(self.source_status)
-        self.choose_file = QPushButton("Import CAD File…")
+        self.choose_file = QPushButton(ui_text("Import CAD File…"))
         self.choose_file.clicked.connect(self.browse)
         controls.addWidget(self.choose_file)
         geometry_form = QFormLayout()
@@ -64,23 +65,23 @@ class CadModelDialog(QDialog):
         self.up.addItems(AXES)
         self.forward.setCurrentText("+X")
         self.up.setCurrentText("+Z")
-        geometry_form.addRow("File axis mapped to +X", self.forward)
-        geometry_form.addRow("File axis mapped to +Z", self.up)
+        geometry_form.addRow(ui_text("File axis mapped to +X"), self.forward)
+        geometry_form.addRow(ui_text("File axis mapped to +Z"), self.up)
         self.anchor = self.coordinate_row(geometry_form, "Mounting point X / Y / Z (mm)")
         self.optical = self.coordinate_row(geometry_form, "Optical point X / Y / Z (mm)")
         controls.addLayout(geometry_form)
 
-        self.estimate = QPushButton("Estimate Points from Bounds")
+        self.estimate = QPushButton(ui_text("Estimate Points from Bounds"))
         self.estimate.clicked.connect(self.estimate_points)
         controls.addWidget(self.estimate)
-        self.preview = QPushButton("Update Preview")
+        self.preview = QPushButton(ui_text("Update Preview"))
         self.preview.clicked.connect(self.update_preview)
         controls.addWidget(self.preview)
-        legend = QLabel("Blue marker: mounting point\nGreen marker: optical point")
+        legend = QLabel(ui_text("Blue marker: mounting point\nGreen marker: optical point"))
         legend.setProperty("role", "secondary")
         controls.addWidget(legend)
-        self.verified = QCheckBox("Alignment checked")
-        self.verified.setToolTip("Mark the mounting point, axes and optical point as checked.")
+        self.verified = QCheckBox(ui_text("Alignment checked"))
+        self.verified.setToolTip(ui_text("Mark the mounting point, axes and optical point as checked."))
         controls.addWidget(self.verified)
         controls.addStretch()
 
@@ -105,7 +106,7 @@ class CadModelDialog(QDialog):
                 self.update_preview()
         except (OSError, KeyError, AttributeError, TypeError, ValueError, RuntimeError) as error:
             self.mesh = None
-            self.source_status.setText(f"Could not open the preview. Import a CAD file.\n{error}")
+            self.source_status.setText(ui_message(f"Could not open the preview. Import a CAD file.\n{error}"))
         self.update_actions()
 
     def coordinate_row(self, form, label):
@@ -143,12 +144,12 @@ class CadModelDialog(QDialog):
 
     def browse(self):
         filename, _ = QFileDialog.getOpenFileName(
-            self, "Choose Component Model", "", "CAD and Mesh Files (*.step *.stp *.stl *.ply)",
+            self, ui_text("Choose Component Model"), "", ui_message("CAD and Mesh Files (*.step *.stp *.stl *.ply)"),
             options=QFileDialog.Option.DontUseNativeDialog,
         )
         if not filename:
             return
-        self.source_status.setText("Converting the CAD file to a preview mesh…")
+        self.source_status.setText(ui_text("Converting the CAD file to a preview mesh…"))
         self.worker = CadImport(Path(filename), self)
         self.worker.imported.connect(self.on_imported)
         self.worker.failed.connect(self.on_failed)
@@ -167,7 +168,7 @@ class CadModelDialog(QDialog):
 
     def on_failed(self, message):
         self.show_source()
-        QMessageBox.warning(self, "Could Not Import CAD File", message)
+        QMessageBox.warning(self, ui_text("Could Not Import CAD File"), ui_message(message))
 
     def on_finished(self):
         self.worker.deleteLater()
@@ -176,8 +177,8 @@ class CadModelDialog(QDialog):
 
     def show_source(self):
         self.source_status.setText(
-            f"{self.source_name}\n{self.mesh.n_faces:,} triangles"
-            if self.mesh is not None else "Choose a STEP, STL or PLY model."
+            ui_message(f"{self.source_name}\n{self.mesh.n_faces:,} triangles"
+            if self.mesh is not None else "Choose a STEP, STL or PLY model.")
         )
 
     def estimate_points(self):
@@ -191,7 +192,7 @@ class CadModelDialog(QDialog):
         try:
             points = alignment.transform(self.mesh.points)
         except ValueError as error:
-            QMessageBox.warning(self, "Invalid Model Alignment", str(error))
+            QMessageBox.warning(self, ui_text("Invalid Model Alignment"), ui_message(str(error)))
             return
         geometry = pv.PolyData(points, self.mesh.faces)
         optical = alignment.transform(alignment.optical_point)
@@ -221,7 +222,7 @@ class CadModelDialog(QDialog):
                 files["top_view"] = "top.svg", drawing.encode("utf-8")
             self.draft.set_geometry(self.index, alignment, files, verified=self.verified.isChecked())
         except (OSError, TypeError, ValueError, RuntimeError) as error:
-            QMessageBox.warning(self, "Could Not Update the Draft Model", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Update the Draft Model"), ui_message(str(error)))
             return
         super().accept()
 

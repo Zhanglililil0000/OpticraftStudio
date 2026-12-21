@@ -1,5 +1,6 @@
 """Read-only details, artwork and geometry for installed DLC models."""
 
+from ui_language import ui_message, ui_text
 import json
 import sqlite3
 from html import escape
@@ -24,7 +25,7 @@ def rows_html(values):
         if isinstance(value, (dict, list)):
             value = json.dumps(value, ensure_ascii=False)
         label = key if key.startswith("DLC") else key.replace("_", " ").capitalize()
-        rows.append(f"<tr><th align='left'>{escape(label)}</th><td>{escape(str(value))}</td></tr>")
+        rows.append(f"<tr><th align='left'>{escape(ui_text(label))}</th><td>{escape(str(value))}</td></tr>")
     return "<table cellspacing='8'>" + "".join(rows) + "</table>"
 
 
@@ -40,14 +41,14 @@ class LibraryDetails(QWidget):
         self.tabs = QTabWidget()
         self.details = QTextBrowser()
         self.interfaces = QTextBrowser()
-        self.tabs.addTab(self.details, "Details")
+        self.tabs.addTab(self.details, ui_text("Details"))
 
         top_page = QWidget()
         top_layout = QVBoxLayout(top_page)
-        self.top_status = QLabel("Select a model with a top view.")
+        self.top_status = QLabel(ui_text("Select a model with a top view."))
         top_layout.addWidget(self.top_status)
         self.top_view = QSvgWidget()
-        self.top_view.setAccessibleName("Aligned model top view")
+        self.top_view.setAccessibleName(ui_text("Aligned model top view"))
         top_layout.addWidget(self.top_view, 1)
         self.tabs.addTab(top_page, "2D")
 
@@ -57,32 +58,40 @@ class LibraryDetails(QWidget):
         self.mesh_status.setWordWrap(True)
         self.mesh_layout.addWidget(self.mesh_status)
         self.tabs.addTab(self.mesh_page, "3D")
-        self.tabs.addTab(self.interfaces, "Interfaces")
+        self.tabs.addTab(self.interfaces, ui_text("Interfaces"))
         self.artwork = QLabel()
         self.artwork.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.artwork.setAccessibleName("DLC model artwork")
-        self.artwork_index = self.tabs.addTab(self.artwork, "Artwork")
+        self.artwork.setAccessibleName(ui_text("DLC model artwork"))
+        self.artwork_index = self.tabs.addTab(self.artwork, ui_text("Artwork"))
         self.tabs.currentChanged.connect(self.refresh_mesh)
         layout.addWidget(self.tabs, 1)
         self.set_model(None)
+        from PySide6.QtWidgets import QApplication
+        languages = getattr(QApplication.instance(), "languages", None)
+        if languages:
+            languages.changed.connect(self.refresh_language)
+
+    def refresh_language(self):
+        self.set_model(self.model, self.entry)
 
     def set_model(self, model, entry=None):
         self.model = model
+        self.entry = entry
         self.preview_symbol = entry.symbol if entry else None
         drawing = None
         if model is None:
-            self.details.setPlainText("Select a model to view its details.")
-            self.interfaces.setPlainText("Select a model to view its interfaces.")
+            self.details.setPlainText(ui_text("Select a model to view its details."))
+            self.interfaces.setPlainText(ui_text("Select a model to view its interfaces."))
         else:
             metadata = model["metadata"]
             declared = metadata["type_id"]
             type_id = model["type_id"]
             type_label = (entry.component_kind.name if entry.component_kind else
                           PART_TYPES[declared].name if declared in PART_TYPES else declared)
-            info = dict(category=" / ".join(entry.category_path), component_type=type_label)
+            info = dict(category=" / ".join(map(ui_text, entry.category_path)), component_type=ui_text(type_label))
             info["DLC"] = entry.pack_name
             if type_id == UNCLASSIFIED:
-                info["schematic"] = "Preview only. Assign a supported component type in DLC Editor for placement."
+                info["schematic"] = ui_text("Preview only. Assign a supported component type in DLC Editor for placement.")
             if metadata.get("category_hint"):
                 info["supplier_category"] = metadata["category_hint"]
             if model["source_name"]:
@@ -90,13 +99,13 @@ class LibraryDetails(QWidget):
             details = [f"<h2>{escape(entry.display_name)}</h2>", rows_html(info)]
             for title, data in (("Geometry and Fit", geometry_parameters(metadata)), ("Source", metadata.get("provenance"))):
                 if data:
-                    details.extend((f"<h3>{title}</h3>", rows_html(data)))
+                    details.extend((f"<h3>{ui_text(title)}</h3>", rows_html(data)))
             self.details.setHtml("".join(details))
             interfaces = metadata.get("interfaces")
             if interfaces:
                 self.interfaces.setHtml(rows_html(interfaces))
             else:
-                self.interfaces.setPlainText("This model has no published mounting interfaces.")
+                self.interfaces.setPlainText(ui_text("This model has no published mounting interfaces."))
             drawing = aligned_top_view(model)
         valid = False
         if drawing is not None:
@@ -105,7 +114,7 @@ class LibraryDetails(QWidget):
             valid = renderer.isValid()
             renderer.setAspectRatioMode(Qt.AspectRatioMode.KeepAspectRatio)
         self.top_view.setVisible(valid)
-        self.top_status.setText("Aligned top view in millimeters." if valid else "Select a model with an aligned top view.")
+        self.top_status.setText(ui_message("Aligned top view in millimeters." if valid else "Select a model with an aligned top view."))
         thumbnail = QPixmap()
         if model is not None and model["thumbnail"]:
             thumbnail.loadFromData(model["thumbnail"])
@@ -122,7 +131,7 @@ class LibraryDetails(QWidget):
             return
         model = self.model
         if model is None or not model["source_name"]:
-            self.mesh_status.setText("Select a model with CAD geometry.")
+            self.mesh_status.setText(ui_text("Select a model with CAD geometry."))
             if self.plotter is not None:
                 self.plotter.interactor.hide()
             return
@@ -170,7 +179,7 @@ class CatalogSettings(QDialog):
     def __init__(self, catalog, parent):
         super().__init__(parent)
         self.catalog = catalog
-        self.setWindowTitle("OpticraftStudio · Component Library")
+        self.setWindowTitle(ui_text("OpticraftStudio · Component Library"))
         self.resize(1080, 685)
         self.setMinimumSize(820, 500)
         layout = QVBoxLayout(self)
@@ -185,7 +194,7 @@ class CatalogSettings(QDialog):
 
         footer = QHBoxLayout()
         footer.addStretch()
-        done = QPushButton("Close")
+        done = QPushButton(ui_text("Close"))
         done.clicked.connect(self.accept)
         footer.addWidget(done)
         layout.addLayout(footer)

@@ -1,5 +1,6 @@
 """Edit and validate component packs in a separate desktop window."""
 
+from ui_language import ui_message, ui_text, configure_language, add_language_menu
 import argparse
 import json
 import sys
@@ -54,7 +55,7 @@ class DlcDefinitionsEditor(QDialog):
         self.definitions = definitions
         self.types = types
         self.role_field = "base_type" if types else "group"
-        self.setWindowTitle("DLC Component Types" if types else "DLC Categories")
+        self.setWindowTitle(ui_message("DLC Component Types" if types else "DLC Categories"))
         self.resize(615, 385)
         layout = QVBoxLayout(self)
         instructions = QLabel(
@@ -130,7 +131,7 @@ class DlcDefinitionsEditor(QDialog):
                 names = ", ".join(sorted(missing))
                 raise ValueError(f"Reassign models using {names} before removing or renaming those IDs.")
         except ValueError as error:
-            QMessageBox.warning(self, self.windowTitle(), str(error))
+            QMessageBox.warning(self, ui_message(self.windowTitle()), ui_message(str(error)))
             return
         self.definitions = definitions
         super().accept()
@@ -142,44 +143,44 @@ class DlcEditor(QMainWindow):
         self.draft = None
         self.active = None
         self.rows = {}
-        self.setWindowTitle("DLC Editor[*] · OpticraftStudio")
+        self.setWindowTitle(ui_text("DLC Editor[*] · OpticraftStudio"))
         self.resize(1190, 810)
         self.setMinimumSize(855, 660)
 
         toolbar = QToolBar(self)
         toolbar.setObjectName("workspaceToolbar")
         toolbar.setMovable(False)
-        toolbar.addAction("New DLC", QKeySequence.StandardKey.New, self.new_dlc)
-        toolbar.addAction("Open DLC…", QKeySequence.StandardKey.Open, self.open_dlc)
-        toolbar.addAction("Open Folder…", self.open_folder)
+        toolbar.addAction(ui_text("New DLC"), QKeySequence.StandardKey.New, self.new_dlc)
+        toolbar.addAction(ui_text("Open DLC…"), QKeySequence.StandardKey.Open, self.open_dlc)
+        toolbar.addAction(ui_text("Open Folder…"), self.open_folder)
         toolbar.addSeparator()
-        self.categories_action = toolbar.addAction("DLC Categories…", lambda: self.edit_definitions("categories"))
-        self.types_action = toolbar.addAction("DLC Component Types…", lambda: self.edit_definitions("component_types"))
-        self.validate_action = toolbar.addAction("Validate", self.validate_draft)
-        self.save_action = toolbar.addAction("Save As…", QKeySequence.StandardKey.SaveAs, self.save_as)
+        self.categories_action = toolbar.addAction(ui_text("DLC Categories…"), lambda: self.edit_definitions("categories"))
+        self.types_action = toolbar.addAction(ui_text("DLC Component Types…"), lambda: self.edit_definitions("component_types"))
+        self.validate_action = toolbar.addAction(ui_text("Validate"), self.validate_draft)
+        self.save_action = toolbar.addAction(ui_text("Save As…"), QKeySequence.StandardKey.SaveAs, self.save_as)
         self.addToolBar(toolbar)
 
         central = QWidget()
         self.setCentralWidget(central)
         body = QVBoxLayout(central)
         body.setContentsMargins(16, 14, 16, 10)
-        self.source = QLabel("Create a DLC or open a package or draft folder.")
+        self.source = QLabel(ui_text("Create a DLC or open a package or draft folder."))
         self.source.setProperty("role", "secondary")
         self.source.setTextFormat(Qt.TextFormat.PlainText)
         self.source.setWordWrap(True)
         body.addWidget(self.source)
-        self.package_panel = QGroupBox("Package")
+        self.package_panel = QGroupBox(ui_text("Package"))
         package_form = QGridLayout(self.package_panel)
         self.package_fields = {}
         for column, (key, label) in enumerate(PACKAGE_FIELDS.items()):
             edit = QLineEdit()
-            edit.setAccessibleName(label)
+            edit.setAccessibleName(ui_text(label))
             edit.textEdited.connect(lambda value, k=key: self.edit_package(k, value))
             self.package_fields[key] = edit
-            package_form.addWidget(QLabel(label), 0, column)
+            package_form.addWidget(QLabel(ui_text(label)), 0, column)
             package_form.addWidget(edit, 1, column)
             package_form.setColumnStretch(column, 2 if key == "pack_id" else 1)
-        self.package_fields["name"].setPlaceholderText("Use publisher name")
+        self.package_fields["name"].setPlaceholderText(ui_text("Use publisher name"))
         body.addWidget(self.package_panel)
 
         self.workspace = QSplitter()
@@ -196,12 +197,12 @@ class DlcEditor(QMainWindow):
         layout.setContentsMargins(0, 0, 8, 0)
         filters = QHBoxLayout()
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Search model, type or category")
+        self.search.setPlaceholderText(ui_text("Search model, type or category"))
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self.refresh_rows)
         filters.addWidget(self.search, 1)
-        self.unclassified = QCheckBox("Unclassified")
-        self.unclassified.setToolTip("Show models without a built-in or DLC category.")
+        self.unclassified = QCheckBox(ui_text("Unclassified"))
+        self.unclassified.setToolTip(ui_text("Show models without a built-in or DLC category."))
         self.unclassified.toggled.connect(self.refresh_rows)
         filters.addWidget(self.unclassified)
         layout.addLayout(filters)
@@ -213,9 +214,9 @@ class DlcEditor(QMainWindow):
         layout.addWidget(self.parts_table, 1)
 
         model_actions = QHBoxLayout()
-        self.add_model = QPushButton("Add Model")
+        self.add_model = QPushButton(ui_text("Add Model"))
         self.add_model.clicked.connect(self.add_draft_model)
-        self.remove_models = QPushButton("Remove Selected…")
+        self.remove_models = QPushButton(ui_text("Remove Selected…"))
         self.remove_models.clicked.connect(self.remove_selected_models)
         model_actions.addWidget(self.add_model)
         model_actions.addWidget(self.remove_models)
@@ -224,20 +225,20 @@ class DlcEditor(QMainWindow):
 
         actions = QHBoxLayout()
         self.batch_field = QComboBox()
-        self.batch_field.setAccessibleName("Field for selected models")
-        self.batch_field.addItem("Category", "category_id")
-        self.batch_field.addItem("Component Type", "type_id")
+        self.batch_field.setAccessibleName(ui_text("Field for selected models"))
+        self.batch_field.addItem(ui_text("Category"), "category_id")
+        self.batch_field.addItem(ui_text("Component Type"), "type_id")
         self.batch_field.currentIndexChanged.connect(self.refresh_batch_choices)
         self.batch_choice = QComboBox()
-        self.batch_choice.setAccessibleName("Value for selected models")
+        self.batch_choice.setAccessibleName(ui_text("Value for selected models"))
         self.batch_choice.currentIndexChanged.connect(self.update_actions)
-        self.apply_batch = QPushButton("Apply to Selected")
+        self.apply_batch = QPushButton(ui_text("Apply to Selected"))
         self.apply_batch.clicked.connect(self.batch_edit)
         actions.addWidget(self.batch_field)
         actions.addWidget(self.batch_choice, 1)
         actions.addWidget(self.apply_batch)
         layout.addLayout(actions)
-        self.refresh_hashes = QPushButton("Refresh Selected Checksums")
+        self.refresh_hashes = QPushButton(ui_text("Refresh Selected Checksums"))
         self.refresh_hashes.clicked.connect(self.refresh_checksums)
         layout.addWidget(self.refresh_hashes, 0, Qt.AlignmentFlag.AlignLeft)
 
@@ -247,50 +248,50 @@ class DlcEditor(QMainWindow):
         self.workspace.addWidget(panel)
 
     def build_details(self):
-        self.details = QGroupBox("Model")
+        self.details = QGroupBox(ui_text("Model"))
         panel = QVBoxLayout(self.details)
         form = QFormLayout()
         self.part_fields = {}
         for key, label in PART_FIELDS.items():
             edit = QLineEdit()
-            edit.setAccessibleName(label)
+            edit.setAccessibleName(ui_text(label))
             edit.textEdited.connect(lambda value, k=key: self.edit_part(k, value))
             self.part_fields[key] = edit
-            form.addRow(label, edit)
+            form.addRow(ui_text(label), edit)
         self.part_type = QComboBox()
-        self.part_type.setAccessibleName("Component Type")
-        self.part_type.setToolTip("Controls the schematic symbol and assembly role. Unclassified types can be previewed.")
+        self.part_type.setAccessibleName(ui_text("Component Type"))
+        self.part_type.setToolTip(ui_text("Controls the schematic symbol and assembly role. Unclassified types can be previewed."))
         self.part_type.activated.connect(self.edit_type)
-        form.addRow("Component Type", self.part_type)
+        form.addRow(ui_text("Component Type"), self.part_type)
         self.part_category = QComboBox()
-        self.part_category.setAccessibleName("Model Category")
-        self.part_category.setToolTip("Choose a category defined in DLC Categories, or use the default for this component type.")
+        self.part_category.setAccessibleName(ui_text("Model Category"))
+        self.part_category.setToolTip(ui_text("Choose a category defined in DLC Categories, or use the default for this component type."))
         self.part_category.activated.connect(self.edit_model_category)
-        form.addRow("Category", self.part_category)
+        form.addRow(ui_text("Category"), self.part_category)
         panel.addLayout(form)
 
-        self.edit_metadata = QPushButton("Geometry / Interfaces…")
+        self.edit_metadata = QPushButton(ui_text("Geometry / Interfaces…"))
         self.edit_metadata.clicked.connect(self.edit_model_metadata)
         panel.addWidget(self.edit_metadata, 0, Qt.AlignmentFlag.AlignLeft)
 
-        asset_group = QGroupBox("Asset Paths")
+        asset_group = QGroupBox(ui_text("Asset Paths"))
         assets = QFormLayout(asset_group)
         self.asset_fields = {}
         for role in GEOMETRY_FORMATS | ARTWORK_FORMATS:
             edit = QLineEdit()
             edit.setAccessibleName(ASSET_LABELS[role])
-            edit.setPlaceholderText("Path relative to the draft")
+            edit.setPlaceholderText(ui_text("Path relative to the draft"))
             edit.textEdited.connect(lambda value, k=role: self.edit_asset_path(k, value))
             self.asset_fields[role] = edit
-            assets.addRow(ASSET_LABELS[role], edit)
+            assets.addRow(ui_text(ASSET_LABELS[role]), edit)
         panel.addWidget(asset_group)
-        self.edit_cad = QPushButton("Import / Align CAD…")
+        self.edit_cad = QPushButton(ui_text("Import / Align CAD…"))
         self.edit_cad.clicked.connect(self.edit_model_cad)
         panel.addWidget(self.edit_cad, 0, Qt.AlignmentFlag.AlignLeft)
         artwork = QHBoxLayout()
-        self.choose_top_view = QPushButton("Choose Top View…")
+        self.choose_top_view = QPushButton(ui_text("Choose Top View…"))
         self.choose_top_view.clicked.connect(lambda: self.choose_artwork("top_view"))
-        self.choose_thumbnail = QPushButton("Choose Thumbnail…")
+        self.choose_thumbnail = QPushButton(ui_text("Choose Thumbnail…"))
         self.choose_thumbnail.clicked.connect(lambda: self.choose_artwork("thumbnail"))
         artwork.addWidget(self.choose_top_view)
         artwork.addWidget(self.choose_thumbnail)
@@ -322,10 +323,10 @@ class DlcEditor(QMainWindow):
             field.setText(display_text(draft.manifest.get(key)) if draft else "")
         if draft is not None and draft.path is not None:
             self.source.setText(str(draft.path))
-            self.setWindowTitle(f"{draft.path.name}[*] · OpticraftStudio DLC Editor")
+            self.setWindowTitle(ui_message(f"{draft.path.name}[*] · OpticraftStudio DLC Editor"))
         elif draft is not None:
-            self.source.setText("New DLC draft")
-            self.setWindowTitle("Untitled DLC[*] · OpticraftStudio DLC Editor")
+            self.source.setText(ui_text("New DLC draft"))
+            self.setWindowTitle(ui_text("Untitled DLC[*] · OpticraftStudio DLC Editor"))
         self.setWindowModified(False)
         self.refresh_batch_choices()
         self.refresh_rows()
@@ -400,7 +401,7 @@ class DlcEditor(QMainWindow):
         declared = part.get("type_id")
         custom = self.draft_types()
         if not isinstance(declared, str) or (declared not in PART_TYPES and declared not in custom):
-            text = f"Unmapped type · {declared}" if declared else "Choose a component type"
+            text = f"Unmapped type · {declared}" if declared else ui_text("Choose a component type")
             self.part_type.addItem(text, declared)
         add_component_types(self.part_type, custom)
         self.part_type.setCurrentIndex(max(0, self.part_type.findData(declared)))
@@ -408,7 +409,7 @@ class DlcEditor(QMainWindow):
         self.part_category.clear()
         self.fill_category_choices(self.part_category)
         if isinstance(key, str) and key and self.part_category.findData(key) < 0:
-            self.part_category.addItem(f"Unknown category · {key}", key)
+            self.part_category.addItem(ui_message(f"Unknown category · {key}"), key)
         self.part_category.setCurrentIndex(max(0, self.part_category.findData(key)))
         metadata = part.get("assets", {})
         for role, field in self.asset_fields.items():
@@ -426,7 +427,8 @@ class DlcEditor(QMainWindow):
         self.refresh_hashes.setEnabled(count > 0)
         self.remove_models.setEnabled(count > 0)
         total = len(self.draft.parts) if self.draft else 0
-        self.selection.setText(f"{len(self.rows)} of {total} models · {count} selected")
+        self.selection.setText(ui_message(ui_text("{shown} of {total} models · {count} selected").format(
+            shown=len(self.rows), total=total, count=count)))
 
     def edit_package(self, key, value):
         if key == "name" and not value.strip():
@@ -470,7 +472,7 @@ class DlcEditor(QMainWindow):
             self.refresh_rows()
 
     def fill_category_choices(self, picker):
-        picker.addItem("Use component type", "")
+        picker.addItem(ui_text("Use component type"), "")
         for key, category in sorted(self.draft_categories().items()):
             if isinstance(category, dict) and isinstance(category.get("name"), str) and category.get("group") in CATEGORY_GROUPS:
                 picker.addItem(f"{category['group']} / {category['name']}", key)
@@ -479,10 +481,10 @@ class DlcEditor(QMainWindow):
         with QSignalBlocker(self.batch_choice):
             self.batch_choice.clear()
             if self.batch_field.currentData() == "category_id":
-                self.batch_choice.addItem("Choose a category", None)
+                self.batch_choice.addItem(ui_text("Choose a category"), None)
                 self.fill_category_choices(self.batch_choice)
             else:
-                self.batch_choice.addItem("Choose a component type", None)
+                self.batch_choice.addItem(ui_text("Choose a component type"), None)
                 add_component_types(self.batch_choice, self.draft_types())
         self.update_actions()
 
@@ -514,18 +516,18 @@ class DlcEditor(QMainWindow):
                 self.draft.parts[index].pop(field, None)
         self.setWindowModified(True)
         self.refresh_rows()
-        self.statusBar().showMessage(f"Updated {self.batch_field.currentText().lower()} for {len(indices)} models.", 6000)
+        self.statusBar().showMessage(ui_message(f"Updated {self.batch_field.currentText().lower()} for {len(indices)} models."), 6000)
 
     def refresh_checksums(self):
         indices = self.selected_indices()
         try:
             self.draft.refresh_checksums(indices)
         except PACK_ERRORS as error:
-            QMessageBox.warning(self, "Could Not Refresh Checksums", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Refresh Checksums"), ui_message(str(error)))
             return
         self.setWindowModified(True)
         self.refresh_selection()
-        self.statusBar().showMessage(f"Updated SHA-256 checksums for {len(indices)} models.", 6000)
+        self.statusBar().showMessage(ui_message(f"Updated SHA-256 checksums for {len(indices)} models."), 6000)
 
     def new_dlc(self):
         if self.confirm_leave():
@@ -545,7 +547,7 @@ class DlcEditor(QMainWindow):
         if not indices:
             return
         buttons = QMessageBox.StandardButton
-        if QMessageBox.question(self, "Remove Models From Draft", f"Remove {len(indices)} selected models from this draft?",
+        if QMessageBox.question(self, ui_text("Remove Models From Draft"), ui_message(f"Remove {len(indices)} selected models from this draft?"),
                                 buttons.Yes | buttons.Cancel, buttons.Cancel) != buttons.Yes:
             return
         with QSignalBlocker(self.parts_table):
@@ -565,7 +567,7 @@ class DlcEditor(QMainWindow):
             if not dialog.exec():
                 return
         except PACK_ERRORS as error:
-            QMessageBox.warning(self, "Could Not Open the CAD Model", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Open the CAD Model"), ui_message(str(error)))
             return
         self.refresh_selection()
         self.setWindowModified(True)
@@ -574,13 +576,13 @@ class DlcEditor(QMainWindow):
         if self.active is None:
             return
         filters = "SVG top view (*.svg)" if role == "top_view" else "Image (*.png *.jpg *.jpeg *.webp)"
-        path, _ = QFileDialog.getOpenFileName(self, f"Choose {ASSET_LABELS[role]}", "", filters)
+        path, _ = QFileDialog.getOpenFileName(self, ui_message(f"Choose {ASSET_LABELS[role]}"), "", ui_message(filters))
         if not path:
             return
         try:
             self.draft.attach_artwork(self.active, role, path)
         except PACK_ERRORS as error:
-            QMessageBox.warning(self, "Could Not Attach Artwork", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Attach Artwork"), ui_message(str(error)))
             return
         self.refresh_selection()
         self.setWindowModified(True)
@@ -590,7 +592,7 @@ class DlcEditor(QMainWindow):
             return
         part = self.draft.parts[self.active]
         dialog = QDialog(self)
-        dialog.setWindowTitle("Model Geometry and Interfaces")
+        dialog.setWindowTitle(ui_text("Model Geometry and Interfaces"))
         dialog.resize(560, 420)
         layout = QVBoxLayout(dialog)
         tabs = QTabWidget()
@@ -600,7 +602,7 @@ class DlcEditor(QMainWindow):
                           ("provenance", "Source")):
             data = geometry_parameters(part) if key == "geometry_parameters" else part.get(key, {})
             edit = QPlainTextEdit(json.dumps(data, ensure_ascii=False, indent=2))
-            tabs.addTab(edit, name)
+            tabs.addTab(edit, ui_message(name))
             fields[key] = edit
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         layout.addWidget(buttons)
@@ -615,7 +617,7 @@ class DlcEditor(QMainWindow):
                 base_type = self.draft_types().get(declared, {}).get("base_type", declared)
                 validate_assembly_interfaces({**part, **changed, "type_id": base_type})
             except PACK_ERRORS as error:
-                QMessageBox.warning(dialog, "Invalid Model Metadata", str(error))
+                QMessageBox.warning(dialog, ui_text("Invalid Model Metadata"), ui_message(str(error)))
                 return
             part.update(changed)
             dialog.accept()
@@ -629,19 +631,19 @@ class DlcEditor(QMainWindow):
         try:
             self.set_draft(PackDraft.open(filename))
         except PACK_ERRORS as error:
-            QMessageBox.warning(self, "Could Not Open Draft", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Open Draft"), ui_message(str(error)))
 
     def open_dlc(self):
         if not self.confirm_leave():
             return
-        filename, _ = QFileDialog.getOpenFileName(self, "Open Component DLC", "", "Opticraft DLC (*.opticraft-dlc)")
+        filename, _ = QFileDialog.getOpenFileName(self, ui_text("Open Component DLC"), "", ui_message("Opticraft DLC (*.opticraft-dlc)"))
         if filename:
             self.load_path(filename)
 
     def open_folder(self):
         if not self.confirm_leave():
             return
-        folder = QFileDialog.getExistingDirectory(self, "Open DLC Draft Folder")
+        folder = QFileDialog.getExistingDirectory(self, ui_text("Open DLC Draft Folder"))
         if folder:
             self.load_path(folder)
 
@@ -650,9 +652,9 @@ class DlcEditor(QMainWindow):
         try:
             pack = self.draft.validate()
         except PACK_ERRORS as error:
-            QMessageBox.warning(self, "DLC Validation Failed", str(error))
+            QMessageBox.warning(self, ui_text("DLC Validation Failed"), ui_message(str(error)))
         else:
-            self.statusBar().showMessage(f"Validated {len(pack.parts)} models and their assets.", 10000)
+            self.statusBar().showMessage(ui_message(f"Validated {len(pack.parts)} models and their assets."), 10000)
         finally:
             QApplication.restoreOverrideCursor()
 
@@ -660,7 +662,7 @@ class DlcEditor(QMainWindow):
         source = self.draft.path
         suggested = source.with_name(f"{source.stem}-release.opticraft-dlc") if source else Path("new.opticraft-dlc")
         filename, _ = QFileDialog.getSaveFileName(
-            self, "Save New Component DLC", str(suggested), "Opticraft DLC (*.opticraft-dlc)",
+            self, ui_text("Save New Component DLC"), str(suggested), ui_message("Opticraft DLC (*.opticraft-dlc)"),
             options=QFileDialog.Option.DontConfirmOverwrite,
         )
         if not filename:
@@ -672,19 +674,19 @@ class DlcEditor(QMainWindow):
         try:
             pack = self.draft.export(destination)
         except PACK_ERRORS as error:
-            QMessageBox.warning(self, "Could Not Save New DLC", str(error))
+            QMessageBox.warning(self, ui_text("Could Not Save New DLC"), ui_message(str(error)))
             return False
         finally:
             QApplication.restoreOverrideCursor()
         self.load_path(destination)
-        self.statusBar().showMessage(f"Saved {destination.name} · {len(pack.parts)} models.", 10000)
+        self.statusBar().showMessage(ui_message(f"Saved {destination.name} · {len(pack.parts)} models."), 10000)
         return True
 
     def confirm_leave(self):
         if not self.isWindowModified():
             return True
         options = QMessageBox.StandardButton
-        result = QMessageBox.question(self, "Unsaved DLC Changes", "Save changes as a new DLC?",
+        result = QMessageBox.question(self, ui_text("Unsaved DLC Changes"), ui_text("Save changes as a new DLC?"),
                                       options.Save | options.Discard | options.Cancel, options.Save)
         return result == options.Discard or (result == options.Save and self.save_as())
 
@@ -699,6 +701,7 @@ def main():
     app = QApplication(sys.argv[:1])
     app.setApplicationName("OpticraftStudio DLC Editor")
     QLocale.setDefault(QLocale(QLocale.Language.English, QLocale.Country.UnitedStates))
+    configure_language(app)
     apply_appearance(app)
     # Initialize VTK before Windows enters a modal dialog for the first time.
     try:
@@ -707,6 +710,7 @@ def main():
         # Validate and Import report unavailable CAD dependencies when used.
         pass
     editor = DlcEditor()
+    add_language_menu(editor, app)
     editor.show()
     if arguments.draft is not None:
         editor.load_path(arguments.draft)

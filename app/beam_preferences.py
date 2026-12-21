@@ -1,4 +1,5 @@
 """Manage an explicitly installed and verified user-local feature."""
+from ui_language import ui_text
 import logging
 from PySide6.QtCore import QObject, QSettings, Signal
 from PySide6.QtWidgets import QMessageBox
@@ -70,7 +71,7 @@ class BeamPreferences(QObject):
                 self.module = None
                 self.simulating = False
                 self.changed.emit()
-            QMessageBox.warning(parent, "Preferences", "Could not save user preferences.")
+            QMessageBox.warning(parent, ui_text("Preferences"), ui_text("Could not save user preferences."))
             return False
         self.module = module
         if not module:

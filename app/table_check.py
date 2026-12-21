@@ -1,5 +1,6 @@
 """Review tabletop placement and mechanical geometry."""
 
+from ui_language import ui_message, ui_text
 from dataclasses import dataclass
 from math import dist
 
@@ -69,19 +70,19 @@ class TableCheckDialog(QDialog):
 
     def __init__(self, parent):
         super().__init__(parent)
-        self.setWindowTitle("Table Check")
+        self.setWindowTitle(ui_text("Table Check"))
         self.resize(780, 325)
         layout = QVBoxLayout(self)
         self.summary = QLabel()
         layout.addWidget(self.summary)
         self.tree = QTreeWidget()
-        self.tree.setHeaderLabels(("Issue", "Components", "Detail"))
+        self.tree.setHeaderLabels((ui_text("Issue"), ui_text("Components"), ui_text("Detail")))
         self.tree.setRootIsDecorated(False)
         self.tree.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.tree.header().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         layout.addWidget(self.tree)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        self.locate = buttons.addButton("Locate on Table", QDialogButtonBox.ButtonRole.ActionRole)
+        self.locate = buttons.addButton(ui_text("Locate on Table"), QDialogButtonBox.ButtonRole.ActionRole)
         self.locate.clicked.connect(self.locate_current)
         buttons.rejected.connect(self.close)
         layout.addWidget(buttons)
@@ -94,15 +95,17 @@ class TableCheckDialog(QDialog):
         self.tree.clear()
         for issue in issues:
             names = ", ".join(project.components[key].display_label for key in issue.keys)
-            item = QTreeWidgetItem((issue.kind, names, issue.detail))
+            item = QTreeWidgetItem((ui_message(issue.kind), names, ui_message(issue.detail)))
+            item.source_issue = issue
+            self.tree.setProperty("translatedTree", True)
             item.setData(0, Qt.ItemDataRole.UserRole, issue)
-            item.setToolTip(2, issue.detail)
+            item.setToolTip(2, ui_message(issue.detail))
             self.tree.addTopLevelItem(item)
             if issue == selected:
                 self.tree.setCurrentItem(item)
         self.summary.setText(
-            f"{len(issues)} to review. Footprints include supports and show their projection onto the table."
-            if issues else "No tabletop issues detected."
+            ui_message(f"{len(issues)} to review. Footprints include supports and show their projection onto the table."
+            if issues else "No tabletop issues detected.")
         )
         self.locate.setEnabled(self.tree.currentItem() is not None)
 

@@ -1,6 +1,7 @@
 """Interactive drawing surface for the schematic."""
 
-from math import floor
+from ui_language import ui_message, ui_text
+from math import floor, sin
 from types import SimpleNamespace
 
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, Qt, Signal
@@ -10,6 +11,7 @@ from PySide6.QtWidgets import (
     QGraphicsSimpleTextItem, QGraphicsView, QHBoxLayout, QLineEdit, QSplitter, QWidget,
 )
 
+from appearance import dynamic_phase, is_dynamic_enabled, theme_tokens
 from beam_ui import BeamItem, beam_style, parse_wavelength
 from project import SCHEMATIC_CARD_SIZE
 from reflectors import RETROREFLECTORS, RETURN_PITCH_MM
@@ -66,7 +68,7 @@ class SchematicScene(QGraphicsScene):
         while spacing * scale < 8:
             spacing *= 2
         painter.save()
-        pen = QPen(QColor("#c6d2df"), 1.5)
+        pen = QPen(QColor(theme_tokens()["bg_canvas_grid"]), 2.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
         pen.setCosmetic(True)
         painter.setPen(pen)
         for column in range(floor(rect.left() / spacing), floor(rect.right() / spacing) + 1):
@@ -119,16 +121,69 @@ class SchematicGlyph(QGraphicsItem):
         return self.glyph_bounds
 
     def paint(self, painter, option, widget=None):
+        dynamic = is_dynamic_enabled() and widget is not None
+        phase = dynamic_phase() if dynamic else 0.0
+        pulse = 0.5 + 0.5 * sin(phase * 3.6) if dynamic else 0.0
+        tokens = theme_tokens()
+
+        # Subtle dynamic optical aura behind active/nonlinear/source components
+        if dynamic:
+            painter.save()
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.translate(SYMBOL_CENTER)
+            painter.rotate(self.angle)
+            if self.key in ("source", "beam_entry"):
+                glow = QColor(tokens["highlight"])
+                glow.setAlpha(int(26 + 44 * pulse))
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(glow)
+                r = 12.0 + 4.5 * pulse
+                painter.drawEllipse(QPointF(0, 0), r, r)
+            elif self.key in ("nonlinear_crystal", "crystal", "cvbg"):
+                glow = QColor(tokens["highlight"] if self.key == "nonlinear_crystal" else tokens["accent"])
+                glow.setAlpha(int(22 + 46 * pulse))
+                painter.setPen(QPen(glow, 1.4))
+                glow_fill = QColor(glow)
+                glow_fill.setAlpha(int(14 + 26 * pulse))
+                painter.setBrush(glow_fill)
+                s = 13.0 + 3.0 * pulse
+                painter.drawRoundedRect(QRectF(-s, -s * 0.72, s * 2, s * 1.44), 5, 5)
+            elif self.key == "detector":
+                glow = QColor(tokens["accent"])
+                glow.setAlpha(int(24 + 42 * pulse))
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(glow)
+                r = 10.5 + 3.5 * pulse
+                painter.drawEllipse(QPointF(-2, 0), r, r)
+            elif self.key == "beam_dump":
+                glow = QColor(tokens["highlight"])
+                glow.setAlpha(int(18 + 30 * pulse))
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(glow)
+                painter.drawEllipse(QPointF(-3, 0), 8.5 + 2.5 * pulse, 8.5 + 2.5 * pulse)
+            painter.restore()
+
         painter.save()
         painter.translate(SYMBOL_CENTER)
-        painter.rotate(self.angle)
+        angle = self.angle + (phase * 115.0 if (dynamic and self.key == "chopper") else 0.0)
+        painter.rotate(angle)
         self.renderer.render(painter, self.symbol_rect)
+        if dynamic and self.key == "translation_stage":
+            # Subtle scanning indicator moving along stage axis
+            offset_x = 8.5 * sin(phase * 2.4)
+            dot = QColor(tokens["highlight"])
+            dot.setAlpha(210)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(dot)
+            painter.drawEllipse(QPointF(offset_x, 0), 2.4, 2.4)
         painter.restore()
+
         if self.axis_letter:
             # Keep the cylinder axis readable even when the beam changes direction.
             painter.save()
             painter.translate(SYMBOL_CENTER + QPointF(12, -21))
-            painter.setPen(QPen(QColor("#244c77"), 1.7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+            painter.setPen(QPen(QColor(tokens["sym_stroke"]), 1.7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
             if self.axis_letter == "H":
                 painter.drawLine(0, 0, 0, 8)
                 painter.drawLine(6, 0, 6, 8)
@@ -151,9 +206,17 @@ class ComponentItem(SchematicGlyph):
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable)
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges)
-        self.title = self.text_item(13, "#172942", bold=True)
-        self.subtitle = self.text_item(11, "#4b607a")
+        tokens = theme_tokens()
+        self.title = self.text_item(13, tokens["text_primary"], bold=True)
+        self.subtitle = self.text_item(11, tokens["text_secondary"])
         self.set_component(part)
+
+    def refresh_theme(self):
+        tokens = theme_tokens()
+        self.renderer = symbol_renderer(self.key)
+        self.title.setBrush(QBrush(QColor(tokens["text_primary"])))
+        self.subtitle.setBrush(QBrush(QColor(tokens["text_secondary"])))
+        self.update()
 
     def text_item(self, size, color, *, bold=False):
         text = QGraphicsSimpleTextItem(self)
@@ -511,8 +574,9 @@ class SchematicView(QGraphicsView):
 
     def drawForeground(self, painter, rect):
         super().drawForeground(painter, rect)
+        tokens = theme_tokens()
         if self.beam_target is not None:
-            painter.setPen(QPen(QColor("#174f9e"), 0))
+            painter.setPen(QPen(QColor(tokens["accent"]), 0))
             painter.setBrush(Qt.BrushStyle.NoBrush)
             painter.drawPath(self.beam_target.mapToScene(self.beam_target.body))
         if self.port_component is not None and not self.is_drawing():
@@ -520,8 +584,8 @@ class SchematicView(QGraphicsView):
             if point is not None:
                 painter.save()
                 painter.resetTransform()
-                painter.setPen(QPen(QColor("#174f9e"), 1.4))
-                painter.setBrush(QColor("#e2efff"))
+                painter.setPen(QPen(QColor(tokens["accent"]), 1.4))
+                painter.setBrush(QColor(tokens["accent_soft"]))
                 painter.drawEllipse(QPointF(point), 6, 6)
                 painter.drawLine(point - QPoint(2, 0), point + QPoint(2, 0))
                 painter.drawLine(point - QPoint(0, 2), point + QPoint(0, 2))
@@ -826,36 +890,67 @@ class SchematicWorkspace(QWidget):
     def __init__(self, catalog):
         super().__init__()
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(15, 12, 15, 14)
+        layout.setContentsMargins(10, 10, 10, 10)
 
-        split = QSplitter()
-        split.setChildrenCollapsible(False)
-        layout.addWidget(split)
+        self.outer_split = QSplitter(Qt.Orientation.Vertical)
+        self.outer_split.setChildrenCollapsible(False)
+        layout.addWidget(self.outer_split)
+
+        self.top_split = QSplitter(Qt.Orientation.Horizontal)
+        self.top_split.setChildrenCollapsible(False)
+        self.outer_split.addWidget(self.top_split)
+
         self.browser = ComponentPalette(catalog)
-        self.browser.setMinimumWidth(206)
-        split.addWidget(self.browser)
+        self.browser.setMinimumWidth(214)
+        self.top_split.addWidget(self.browser)
 
         self.wavelength = QLineEdit(self)
-        self.wavelength.setPlaceholderText("e.g. 532 nm or 3.4 µm")
+        self.wavelength.setPlaceholderText(ui_text("e.g. 532 nm or 3.4 µm"))
         self.wavelength.setMaximumWidth(125)
         self.snap = QComboBox(self)
-        self.snap.setAccessibleName("Schematic placement snap")
-        self.snap.setToolTip("Snap symbol centers. Hold Alt to move freely.")
+        self.snap.setAccessibleName(ui_text("Schematic placement snap"))
+        self.snap.setToolTip(ui_text("Snap symbol centers. Hold Alt to move freely."))
         for spacing in SNAP_SPACINGS:
             self.snap.addItem(f"{spacing:g} mm", spacing)
-        self.snap.addItem("Free", None)
+        self.snap.addItem(ui_message("Free"), None)
         self.scene = SchematicScene(self)
-        self.scene.setBackgroundBrush(QBrush(QColor("#ffffff")))
+        self.scene.setBackgroundBrush(QBrush(QColor(theme_tokens()["bg_canvas"])))
         self.canvas = SchematicView(self.scene)
         self.canvas.setMinimumWidth(270)
         self.snap.currentIndexChanged.connect(lambda: self.canvas.set_snap(self.snap.currentData()))
         self.wavelength.textChanged.connect(self.preview_wavelength)
-        split.addWidget(self.canvas)
+        self.top_split.addWidget(self.canvas)
         self.inspector = SchematicInspector(catalog)
-        self.inspector.setMinimumWidth(210)
-        split.addWidget(self.inspector)
-        split.setSizes([250, 890, 255])
-        split.setStretchFactor(1, 1)
+        self.inspector.setMinimumWidth(220)
+        self.top_split.addWidget(self.inspector)
+        self.top_split.setSizes([250, 890, 260])
+        self.top_split.setStretchFactor(1, 1)
+        self._compact_layout = False
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        w = event.size().width()
+        if not self._compact_layout and w < 1040:
+            self._set_compact_layout(True)
+        elif self._compact_layout and w > 1100:
+            self._set_compact_layout(False)
+
+    def _set_compact_layout(self, compact):
+        self._compact_layout = compact
+        if compact:
+            self.outer_split.addWidget(self.inspector)
+            self.inspector.setMinimumHeight(180)
+            self.outer_split.setStretchFactor(0, 3)
+            self.outer_split.setStretchFactor(1, 1)
+            h = max(480, self.height())
+            self.outer_split.setSizes([int(h * 0.68), int(h * 0.32)])
+            self.top_split.setSizes([230, max(320, self.width() - 250)])
+        else:
+            self.inspector.setMinimumHeight(0)
+            self.top_split.addWidget(self.inspector)
+            self.top_split.setStretchFactor(1, 1)
+            w = max(1100, self.width())
+            self.top_split.setSizes([248, max(480, w - 520), 260])
 
     def new_beam_wavelength(self):
         return parse_wavelength(self.wavelength.text())
@@ -866,3 +961,19 @@ class SchematicWorkspace(QWidget):
         except ValueError:
             wavelength = None
         self.canvas.new_beam_color = beam_style(wavelength)[0]
+
+    def refresh_theme(self):
+        tokens = theme_tokens()
+        self.scene.setBackgroundBrush(QBrush(QColor(tokens["bg_canvas"])))
+        self.scene.invalidate(self.scene.sceneRect(), QGraphicsScene.SceneLayer.BackgroundLayer)
+        for item in self.scene.items():
+            if isinstance(item, ComponentItem):
+                item.refresh_theme()
+            elif isinstance(item, BeamItem):
+                item.sync_arrow_visibility()
+                item.update()
+            elif isinstance(item, MarkItem):
+                item.update()
+        self.browser.refresh_symbols(self.browser.query.text())
+        self.canvas.overview.update()
+        self.canvas.viewport().update()

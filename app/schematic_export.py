@@ -1,5 +1,6 @@
 """Render the complete schematic to a portable, white-background image."""
 
+from ui_language import ui_text
 from math import ceil
 from pathlib import Path
 
@@ -25,7 +26,7 @@ def export_schematic(scene, destination):
         output.setOutputDevice(file)
         output.setSize(size)
         output.setViewBox(QRect(0, 0, size.width(), size.height()))
-        output.setTitle("OpticraftStudio Schematic")
+        output.setTitle(ui_text("OpticraftStudio Schematic"))
     else:
         output = QImage(size, QImage.Format.Format_RGB32)
         if output.isNull():

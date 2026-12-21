@@ -1,5 +1,6 @@
 """Readings over time for one component, measurement point, and quantity."""
 
+from ui_language import ui_text
 from math import isfinite
 
 from PySide6.QtCharts import QChart, QChartView, QDateTimeAxis, QLineSeries, QScatterSeries, QValueAxis
@@ -8,13 +9,14 @@ from PySide6.QtGui import QColor, QCursor, QPainter, QPen
 from PySide6.QtWidgets import QToolTip
 
 from project import MEASUREMENT_UNITS
+from appearance import theme_notifier, theme_tokens
 
 
 class MeasurementTrend(QChartView):
     def __init__(self):
         chart = QChart()
         super().__init__(chart)
-        self.setAccessibleName("Measurement trend over time")
+        self.setAccessibleName(ui_text("Measurement trend over time"))
         self.setRenderHint(QPainter.RenderHint.Antialiasing)
         self.setMinimumHeight(168)
         self.setMaximumHeight(210)
@@ -42,6 +44,30 @@ class MeasurementTrend(QChartView):
             chart.addSeries(series)
             series.attachAxis(self.time_axis)
             series.attachAxis(self.value_axis)
+        theme_notifier().changed.connect(self.refresh_theme)
+        self.refresh_theme()
+
+    def refresh_theme(self, *_args):
+        tokens = theme_tokens()
+        chart = self.chart()
+        bg_card = QColor(tokens["bg_card"])
+        bg_canvas = QColor(tokens["bg_canvas"])
+        accent = QColor(tokens["accent"])
+        text_sec = QColor(tokens["text_secondary"])
+        border_def = QColor(tokens["border_default"])
+        border_sub = QColor(tokens["border_subtle"])
+        chart.setBackgroundBrush(bg_card)
+        chart.setPlotAreaBackgroundVisible(True)
+        chart.setPlotAreaBackgroundBrush(bg_canvas)
+        self.setBackgroundBrush(bg_card)
+        self.line.setPen(QPen(accent, 2))
+        self.dots.setColor(accent)
+        self.dots.setBorderColor(bg_card)
+        for axis in (self.time_axis, self.value_axis):
+            axis.setLabelsBrush(text_sec)
+            axis.setTitleBrush(text_sec)
+            axis.setLinePenColor(border_def)
+            axis.setGridLineColor(border_sub)
 
     def plot(self, records):
         units = MEASUREMENT_UNITS[records[0].quantity]
@@ -77,6 +103,7 @@ class MeasurementTrend(QChartView):
         self.value_axis.setTitleText(self.unit)
         self.line.replace(points)
         self.dots.replace(points)
+        self.refresh_theme()
         return f"{points[-1].y():.6g} {self.unit}"
 
     def show_point(self, point, hovered):

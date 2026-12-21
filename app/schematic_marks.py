@@ -1,5 +1,7 @@
 """Schematic-only annotations. A frame's interior never captures a click."""
 
+from ui_language import ui_text
+from appearance import theme_tokens
 from dataclasses import replace
 from uuid import uuid4
 
@@ -44,13 +46,14 @@ class MarkItem(QGraphicsItem):
         return stroke.createStroke(path)
 
     def paint(self, painter, option, widget=None):
-        color = QColor("#1568bf" if self.isSelected() else "#455873")
+        tokens = theme_tokens()
+        color = QColor(tokens["accent"]) if self.isSelected() else QColor(tokens["border_strong"] if tokens["is_dark"] else "#455873")
         if self.mark.text:
             painter.setPen(QPen(color, 1 if self.isSelected() else 0.7))
-            painter.setBrush(QColor("#fffdf2"))
+            painter.setBrush(QColor(tokens["bg_card_subtle"]) if tokens["is_dark"] else QColor("#fffdf2"))
             painter.drawRoundedRect(self.rect, 4, 4)
             painter.setFont(self.font)
-            painter.setPen(QColor("#1b304b"))
+            painter.setPen(QColor(tokens["text_primary"]))
             metrics = QFontMetricsF(self.font)
             for i, line in enumerate(self.mark.text.split("\n")):
                 painter.drawText(QPointF(8, 6 + metrics.ascent() + i * metrics.lineSpacing()), line)
@@ -77,7 +80,7 @@ class MarkTool:
         self.item = self.mode = None
 
     def edit_text(self, mark):
-        text, ok = QInputDialog.getMultiLineText(self.view, "Text Box", "Annotation", mark.text)
+        text, ok = QInputDialog.getMultiLineText(self.view, ui_text("Text Box"), ui_text("Annotation"), mark.text)
         if ok and text.strip():
             self.view.markChanged.emit(replace(mark, text=text.strip()))
 

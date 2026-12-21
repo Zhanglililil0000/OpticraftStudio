@@ -2,18 +2,28 @@
 
 from collections import Counter
 
-from PySide6.QtCore import QSize, Qt, Signal
-from PySide6.QtGui import QBrush, QColor
-from PySide6.QtWidgets import QLabel, QLineEdit, QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtCore import QRect, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
+from PySide6.QtWidgets import (
+    QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QStyle,
+    QStyledItemDelegate, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+)
 
+from appearance import theme_tokens, ui_icon
 from catalog import normalize
-from catalog_ui import USER_DATA, heading
+from catalog_ui import USER_DATA
 from dlc_support import BUILTIN_PACK_ID, preferred_dlc_model
 from library_types import SCHEMATIC_GROUPS as GROUPS
 from library_types import TYPES_BY_SYMBOL
 from schematic_drag import start_component_drag
 from schematic_symbols import SEARCH_ALIASES, SYMBOLS, category_icon
+import ui_language
+from ui_language import catalog as locale_catalog, translated_node, ui_text
 
+CODE_ROLE = Qt.ItemDataRole.UserRole + 21
+EN_NAME_ROLE = Qt.ItemDataRole.UserRole + 22
+ZH_NAME_ROLE = Qt.ItemDataRole.UserRole + 23
+IS_GROUP_ROLE = Qt.ItemDataRole.UserRole + 24
 
 # Palette shortcuts select actual CAD variants without creating new optical types.
 VARIANTS = {
@@ -26,6 +36,119 @@ VARIANTS = {
 
 def variant_info(model):
     return VARIANTS.get(model.part_id) if model.pack_id == BUILTIN_PACK_ID else None
+
+
+class SymbolPaletteDelegate(QStyledItemDelegate):
+    """Render rounded group headers and uniform bilingual rows with aligned icon slots and badges."""
+
+    def sizeHint(self, option, index):
+        if index.data(IS_GROUP_ROLE):
+            return QSize(option.rect.width(), 32)
+        return QSize(option.rect.width(), 42)
+
+    def paint(self, painter, option, index):
+        tokens = theme_tokens()
+        tree = option.widget
+        has_scroll = isinstance(tree, QTreeWidget) and tree.verticalScrollBar().isVisible()
+        right_margin = 8 if has_scroll else 2
+        rect = option.rect.adjusted(0, 2, -right_margin, -2)
+
+        painter.save()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+        if index.data(IS_GROUP_ROLE):
+            pill = QRectF(rect.adjusted(0, 2, 0, -2))
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(tokens["bg_group"]))
+            painter.drawRoundedRect(pill, 6, 6)
+
+            title = str(index.data(Qt.ItemDataRole.DisplayRole) or "")
+            font = QFont(option.font)
+            font.setPointSizeF(8.5)
+            font.setWeight(QFont.Weight.DemiBold)
+            painter.setFont(font)
+            painter.setPen(QColor(tokens["text_secondary"]))
+            text_rect = rect.adjusted(10, 2, -24, -2)
+            elided = QFontMetrics(font).elidedText(title, Qt.TextElideMode.ElideRight, text_rect.width())
+            painter.drawText(text_rect, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, elided)
+
+            expanded = tree.isExpanded(index) if isinstance(tree, QTreeWidget) else True
+            chevron = "▾" if expanded else "▸"
+            painter.setPen(QColor(tokens["text_muted"]))
+            painter.drawText(rect.adjusted(0, 2, -9, -2), Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, chevron)
+            painter.restore()
+            return
+
+        selected = bool(option.state & QStyle.StateFlag.State_Selected)
+        hovered = bool(option.state & QStyle.StateFlag.State_MouseOver)
+        row_rect = QRectF(rect.adjusted(0, 1, 0, -1))
+        if selected:
+            painter.setBrush(QColor(tokens["accent_soft"]))
+            painter.setPen(QPen(QColor(tokens["accent_soft_border"]), 1))
+            painter.drawRoundedRect(row_rect, 7, 7)
+        elif hovered:
+            painter.setBrush(QColor(tokens["bg_hover"]))
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.drawRoundedRect(row_rect, 7, 7)
+
+        # Uniform 26x26 transparent alignment box (clean floating icon, zero heavy gray square).
+        slot_size = 26
+        slot_rect = QRect(rect.left() + 6, rect.top() + (rect.height() - slot_size) // 2, slot_size, slot_size)
+        icon = index.data(Qt.ItemDataRole.DecorationRole)
+        if icon is not None:
+            icon_rect = slot_rect.adjusted(2, 2, -2, -2)
+            icon.paint(painter, icon_rect, Qt.AlignmentFlag.AlignCenter)
+
+        # Fixed-alignment right monospace code badge (never clipped by scrollbar).
+        code = str(index.data(CODE_ROLE) or "")
+        badge_w = 0
+        if code:
+            mono = QFont("Consolas", 8)
+            mono.setWeight(QFont.Weight.DemiBold)
+            fm = QFontMetrics(mono)
+            badge_w = max(28, fm.horizontalAdvance(code) + 12)
+            badge_rect = QRectF(rect.right() - badge_w - 6, rect.top() + (rect.height() - 18) / 2, badge_w, 18)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(tokens["bg_badge_selected"] if selected else tokens["bg_badge"]))
+            painter.drawRoundedRect(badge_rect, 4, 4)
+            painter.setFont(mono)
+            painter.setPen(QColor(tokens["accent_text"] if selected else tokens["text_muted"]))
+            painter.drawText(badge_rect, Qt.AlignmentFlag.AlignCenter, code)
+
+        # Bilingual stacked label: Chinese on top in zh mode, English on top in en mode.
+        en_name = str(index.data(EN_NAME_ROLE) or index.data(Qt.ItemDataRole.DisplayRole) or "")
+        zh_name = str(index.data(ZH_NAME_ROLE) or "")
+        if ui_language._language == "zh" and zh_name:
+            primary, secondary = zh_name, en_name
+        else:
+            primary, secondary = en_name, zh_name
+
+        text_left = slot_rect.right() + 9
+        text_right = rect.right() - (badge_w + 14 if code else 8)
+        text_w = max(24, text_right - text_left)
+
+        title_font = QFont(option.font)
+        title_font.setPointSizeF(9.0)
+        title_font.setWeight(QFont.Weight.DemiBold if selected else QFont.Weight.Medium)
+        painter.setFont(title_font)
+        painter.setPen(QColor(tokens["accent_text"] if selected else tokens["text_primary"]))
+        elided_primary = QFontMetrics(title_font).elidedText(primary, Qt.TextElideMode.ElideRight, text_w)
+
+        if secondary and secondary.casefold() != primary.casefold():
+            painter.drawText(QRect(text_left, rect.top() + 3, text_w, 17),
+                             Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, elided_primary)
+            sub_font = QFont(option.font)
+            sub_font.setPointSizeF(7.8)
+            painter.setFont(sub_font)
+            painter.setPen(QColor(tokens["text_muted"]))
+            elided_sub = QFontMetrics(sub_font).elidedText(secondary, Qt.TextElideMode.ElideRight, text_w)
+            painter.drawText(QRect(text_left, rect.top() + 20, text_w, 15),
+                             Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, elided_sub)
+        else:
+            painter.drawText(QRect(text_left, rect.top(), text_w, rect.height()),
+                             Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, elided_primary)
+
+        painter.restore()
 
 
 class PaletteTree(QTreeWidget):
@@ -55,24 +178,54 @@ class ComponentPalette(QWidget):
         self.category_icons = {}
         self.models = {}
         self.groups_open = set(GROUPS)
-        panel = QVBoxLayout(self)
-        panel.setContentsMargins(0, 0, 0, 0)
-        panel.addWidget(heading("Schematic Symbols"))
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        card = QFrame(self)
+        card.setObjectName("sidebarCard")
+        outer.addWidget(card, 1)
+        panel = QVBoxLayout(card)
+        panel.setContentsMargins(0, 0, 0, 10)
+        panel.setSpacing(8)
+
+        header = QFrame(card)
+        header.setObjectName("cardHeader")
+        header_row = QHBoxLayout(header)
+        header_row.setContentsMargins(12, 9, 10, 9)
+        title_label = QLabel(ui_text("Schematic Symbols"))
+        title_label.setObjectName("cardTitle")
+        self.count_badge = QLabel("0")
+        self.count_badge.setObjectName("countBadge")
+        header_row.addWidget(title_label, 1)
+        header_row.addWidget(self.count_badge)
+        panel.addWidget(header)
+
+        body = QVBoxLayout()
+        body.setContentsMargins(10, 0, 10, 0)
+        body.setSpacing(8)
+        panel.addLayout(body, 1)
 
         self.query = QLineEdit()
-        self.query.setPlaceholderText("Search symbols")
+        self.query.setPlaceholderText(ui_text("Search symbols"))
         self.query.setClearButtonEnabled(True)
-        panel.addWidget(self.query)
+        self._search_action = self.query.addAction(ui_icon("search", 14), QLineEdit.ActionPosition.LeadingPosition)
+        body.addWidget(self.query)
 
         self.tree = PaletteTree()
+        self.tree.setObjectName("symbolTree")
         self.tree.setHeaderHidden(True)
-        self.tree.setIndentation(16)
-        self.tree.setUniformRowHeights(True)
-        self.tree.setIconSize(QSize(24, 24))
+        self.tree.setRootIsDecorated(False)
+        self.tree.setIndentation(0)
+        self.tree.setAnimated(False)
+        self.tree.setMouseTracking(True)
+        self.tree.setIconSize(QSize(22, 22))
         self.tree.setDragEnabled(True)
         self.tree.setDragDropMode(QTreeWidget.DragDropMode.DragOnly)
         self.tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        panel.addWidget(self.tree, 1)
+        self.tree.setItemDelegate(SymbolPaletteDelegate(self.tree))
+        body.addWidget(self.tree, 1)
         self.tree.itemExpanded.connect(self.opened_group)
         self.tree.itemCollapsed.connect(self.closed_group)
         self.tree.currentItemChanged.connect(self.update_placement)
@@ -80,37 +233,44 @@ class ComponentPalette(QWidget):
         self.tree.dragRequested.connect(self.drag_current)
         self.query.textChanged.connect(self.refresh_symbols)
 
-        self.empty = QLabel("Install or enable a DLC to place its components.")
+        self.empty = QLabel(ui_text("Install or enable a DLC to place its components."))
         self.empty.setProperty("role", "secondary")
         self.empty.setWordWrap(True)
-        panel.addWidget(self.empty)
-        self.manage_dlcs = QPushButton("Manage DLCs…")
+        body.addWidget(self.empty)
+
+        actions = QHBoxLayout()
+        actions.setSpacing(6)
+        self.manage_dlcs = QPushButton(ui_text("Manage DLCs…"))
         self.manage_dlcs.clicked.connect(self.manageDlcsRequested)
-        panel.addWidget(self.manage_dlcs)
-        self.place = QPushButton("Place Symbol")
+        actions.addWidget(self.manage_dlcs)
+        self.place = QPushButton(ui_text("Place Symbol"))
         self.place.setObjectName("primary")
-        self.place.setToolTip("Click to place, or drag a symbol to the drawing.")
+        self.place.setToolTip(ui_text("Click to place, or drag a symbol to the drawing."))
         self.place.clicked.connect(self.place_current)
-        panel.addWidget(self.place)
+        actions.addWidget(self.place, 1)
+        body.addLayout(actions)
         self.refresh_icons()
 
     def opened_group(self, item):
         if item.parent() is None and not self.query.text().strip():
-            self.groups_open.add(item.text(0))
+            self.groups_open.add(item.source_label)
 
     def closed_group(self, item):
         if item.parent() is None and not self.query.text().strip():
-            self.groups_open.discard(item.text(0))
+            self.groups_open.discard(item.source_label)
 
     def selected_symbol(self):
         item = self.tree.currentItem()
         return item.data(0, USER_DATA) if item is not None else None
 
     def refresh_symbols(self, query):
+        self._search_action.setIcon(ui_icon("search", 14))
+        zh_map = locale_catalog()
         previous = self.selected_symbol()
         tokens = [token for word in query.split() if (token := normalize(word))]
         search = normalize(query)
         first = selected = exact = None
+        total = 0
         self.tree.blockSignals(True)
         self.tree.clear()
         titles = {}
@@ -130,34 +290,41 @@ class ComponentPalette(QWidget):
                 aliases = SEARCH_ALIASES.get(symbol, "")
                 variant = variant_info(model)
                 hint = variant[1] if variant else ""
-                text = normalize(" ".join((key, titles[key], model.spec_label, model.pack_name, aliases, hint)))
+                zh_label = zh_map.get(titles[key], "")
+                text = normalize(" ".join((key, titles[key], zh_label, model.spec_label, model.pack_name, aliases, hint)))
                 if all(token in text for token in tokens):
                     matches.append((key, model, symbol))
             if not matches:
                 continue
-            group = QTreeWidgetItem(self.tree, [title])
+            group = translated_node(QTreeWidgetItem(self.tree), title)
             group.setFlags(Qt.ItemFlag.ItemIsEnabled)
-            font = group.font(0)
-            font.setBold(True)
-            group.setFont(0, font)
-            group.setBackground(0, QBrush(QColor("#edf3fa")))
+            group.setData(0, IS_GROUP_ROLE, True)
+            group.setSizeHint(0, QSize(0, 32))
             for key, model, symbol in matches:
-                caption = titles[key]
-                if model.component_kind and counts[normalize(caption)] > 1:
-                    caption = f"{caption} ({model.pack_name})"
-                item = QTreeWidgetItem(group, [caption])
+                total += 1
+                en_caption = titles[key]
+                zh_caption = zh_map.get(en_caption, "")
+                if model.component_kind and counts[normalize(en_caption)] > 1:
+                    en_caption = f"{en_caption} ({model.pack_name})"
+                    if zh_caption:
+                        zh_caption = f"{zh_caption} ({model.pack_name})"
+                item = translated_node(QTreeWidgetItem(group), en_caption)
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsDragEnabled)
                 item.setData(0, USER_DATA, key)
+                item.setData(0, CODE_ROLE, SYMBOLS.get(symbol, ("", ""))[1])
+                item.setData(0, EN_NAME_ROLE, en_caption)
+                item.setData(0, ZH_NAME_ROLE, zh_caption)
                 item.setIcon(0, category_icon(TYPES_BY_SYMBOL[symbol], self.category_icons))
                 item.setToolTip(0, model.label)
-                item.setSizeHint(0, QSize(0, 30))
+                item.setSizeHint(0, QSize(0, 42))
                 if first is None:
                     first = item
-                if tokens and exact is None and search in (normalize(titles[key]), normalize(SEARCH_ALIASES.get(symbol, ""))):
+                if tokens and exact is None and search in (normalize(titles[key]), normalize(zh_caption), normalize(SEARCH_ALIASES.get(symbol, ""))):
                     exact = item
                 if key == previous:
                     selected = item
             group.setExpanded(bool(tokens) or title in self.groups_open)
+        self.count_badge.setText(str(total))
         if exact is not None:
             selected = exact
         if selected is None and tokens:
