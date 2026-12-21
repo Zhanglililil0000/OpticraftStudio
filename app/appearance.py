@@ -345,7 +345,7 @@ class _ThemeNotifier(QObject):
 _notifier = _ThemeNotifier()
 _current_theme = DEFAULT_THEME
 _current_symbol_pack = DEFAULT_SYMBOL_PACK
-_dynamic_enabled = False
+_dynamic_enabled = True
 _toolbar_labels = False
 _ANIM_EPOCH = time.monotonic()
 
@@ -367,7 +367,7 @@ def is_dynamic_enabled():
 
 
 def saved_dynamic_enabled():
-    val = _settings().value("ui/dynamic_effects", False)
+    val = _settings().value("ui/dynamic_effects", True)
     if isinstance(val, bool):
         return val
     return str(val).strip().lower() in ("1", "true", "yes", "on")

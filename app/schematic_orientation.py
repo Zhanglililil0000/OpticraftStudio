@@ -104,29 +104,10 @@ def _symbol_angle(symbol, incoming, outgoing):
     return (_angle(direction), 360) if direction is not None else None
 
 
-def orient_schematic_edit(project, components, beams):
-    """Use new geometry for affected symbols only, before recording the edit."""
-    moved, affected = set(), set()
-    for key, part in components.items():
-        previous = project.components.get(key)
-        if previous is None or previous is part:
-            continue
-        if (part.x, part.y) != (previous.x, previous.y):
-            moved.add(key)
-        if part.auto_orient and (not previous.auto_orient or component_symbol(part) != component_symbol(previous)):
-            affected.add(key)
-    for key in project.beams.keys() | beams.keys():
-        old = project.beams.get(key)
-        new = beams.get(key)
-        prior_endpoints = (old.source, old.target) if old is not None else ()
-        endpoints = (new.source, new.target) if new is not None else ()
-        if (prior_endpoints != endpoints or moved.intersection(endpoints)
-                or (old is not None and new is not None and old.exit_port != new.exit_port)):
-            affected.update(prior_endpoints)
-            affected.update(endpoints)
-
+def _orient_components(components, beams, affected):
     # Orient a return optic from its input first, so downstream components
     # see the rotated exit instead of aiming at the entrance.
+    affected = set(affected)
     for beam in beams.values():
         if beam.source in affected and component_symbol(components[beam.source]) in RETROREFLECTORS:
             affected.add(beam.target)
@@ -172,3 +153,31 @@ def orient_schematic_edit(project, components, beams):
             angle = round((current + change + 180) % 360 - 180, 2)
             result[key] = replace(part, schematic_angle_deg=angle)
     return result
+
+
+def orient_schematic_edit(project, components, beams):
+    """Use new geometry for affected symbols only, before recording the edit."""
+    moved, affected = set(), set()
+    for key, part in components.items():
+        previous = project.components.get(key)
+        if previous is None or previous is part:
+            continue
+        if (part.x, part.y) != (previous.x, previous.y):
+            moved.add(key)
+        if part.auto_orient and (not previous.auto_orient or component_symbol(part) != component_symbol(previous)):
+            affected.add(key)
+    for key in project.beams.keys() | beams.keys():
+        old = project.beams.get(key)
+        new = beams.get(key)
+        prior_endpoints = (old.source, old.target) if old is not None else ()
+        endpoints = (new.source, new.target) if new is not None else ()
+        if (prior_endpoints != endpoints or moved.intersection(endpoints)
+                or (old is not None and new is not None and old.exit_port != new.exit_port)):
+            affected.update(prior_endpoints)
+            affected.update(endpoints)
+    return _orient_components(components, beams, affected)
+
+
+def orient_schematic_project(project):
+    """Align all auto-oriented symbols in a loaded project to its connected beams."""
+    return _orient_components(project.components, project.beams, set(project.components))

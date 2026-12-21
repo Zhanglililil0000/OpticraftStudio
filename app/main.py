@@ -42,7 +42,7 @@ from project import (MOUNT_REFERENCE, OPTICAL_REFERENCE, SCHEMATIC_CARD_SIZE, Be
 from purchase_part import PurchasePart
 from schematic_export import export_schematic
 from schematic_history import SchematicEdit
-from schematic_orientation import orient_schematic_edit
+from schematic_orientation import _orient_components, orient_schematic_edit, orient_schematic_project
 from schematic_symbols import SYMBOLS, component_symbol
 from schematic_ui import ComponentItem, SchematicWorkspace
 
@@ -838,6 +838,7 @@ class MainWindow(QMainWindow):
         self.samples.clear()
         self.preferences.simulating = False
         self.sync_simulation()
+        project.components.update(orient_schematic_project(project))
         project.placements.update(self.layout_workspace.aim_project(project))
         self.path = path
         self.non_schematic_modified = False
@@ -1326,6 +1327,22 @@ class MainWindow(QMainWindow):
         self.refresh_beam_paths()
 
     def update_incident_beams(self, part_id):
+        affected = {part_id}
+        for item in self.beam_items.values():
+            if part_id in (item.beam.source, item.beam.target):
+                affected.add(item.beam.source)
+                affected.add(item.beam.target)
+        live = {
+            key: replace(item.part, x=item.pos().x(), y=item.pos().y())
+            for key, item in self.items.items()
+        }
+        oriented = _orient_components(live, self.project.beams, affected)
+        for key in affected:
+            item = self.items.get(key)
+            updated = oriented.get(key)
+            if item is not None and updated is not None and updated.auto_orient:
+                if abs(updated.schematic_angle_deg - item.angle) >= 0.005:
+                    item.set_glyph(component_symbol(updated), updated.schematic_angle_deg)
         for item in self.beam_items.values():
             if part_id in (item.beam.source, item.beam.target):
                 item.update_geometry()
