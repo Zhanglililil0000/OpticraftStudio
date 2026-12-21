@@ -4,7 +4,7 @@
 
 ## 目标与阶段边界
 
-以 [AI_NOPA.opticraft](../Test/AI_NOPA.opticraft) 的白光种子臂和 800 nm 泵浦臂为贯穿案例。先表示光谱，再追踪光谱通过元件后的变化，最后处理参量转换与色散。各阶段独立交付，完成后记录版本、测试结果、已知限制和验收截图，交由用户检查再进入下一阶段。
+以 [AI_NOPA.opticraft](../regression/fixtures/AI_NOPA.opticraft) 的白光种子臂和 800 nm 泵浦臂为贯穿案例。先表示光谱，再追踪光谱通过元件后的变化，最后处理参量转换与色散。各阶段独立交付，完成后记录版本、测试结果、已知限制和验收截图，交由用户检查再进入下一阶段。
 
 | 阶段 | 用户可以完成的操作 | 前置条件 | 验收重点 |
 | --- | --- | --- | --- |
@@ -38,8 +38,8 @@
 
 ### P8 实测与复查
 
-1. 重启新版主程序，在 Settings → Manage DLCs 安装或更新 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc) 至 0.10.0 并启用。示例的位移台需 ThorlabsModels。
-2. 打开 [WhiteLight_P8.opticraft](../Test/WhiteLight_P8.opticraft)。[原理图](wlg-schematic.png) 中检查 YAG 前的 800 nm 和后续六段渐变光路。[Layout](wlg-layout.png) 开启 Beam Simulation，在 [3D](wlg-3d.png) 中检查光谱与参考波长。LP 1000 仅透传，两臂停在 BBO 入口。
+1. 重启新版主程序，在 Settings → Manage DLCs 安装或更新 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc) 至 0.10.0 并启用。示例位移台由内置包 1.9.0 起提供。
+2. 打开 [WhiteLight_P8.opticraft](../regression/fixtures/WhiteLight_P8.opticraft)。[原理图](wlg-schematic.png) 中检查 YAG 前的 800 nm 和后续六段渐变光路。[Layout](wlg-layout.png) 开启 Beam Simulation，在 [3D](wlg-3d.png) 中检查光谱与参考波长。LP 1000 仅透传，两臂停在 BBO 入口。
 3. 在 Maintenance → Beam Probe 选择 WLG 路径。[生成至出口段](wlg-probe.png) 的起点直径为 40 µm，出口约 51.01 µm。算例取输入折射率 1.82、输出折射率 1.81。参考波长 1200 nm 在介质内的理想远场半角约 10.6 mrad。选 L2 点击 Collimate，检查出射波前，Ctrl+Z 撤销。
 4. 将参考波长改成 1700 nm，检查超出范围的提示。恢复后保存重开，停用再启用功能包，检查光谱仍在。原工程 AI_NOPA 保持原样。
 
@@ -59,8 +59,8 @@ P8 沿用数值型 beam_parameters。光源以 spectrum 取值 0、1、2 表示�
 
 ### P9 实测与复查
 
-1. 重启主程序，在 Settings → Manage DLCs → Install / Update Feature… 选取 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc)，启用 0.11.0。保留 ThorlabsModels 以显示示例位移台。
-2. 打开 [Filters_P9.opticraft](../Test/Filters_P9.opticraft)，在 [Schematic](filter-schematic.png) 选择 LP 1000。Properties 应显示 Long Pass，下截止 1000 nm。先前示例 WhiteLight_P8 的同名滤镜仍透明。
+1. 重启主程序，在 Settings → Manage DLCs → Install / Update Feature… 选取 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc)，启用 0.11.0。
+2. 打开 [Filters_P9.opticraft](../regression/fixtures/Filters_P9.opticraft)，在 [Schematic](filter-schematic.png) 选择 LP 1000。Properties 应显示 Long Pass，下截止 1000 nm。先前示例 WhiteLight_P8 的同名滤镜仍透明。
 3. 在 [Layout](filter-layout.png) 打开 Beam Simulation，进入 [Beam Profile](filter-profile.png) 选择 YAG 至 BBO 的路径。滤前为 450–1600 nm，滤后为 1000–1600 nm。初始显示 1200 nm 和两端点的曲线。输入 1350 nm 即可再对比一条曲线。当前波长、端点、范围内的参考值和同源探针按此优先级去重，最多七条波长曲线。拖动期间只计算当前选择。
 4. 在 Maintenance → [Beam Probe](filter-probe.png) 选 L3 至 BBO 段终点。未移动元件时，1200 nm 和 1350 nm 的光斑直径分别约为 109.70 和 112.03 µm。保存 1350 nm 探针，将 LP 改到 1400 nm，探针保留并提示不可用。恢复 1000 nm 后可重新查看。
 5. 在 Layout 选滤镜前的 L2，切到 800 nm。此时白光的 800 nm 分量停在 LP，另一支路的 800 nm 泵浦仍可到达 BBO。在 Profile 选择通过的波长可恢复下游包络。切换波长不修改元件位置和源参数，只有点击 Collimate 才按当前选择调节。检查 [3D](filter-3d.png) 中的当前波长。
@@ -68,7 +68,7 @@ P8 沿用数值型 beam_parameters。光源以 spectrum 取值 0、1、2 表示�
 
 ### 0.13.2 串联滤镜复查
 
-打开 [FilterCascade.opticraft](../Test/FilterCascade.opticraft)，在 Layout 开启 Beam Simulation。[画布](filter-cascade.png) 不再叠加模拟信息。点击[底栏 Beam details](beam-status.png) 可查看倍率、光谱、观察点和诊断。
+打开 [FilterCascade.opticraft](../regression/fixtures/FilterCascade.opticraft)，在 Layout 开启 Beam Simulation。[画布](filter-cascade.png) 不再叠加模拟信息。点击[底栏 Beam details](beam-status.png) 可查看倍率、光谱、观察点和诊断。
 
 示例在 L3 后增加长通 FL1。LP 1000 与 FL1 的交集为 1300–1600 nm。初始参考 1200 nm 不通过，程序从上游重新追迹 1300 nm，保持 YAG 的参考值和另一支路不变。通过上游选择器手动指定 1200 nm 时，FL1 应阻断该波长。使用 Beam Profile → Reference wavelengths 可恢复自动显示。空交集和受阻单色光不会自动换波长。
 
@@ -88,8 +88,8 @@ P8 沿用数值型 beam_parameters。光源以 spectrum 取值 0、1、2 表示�
 
 ### P10 实测与复查
 
-1. 使用更新后的主程序，在 Settings → Manage DLCs → Install / Update Feature… 选择 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc)，启用 0.12.0。示例的位移台使用 ThorlabsModels。
-2. 打开 [NOPA_P10.opticraft](../Test/NOPA_P10.opticraft)。在 [Schematic](opa-schematic.png) 选择 BBO，检查 Process 为 OPA / NOPA。Pump 来自 L4，Seed 来自 L3。Signal 通往 L5，Idler 通往 Idler stop，Residual pump 通往 Pump stop。下拉项附有连线 ID 前六位，工程保存完整 ID。
+1. 使用更新后的主程序，在 Settings → Manage DLCs → Install / Update Feature… 选择 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc)，启用 0.12.0。
+2. 打开 [NOPA_P10.opticraft](../regression/fixtures/NOPA_P10.opticraft)。在 [Schematic](opa-schematic.png) 选择 BBO，检查 Process 为 OPA / NOPA。Pump 来自 L4，Seed 来自 L3。Signal 通往 L5，Idler 通往 Idler stop，Residual pump 通往 Pump stop。下拉项附有连线 ID 前六位，工程保存完整 ID。
 3. 在 [Layout](opa-layout.png) 打开 Beam Simulation，对照 [3D](opa-3d.png) 检查三路出射。YAG 的白光经 LP 1000 后保留 1000–1600 nm。BBO 上方为 Idler，中间为剩余泵浦，下方为 Signal。
 4. 在 [Beam Profile](opa-profile.png) 选择 Idler。输入下表的闲频波长，在 Signal 路径核对配对值。三种情况下剩余泵浦都保持 800 nm，切换波长不移动元件。
 
@@ -118,7 +118,7 @@ P8 沿用数值型 beam_parameters。光源以 spectrum 取值 0、1、2 表示�
 
 ### P11 实测与复查
 
-1. 重启更新后的主程序，在 Settings → Manage DLCs → Install / Update Feature… 选择 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc)，启用 0.13.2。启用 ThorlabsModels 以显示位移台，打开 [Dispersion_P11.opticraft](../Test/Dispersion_P11.opticraft)。
+1. 重启更新后的主程序，在 Settings → Manage DLCs → Install / Update Feature… 选择 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc)，启用 0.13.2。打开 [Dispersion_P11.opticraft](../regression/fixtures/Dispersion_P11.opticraft)。
 2. 在 Schematic 选 L2 → Properties → [Dispersion…](dispersion-data.png)。示例在 L2、L3 和 YAG 输出使用合成测试表，只验收软件行为。L2 在 1000 和 1200 nm 处的焦距分别为 99 和 100 mm，输入 1100 nm 时线性插值得到 99.5 mm。旧工程未设色散的元件保持固定值。
 3. 打开 Layout → Beam Simulation，在 [Beam Profile](dispersion-profile.png) 选择 Signal 路径和 L3。下表是未移动时从 L3 出射面起算的自由传播束腰位置。正值朝下游。若后续经过晶体或其他光学元件，实际束腰需继续沿光路追迹。
 4. 在 Maintenance → Beam Probe 选择 L3 → BBO 段终点，点击 [Compare λ…](dispersion-probe.png)。这里是 BBO 入射面。T / S 分列显示在同一单元格，Ø 为 1/e² 直径，Δz 是从探针截面到自由传播束腰的有符号距离。

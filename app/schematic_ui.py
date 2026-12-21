@@ -5,7 +5,7 @@ from math import floor, sin
 from types import SimpleNamespace
 
 from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QFontMetrics, QPainter, QPainterPath, QPainterPathStroker, QPen, QTransform
+from PySide6.QtGui import QBrush, QColor, QFontMetrics, QPainter, QPainterPath, QPainterPathStroker, QPen, QPolygonF, QTransform
 from PySide6.QtWidgets import (
     QComboBox, QGraphicsItem, QGraphicsScene,
     QGraphicsSimpleTextItem, QGraphicsView, QHBoxLayout, QLineEdit, QSplitter, QWidget,
@@ -71,9 +71,11 @@ class SchematicScene(QGraphicsScene):
         pen = QPen(QColor(theme_tokens()["bg_canvas_grid"]), 2.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)
         pen.setCosmetic(True)
         painter.setPen(pen)
+        # Batch the grid by column instead of crossing into Qt for every dot.
+        rows = range(floor(rect.top() / spacing), floor(rect.bottom() / spacing) + 1)
+        points = QPolygonF([QPointF(0, row * spacing) for row in rows])
         for column in range(floor(rect.left() / spacing), floor(rect.right() / spacing) + 1):
-            for row in range(floor(rect.top() / spacing), floor(rect.bottom() / spacing) + 1):
-                painter.drawPoint(QPointF(column * spacing, row * spacing))
+            painter.drawPoints(points.translated(column * spacing, 0))
         painter.restore()
 
 
@@ -974,6 +976,6 @@ class SchematicWorkspace(QWidget):
                 item.update()
             elif isinstance(item, MarkItem):
                 item.update()
-        self.browser.refresh_symbols(self.browser.query.text())
+        self.browser.refresh_theme()
         self.canvas.overview.update()
         self.canvas.viewport().update()

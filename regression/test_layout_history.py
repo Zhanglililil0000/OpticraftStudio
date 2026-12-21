@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import sys
 import unittest
 
@@ -45,6 +46,78 @@ class LayoutHistoryTests(unittest.TestCase):
         self.workspace = LayoutWorkspace(history=self.history)
         self.workspace.set_project(self.project)
         self.addCleanup(self.workspace.close)
+
+    def test_angled_guide_aligns_optical_centers_and_round_trips(self):
+        view = self.workspace.view
+        view.set_selection("A")
+        self.workspace.show_guides()
+        panel = self.workspace.guides_panel
+        panel.add_button.click()
+        panel.angle.setValue(45)
+        self.workspace.commit_placements({"C": pose(170, 80)})
+        view.set_selection(("A", "B", "C"))
+        panel.align_button.click()
+        self.assertEqual(self.project.placements["A"], pose(100, 50))
+        self.assertEqual(self.project.placements["B"], pose(125, 75))
+        self.assertEqual(self.project.placements["C"], pose(150, 100))
+        self.history.undo()
+        self.assertEqual(self.project.placements["B"], pose(150, 50))
+        self.assertEqual(self.project.placements["C"], pose(170, 80))
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "guides.opticraft"
+            self.project.save(path)
+            self.assertEqual(Project.load(path).guides, self.project.guides)
+        panel.remove_button.click()
+        self.assertFalse(view.guide_items)
+        self.history.undo()
+        self.assertEqual(panel.angle.value(), 45)
+        self.history.redo()
+        self.assertFalse(self.project.guides)
+
+    def test_two_point_guide_follows_preview_and_ignores_its_own_anchors(self):
+        view = self.workspace.view
+        view.set_selection(("A", "B"))
+        self.workspace.show_guides()
+        panel = self.workspace.guides_panel
+        panel.add_button.click()
+        self.assertFalse(panel.angle.isEnabled())
+        guide = self.project.guides[panel.current]
+        self.assertEqual(view.guide_line(guide).project(300, 90), (300, 50))
+        view.preview_poses({"B": pose(100, 100)})
+        self.assertFalse(view.guide_items[guide.id].line().isNull())
+        self.assertEqual(view.guide_items[guide.id].line().dx(), 0)
+        self.workspace.commit_placements({"B": pose(100, 100)})
+        self.assertEqual(view.guide_line(guide).project(160, 200), (100, 200))
+        self.assertIsNone(view.nearest_guide(101, 200, {"A"}, (0, 500, 0, 500)))
+        self.workspace.unplace()
+        self.assertFalse(view.guide_items[guide.id].isVisible())
+        self.history.undo()
+        self.assertTrue(view.guide_items[guide.id].isVisible())
+
+    def test_fixed_guide_snap_precedes_grid_and_respects_visibility_and_alt(self):
+        view = self.workspace.view
+        self.workspace.show_guides()
+        panel = self.workspace.guides_panel
+        panel.add_button.click()
+        panel.y.setValue(63)
+        view.resetTransform()
+        view.set_selection("A")
+        view.begin_selection_or_drag("A", view.mapFromScene(view.scene_position(100, 50)),
+                                     Qt.KeyboardModifier.NoModifier)
+        target = view.scene_position(136, 66)
+        def dragged(modifier=Qt.KeyboardModifier.NoModifier):
+            return view.drag_placements(view.drag, target, modifier)["A"]
+        self.assertEqual(dragged(), pose(136, 63))
+        self.assertEqual(dragged(Qt.KeyboardModifier.AltModifier), pose(136, 66))
+        panel.visible_box.click()
+        self.assertFalse(view.guide_items)
+        self.assertEqual(dragged(), pose(125, 75))
+        view.snap_to_grid = False
+        self.assertEqual(dragged(), pose(136, 66))
+        view.set_show_guides(True)
+        self.assertTrue(panel.visible_box.isChecked())
+        self.assertEqual(dragged(), pose(136, 63))
+        view.cancel_drag()
 
     def test_group_move_and_unplace_restore_positions_and_selection(self):
         original = self.project.placements.copy()

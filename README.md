@@ -18,7 +18,13 @@ OpticraftStudio 是一款面向光学实验室的 Windows 桌面应用。你可�
 
 [BeamPropagation.opticraft-dlc](dlc/BeamPropagation.opticraft-dlc) 是可单独复制的功能包。需要模拟时，在 **Settings → Manage DLCs → Install / Update Feature…** 选择文件，再选中 **Beam Propagation → Enable**。普通绘图、布局、手动调距、3D 和维护无须安装。详见[安装和停用](docs/user-guide.md#光束模拟功能包)及[开发说明](extensions/BeamPropagation/README.md)。
 
-## 在 Windows 上启动
+## 安装版与 DLC Editor
+
+Windows 测试版提供安装程序和便携包。安装后从开始菜单启动 Opticraft Studio 或 OpticraftStudio DLC Editor。便携包需先完整解压，两个程序共用 `_internal`。如需自行构建 Windows 安装程序或 macOS 测试镜像，见[桌面打包与验收](packaging/README.md)。
+
+无需改动主程序即可添加型号、类别、基于现有角色的自定义元件类型和装配接口。先用[参考池示例包](examples/ReferenceCell.opticraft-dlc)完成[第一份 DLC](docs/dlc-quickstart.md)。自定义计算算法需要主程序集成。
+
+## 在 Windows 上从源码启动
 
 准备 **64 位 Python 3.13**，下载并解压完整仓库。在包含 `start.cmd` 的目录打开 PowerShell，首次运行以下命令。
 
@@ -52,8 +58,12 @@ py -3.13 -m venv .venv
 ## 项目文件和模型库
 
 - **换电脑或分享项目**　`.opticraft` 保存草图、台面、记录和模型引用。CAD 资源保存在本机元件库 `catalog.sqlite3` 中。用到可选模型时，请一并提供对应版本的 `.opticraft-dlc` 包。
-- **找不到符号或模型**　在 **Settings → Manage DLCs** 检查包是否启用。用 **Install DLC…** 安装 `dlc/ThorlabsModels.opticraft-dlc` 中的平移台或 `dlc/WHFGroup.opticraft-dlc` 中的比色皿和 CVBG 模块。
+- **找不到符号或模型**　在 **Settings → Manage DLCs** 检查包是否启用。平移台随内置包提供。用 **Install DLC…** 安装 `dlc/WHFGroup.opticraft-dlc` 中的比色皿和 CVBG 模块。
 - **启动时报缺少模块**　确认安装依赖和启动使用同一个解释器。若提示找不到 `py`，可将第一条命令中的 `py -3.13` 换成已安装的 Python 3.13 解释器路径，在引号前加 `&`。
+
+## 示例与开发测试
+
+`Test/` 只放可供用户打开的内置库工程。除基本操作示例外，还有[透镜聚焦](Test/BeamFocus_P1.opticraft)和[分束支路](Test/BeamBranches_P2.opticraft)。查看模拟结果时需安装上文的可选光束模拟包。自动化测试位于 `regression/`，复杂工程和参考图位于 `regression/fixtures/`。
 
 ## 继续阅读
 
@@ -65,7 +75,7 @@ py -3.13 -m venv .venv
 在项目根目录运行回归测试。调试新元件库时，可用第二条命令指定一个新的数据库文件并跳过内置包安装。`--empty` 不会清空已有数据库。
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s Test
+.\.venv\Scripts\python.exe -m unittest discover -s regression
 .\start.cmd --empty --db .\test.sqlite3
 ```
 

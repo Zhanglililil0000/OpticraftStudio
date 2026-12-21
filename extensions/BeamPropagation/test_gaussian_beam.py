@@ -348,7 +348,7 @@ class GaussianTests(unittest.TestCase):
             w=MainWindow(cat)
             w.preferences.install(w, BUNDLE)
             w.preferences.change(w)
-            p=Project.load(Path(__file__).resolve().parents[2]/"Test"/"Conversion_P3.opticraft")
+            p=Project.load(Path(__file__).resolve().parents[2]/"regression"/"fixtures"/"Conversion_P3.opticraft")
             w.set_project(p)
             w.items["X1"].setSelected(True)
             fields=w.schematic.inspector.component.beam_editor
@@ -450,7 +450,7 @@ class GaussianTests(unittest.TestCase):
             self.addCleanup(window.close)
             window.preferences.install(window, BUNDLE)
             window.preferences.change(window)
-            p = Project.load(root / "Test" / "ReturnPaths_P5.opticraft")
+            p = Project.load(root / "regression" / "fixtures" / "ReturnPaths_P5.opticraft")
             window.set_project(p)
             window.tabs.setCurrentWidget(window.layout_workspace)
             window.sim_action.trigger()
@@ -514,7 +514,7 @@ class GaussianTests(unittest.TestCase):
             self.addCleanup(window.close)
             window.preferences.install(window, BUNDLE)
             window.preferences.change(window)
-            p = Project.load(root / "Test" / "CrossedSHG_P6.opticraft")
+            p = Project.load(root / "regression" / "fixtures" / "CrossedSHG_P6.opticraft")
             host = ComponentFields(cat)
             host.set_feature(plugin)
             fields = host.beam_editor
@@ -591,9 +591,8 @@ class GaussianTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             cat = Catalog(Path(tmp) / "catalog.sqlite3")
             install_builtin_file(cat)
-            for name in ("ThorlabsModels","WHFGroup"):
-                cat.install_pack(load_pack(root / "dlc" / (name+".opticraft-dlc")))
-            p = Project.load(root / "Test" / "ReturnPaths_P5.opticraft")
+            cat.install_pack(load_pack(root / "dlc" / "WHFGroup.opticraft-dlc"))
+            p = Project.load(root / "regression" / "fixtures" / "ReturnPaths_P5.opticraft")
             model = next(m for m in cat.drawing_models() if m.symbol=="translation_stage")
             stage = p.make_component(model.snapshot(),(0,0))
             p.components[stage.id] = stage
@@ -792,11 +791,10 @@ class GaussianTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             cat = Catalog(Path(tmp)/"catalog.sqlite3")
             install_builtin_file(cat)
-            cat.install_pack(load_pack(root/"dlc/ThorlabsModels.opticraft-dlc"))
             w = MainWindow(cat)
             self.addCleanup(w.close)
             self.addCleanup(w.project_history.setClean)
-            p = Project.load(root/"Test/WhiteLight_P8.opticraft")
+            p = Project.load(root/"regression/fixtures/WhiteLight_P8.opticraft")
             w.set_project(p)
             w.tabs.setCurrentWidget(w.layout_workspace)
             bands = spectral_edges(p)
@@ -903,10 +901,9 @@ class GaussianTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             cat=Catalog(Path(tmp)/"catalog.sqlite3")
             install_builtin_file(cat)
-            cat.install_pack(load_pack(root/"dlc/ThorlabsModels.opticraft-dlc"))
             w=MainWindow(cat)
             self.addCleanup(w.close)
-            p=Project.load(root/"Test/FilterCascade.opticraft")
+            p=Project.load(root/"regression/fixtures/FilterCascade.opticraft")
             w.set_project(p)
             w.preferences.install(w, BUNDLE)
             w.preferences.change(w)
@@ -946,12 +943,11 @@ class GaussianTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             cat = Catalog(Path(tmp)/"catalog.sqlite3")
             install_builtin_file(cat)
-            cat.install_pack(load_pack(root/"dlc/ThorlabsModels.opticraft-dlc"))
             w = MainWindow(cat)
             self.addCleanup(w.close)
             self.addCleanup(w.project_history.setClean)
             self.addCleanup(setattr,w,"non_schematic_modified",False)
-            p = Project.load(root/"Test/Filters_P9.opticraft")
+            p = Project.load(root/"regression/fixtures/Filters_P9.opticraft")
             w.set_project(p)
             w.preferences.install(w, BUNDLE)
             w.preferences.change(w)
@@ -1137,11 +1133,10 @@ class GaussianTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             cat=Catalog(Path(tmp)/"catalog.sqlite3")
             install_builtin_file(cat)
-            cat.install_pack(load_pack(root/"dlc/ThorlabsModels.opticraft-dlc"))
             w=MainWindow(cat)
             self.addCleanup(w.close)
             self.addCleanup(w.project_history.setClean)
-            p=Project.load(root/"Test/NOPA_P10.opticraft")
+            p=Project.load(root/"regression/fixtures/NOPA_P10.opticraft")
             w.set_project(p)
             w.preferences.install(w, BUNDLE)
             w.preferences.change(w)
@@ -1269,11 +1264,10 @@ class GaussianTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             cat=Catalog(Path(tmp)/"catalog.sqlite3")
             install_builtin_file(cat)
-            cat.install_pack(load_pack(root/"dlc/ThorlabsModels.opticraft-dlc"))
             w=MainWindow(cat)
             self.addCleanup(w.close)
             self.addCleanup(w.project_history.setClean)
-            p=Project.load(root/"Test/Dispersion_P11.opticraft")
+            p=Project.load(root/"regression/fixtures/Dispersion_P11.opticraft")
             w.set_project(p)
             w.preferences.install(w, BUNDLE)
             w.preferences.change(w)
@@ -1333,8 +1327,7 @@ class GaussianTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             cat=Catalog(Path(tmp)/"catalog.sqlite3")
             install_builtin_file(cat)
-            cat.install_pack(load_pack(root/"dlc/ThorlabsModels.opticraft-dlc"))
-            p=Project.load(root/"Test/NOPA_P10.opticraft")
+            p=Project.load(root/"regression/fixtures/NOPA_P10.opticraft")
             p.spectrum_provider = plugin.beam_spectrum.spectral_edges
             plot=pv.Plotter(off_screen=True)
             self.addCleanup(plot.close)

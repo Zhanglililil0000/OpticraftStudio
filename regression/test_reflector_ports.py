@@ -12,12 +12,13 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtWidgets import QApplication
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+from beam_paths import compare_paths
 from catalog import Catalog
 from dlc_support import install_builtin_file
 from hole_grid import HoleGrid
 from layout_arrange import arrange_unplaced
 from main import MainWindow
-from project import Beam, Project, OPTICAL_REFERENCE, Placement
+from project import Beam, BeamPath, Project, OPTICAL_REFERENCE, Placement
 from scene3d import TableScene
 from schematic_orientation import orient_schematic_edit
 from schematic_ui import SYMBOL_CENTER
@@ -72,6 +73,35 @@ class ReflectorTests(unittest.TestCase):
             self.w.refresh_beams()
             start = self.w.beam_items["back"].trace.pointAtPercent(0)
             self.assertAlmostEqual(dist(a.pointAtPercent(1).toTuple(), start.toTuple()), 25.4)
+
+    def test_michelson_returns_retrace_splitter_arms(self):
+        for symbol in ("splitter", "pbs"):
+            p = Project()
+            for key, kind, x, y in (("in", "beam_entry", 100, 200), ("bs", symbol, 200, 200),
+                                    ("m1", "mirror", 300, 200), ("m2", "mirror", 200, 300),
+                                    ("det", "detector", 200, 100)):
+                part = p.make_component(self.models[kind].snapshot(), (x, y))
+                p.components[key] = replace(part, id=key)
+                p.place(key, Placement(x, y, 0, OPTICAL_REFERENCE))
+            p.store_beam(Beam("in", "in", "bs"))
+            p.store_beam(Beam("det", "bs", "det"))
+            for key, port in (("m1", "transmitted"), ("m2", "reflected")):
+                p.store_beam(Beam(key, "bs", key, exit_port=port))
+                p.store_beam(Beam(key + "back", key, "bs"))
+                p.store_beam_path(BeamPath(key, key, ("bs", key, "bs")))
+            self.w.set_project(p)
+            self.w.layout_workspace.set_project(p)
+            view = self.w.layout_workspace.view
+            paths = compare_paths(p, self.catalog)
+            self.assertEqual(p.beam_input_port(p.beams["in"]), "input")
+            for key in ("m1", "m2"):
+                forward = view.beam_line(p.beams[key])
+                reverse = view.beam_line(p.beams[key + "back"])
+                self.assertEqual(forward.p1(), reverse.p2())
+                self.assertEqual(forward.p2(), reverse.p1())
+                self.assertAlmostEqual(paths[key].total_mm, 2 * forward.length())
+                p.store_beam(replace(p.beams[key], exit_port="auto"))
+                self.assertEqual(view.beam_line(p.beams[key]).p1(), view.beam_line(p.beams[key + "back"]).p2())
 
     def test_layout_and_3d(self):
         for yaw in (0, 90, 180, -90, 45):

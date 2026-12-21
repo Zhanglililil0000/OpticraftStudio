@@ -1,0 +1,19 @@
+OpticraftStudio  |  快速上手
+
+Windows 安装后，从开始菜单打开 Opticraft Studio 或 OpticraftStudio DLC Editor。
+macOS 测试版请把两个应用拖进 Applications，再把随附的资料文件夹复制到可写位置。
+
+首次启动会初始化内置元件库。打开 Project → Open，选择 Test 下的工程。
+  TestSetup          练习选择元件、查看光束、调整台面和打开 3D 预览。
+  BeamFocus_P1       查看透镜与焦点附近的布局。
+  BeamBranches_P2    查看分束器的两条支路。
+建议先另存到自己的文件夹再编辑。三个工程都可使用内置元件打开。
+
+DLC Editor 可独立制作元件包。选择 Open DLC，打开 examples/ReferenceCell.opticraft-dlc。
+用 Open Folder 可打开 examples/ReferenceCell 草稿。操作练习见 docs/dlc-quickstart.md。
+发布自己的型号时请使用独立 Pack ID。元件包中包含原始 CAD。
+
+可选包
+  在 Settings → Manage DLCs 中用 Install DLC 安装元件包，例如 WHFGroup。
+  若要查看模拟结果，用 Install / Update Feature 安装 dlc/BeamPropagation.opticraft-dlc 并启用。
+  功能包需要与主程序版本匹配。普通绘图和布局不需要安装功能包。

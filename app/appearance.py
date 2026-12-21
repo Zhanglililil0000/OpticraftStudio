@@ -288,6 +288,11 @@ ICON_PATHS = {
         '<path d="M6 4v7a6 6 0 0 0 12 0V4h-3v7a3 3 0 0 1-6 0V4H6Z" fill="{fill}" fill-opacity="0.18"/>'
         '<path d="M6 8h3M15 8h3"/>'
     ),
+    "guides": (
+        '<path d="M7.8 15.15l2.4-1.8M13.8 10.65l2.4-1.8"/>'
+        '<circle cx="4" cy="18" r="1.7" fill="{fill}" fill-opacity="0.24"/>'
+        '<circle cx="20" cy="6" r="1.7" fill="{fill}" fill-opacity="0.24"/>'
+    ),
     "check": (
         '<circle cx="12" cy="12" r="8.5" fill="{fill}" fill-opacity="0.16"/>'
         '<path d="m8.8 12.2 2.2 2.2 4.3-4.6"/>'
@@ -513,7 +518,12 @@ def _control_svg_urls(theme_name, tokens):
             f'<path d="M2.6 7.6 6 4.2 9.4 7.6" fill="none" stroke="{disabled_color}" stroke-width="1.5" '
             f'stroke-linecap="round" stroke-linejoin="round"/></svg>'
         ),
-        "check": (
+        "guides": (
+        '<path d="M7.8 15.15l2.4-1.8M13.8 10.65l2.4-1.8"/>'
+        '<circle cx="4" cy="18" r="1.7" fill="{fill}" fill-opacity="0.24"/>'
+        '<circle cx="20" cy="6" r="1.7" fill="{fill}" fill-opacity="0.24"/>'
+    ),
+    "check": (
             '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12">'
             '<path d="M2.4 6.2 4.9 8.7 9.6 3.5" fill="none" stroke="#ffffff" stroke-width="1.8" '
             'stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -1091,7 +1101,12 @@ def apply_appearance(app=None, theme_name=None, persist=False):
         _settings().setValue("ui/theme", chosen)
     tokens = THEMES[chosen]
     if app is not None:
-        if not isinstance(app.style(), _FastToolTipStyle):
+        stylesheet = build_stylesheet(tokens, chosen)
+        # Replacing a live application stylesheet recursively repolishes nested widgets
+        # many times. Detach it first to expose the original proxy style.
+        if app.styleSheet() and app.styleSheet() != stylesheet:
+            app.setStyleSheet("")
+        if not app.styleSheet() and not isinstance(app.style(), _FastToolTipStyle):
             app.setStyle(_FastToolTipStyle("Fusion"))
         palette = QPalette()
         roles = {
@@ -1111,7 +1126,8 @@ def apply_appearance(app=None, theme_name=None, persist=False):
         for role, color in roles.items():
             palette.setColor(getattr(QPalette.ColorRole, role), QColor(color))
         app.setPalette(palette)
-        app.setStyleSheet(build_stylesheet(tokens, chosen))
+        if app.styleSheet() != stylesheet:
+            app.setStyleSheet(stylesheet)
     _notifier.changed.emit(chosen)
     return chosen
 

@@ -98,9 +98,21 @@
 
 **Undo** 和 **Redo** 按操作顺序处理 Schematic 和 Layout。整组摆位、移回待放置区、一次草图初排及同次台面尺寸、光高和孔阵修改各占一个编辑步骤。Windows 快捷键为 `Ctrl+Z` 和 `Ctrl+Y`。
 
+### 台面辅助线
+
+点击 Layout 顶部工具栏中 **吸附** 右侧的虚线段按钮，或选择 **Layout → Guides…（辅助线）**，打开辅助线面板。角度以台面 +X 轴为 0°，逆时针为正。
+
+- 未选中元件时，添加固定辅助线后可编辑 X、Y 和角度。默认经过台面中心。
+- 选中一个已摆放元件时，辅助线经过它的光学中心。修改角度可绕该点转动，移动元件时辅助线跟随。
+- 按住 Ctrl 选择两个已摆放的元件，点击 **过两个元件添加辅助线**。辅助线经过两者的光学中心并延伸至台面边界。角度随两点位置变化。基准元件移回待放置区或两点重合时，辅助线暂时失效。
+
+拖动元件靠近辅助线时，光学中心优先吸附到线上。按住 Alt 可临时跳过辅助线和网格吸附。也可在列表选中一条辅助线，多选元件后点击 **将选中元件对齐到辅助线**，沿垂直方向移动各元件，保留基准元件位置。对齐是一次移动，后续修改辅助线不会带动已对齐的元件。
+
+在面板或 **Layout → Display → Show Guides（显示辅助线）** 可切换显示。隐藏后暂停辅助线吸附，网格设置保持不变。辅助线随工程保存，支持撤销、重做和删除，不出现在导出的台面图中。
+
 ### 平移台
 
-1. 在 **Settings → Manage DLCs → Install DLC** 安装 [ThorlabsModels.opticraft-dlc](../dlc/ThorlabsModels.opticraft-dlc)。包内有 **XR25P/M Left-Handed** 和 **XR25P/M Right-Handed** 两款模型。
+1. 内置默认包从 1.9.0 起提供 **XR25P/M Left-Handed** 和 **XR25P/M Right-Handed** 两款模型。
 2. 在 **Schematic Symbols → Samples and Stages** 放置 **Translation Stage**，在右侧 **Properties → CAD → Model** 选择左右手型号。再把元件放到 Layout 台面。
 3. 在 Layout 选中平移台。**Base X/Y** 和 **Yaw** 设定底座位置及朝向，**Stage position (mm)** 设定滑台相对行程中心的偏移，范围为 −12.5 至 +12.5 mm。滑台沿自身的 +X 轴移动，2D、3D 和导出采用同一位置。行程可撤销并随项目保存。
 4. 在 **Mounted components** 下选择元件并点 **Attach**，可逐件安装多个元件。已装元件仍可单独拖动并按台面孔阵吸附。移动底座、转动平移台或调整行程时，所有已装元件及对应的光束端点和尺寸随之更新。
@@ -131,7 +143,7 @@ CAD 和元件美术素材保存在 DLC 中。在独立的 **DLC Editor** 选中�
 
 镜片、透镜等默认归在 **Beam Optics**，镜架和其他机械件归在 **Optomechanics**。在编辑器用 **DLC Categories…** 定义库分类，用 **DLC Component Types…** 定义能出现在草图栏的新类型，并为类型指定基础符号和装配角色。尚未归入绘图类型的模型仍可分类和预览。
 
-在 **Settings → Manage DLCs** 点击 **Install DLC…**，可安装 `dlc/WHFGroup.opticraft-dlc` 和 `dlc/ThorlabsModels.opticraft-dlc`。包格式、版本兼容性及本地验证工具见 [元件库设计](component-library.md)。
+在 **Settings → Manage DLCs** 点击 **Install DLC…**，可安装 `dlc/WHFGroup.opticraft-dlc`。包格式、版本兼容性及本地验证工具见 [元件库设计](component-library.md)。
 
 在 **Settings → Manage DLCs…** 可启用、停用或移除外部 DLC。每个包提供一套当前模型，导入相同包 ID 的文件会更新这套内容。不同 DLC 有同名模型时，库和选型列表用 `模型名称 (DLC 名称)` 区分。
 
@@ -184,7 +196,6 @@ CAD 和元件美术素材保存在 DLC 中。在独立的 **DLC Editor** 选中�
 | app/project.py | 项目文件、元件实例、光路、台面和测量记录 |
 | assets/catalog.json | 旧版型号的兼容索引 |
 | dlc/WHFGroup.opticraft-dlc | WHFGroup 课题组的可选元件库 |
-| dlc/ThorlabsModels.opticraft-dlc | Thorlabs XR25P/M 左右手平移台 |
 | dlc/builtin/ | 内置默认模型包的启动加载位置 |
 | assets/schematic/ | 可供多个型号共用的草图符号 |
 | assets/reference/inventory.json | 迁入资产的来源、目标路径与 SHA-256 |
@@ -215,7 +226,7 @@ Filter → Properties → Spectral Filter 支持 Transparent、Long Pass、Short
 1. 连接两条入射光线、三条出射光线。在晶体 Properties 选择 OPA / NOPA。将 Pump、Seed、Signal、Idler、Residual pump 分别绑定到相应连线。按实际中心线画出非共线方向。宽带输出的波长建议留空。
 2. 输入厚度、从入射面量起的生成深度以及各路折射率。泵浦须为单色，种子波长须大于泵浦波长。Signal 继承生成面 Seed 的直径和曲率，剩余泵浦线性透过。要查看 Idler 光斑，请填写生成面 Idler Ø 和折射率，Idler R 留空或设为零表示平面波前。
 3. 在 Beam Profile 选择输出路径。在 Idler 路径输入闲频波长，程序会同步反算对应的种子波长。在 Maintenance 的 Beam Probe 保存指定截面及波长。选中 1600 nm 简并点时，仍可按输出连线区分 Signal 与 Idler。
-4. 参看 [NOPA 验收工程](../Test/NOPA_P10.opticraft) 和 [复查步骤](beam-propagation-p8-p11.md)。程序只计算候选波长和等效光斑，实际带宽、增益和方向需另行核对。
+4. 参看 [NOPA 验收工程](../regression/fixtures/NOPA_P10.opticraft) 和 [复查步骤](beam-propagation-p8-p11.md)。程序只计算候选波长和等效光斑，实际带宽、增益和方向需另行核对。
 
 ## 色散、焦移和折中准直
 

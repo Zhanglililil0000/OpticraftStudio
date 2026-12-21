@@ -23,10 +23,11 @@ OutputDir={#RepoRoot}\release
 OutputBaseFilename={#AppName}-Setup-{#AppVersion}
 SetupIconFile={#RepoRoot}\build\{#AppName}.ico
 UninstallDisplayIcon={app}\{#AppExeName}
-Compression=lzma2/normal
+Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern
 ChangesAssociations=yes
+Uninstallable=not ExtractOnly
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
@@ -38,14 +39,25 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 Source: "{#RepoRoot}\dist\{#AppName}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\{#AppDisplayName}"; Filename: "{app}\{#AppExeName}"
-Name: "{autodesktop}\{#AppDisplayName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
+Name: "{autoprograms}\{#AppDisplayName}"; Filename: "{app}\{#AppExeName}"; Check: not ExtractOnly
+Name: "{autodesktop}\{#AppDisplayName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon; Check: not ExtractOnly
+
+Name: "{autoprograms}\OpticraftStudio DLC Editor"; Filename: "{app}\OpticraftDLCEditor.exe"; Check: not ExtractOnly
+Name: "{autoprograms}\OpticraftStudio Examples"; Filename: "{app}\Test"; Check: not ExtractOnly
+Name: "{autoprograms}\OpticraftStudio Quick Start"; Filename: "{app}\Getting-Started.txt"; Check: not ExtractOnly
+Name: "{autodesktop}\OpticraftStudio DLC Editor"; Filename: "{app}\OpticraftDLCEditor.exe"; Tasks: desktopicon; Check: not ExtractOnly
 
 [Registry]
-Root: HKCU; Subkey: "Software\Classes\.opticraft"; ValueType: string; ValueName: ""; ValueData: "OpticraftStudio.Project"; Flags: uninsdeletevalue
-Root: HKCU; Subkey: "Software\Classes\OpticraftStudio.Project"; ValueType: string; ValueName: ""; ValueData: "Opticraft Studio Project"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\OpticraftStudio.Project\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExeName},0"
-Root: HKCU; Subkey: "Software\Classes\OpticraftStudio.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""
+Root: HKCU; Subkey: "Software\Classes\.opticraft"; ValueType: string; ValueName: ""; ValueData: "OpticraftStudio.Project"; Flags: uninsdeletevalue; Check: not ExtractOnly
+Root: HKCU; Subkey: "Software\Classes\OpticraftStudio.Project"; ValueType: string; ValueName: ""; ValueData: "Opticraft Studio Project"; Flags: uninsdeletekey; Check: not ExtractOnly
+Root: HKCU; Subkey: "Software\Classes\OpticraftStudio.Project\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExeName},0"; Check: not ExtractOnly
+Root: HKCU; Subkey: "Software\Classes\OpticraftStudio.Project\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" ""%1"""; Check: not ExtractOnly
 
 [Run]
-Filename: "{app}\{#AppExeName}"; Description: "Launch {#AppDisplayName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExeName}"; Description: "Launch {#AppDisplayName}"; Flags: nowait postinstall skipifsilent; Check: not ExtractOnly
+
+[Code]
+function ExtractOnly: Boolean;
+begin
+  Result := ExpandConstant('{param:EXTRACTONLY|0}') = '1';
+end;

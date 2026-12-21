@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from appearance import apply_appearance
+from startup import StartupScreen
 from catalog_ui import USER_DATA, add_row, table
 from component_pack import ARTWORK_FORMATS, GEOMETRY_FORMATS, invalid_number
 from dlc_draft import PackDraft
@@ -703,15 +704,20 @@ def main():
     QLocale.setDefault(QLocale(QLocale.Language.English, QLocale.Country.UnitedStates))
     configure_language(app)
     apply_appearance(app)
+    startup = StartupScreen(editor=True)
+    startup.advance(0, "Loading CAD tools…")
     # Initialize VTK before Windows enters a modal dialog for the first time.
     try:
         import cad_assets
     except (ImportError, OSError):
         # Validate and Import report unavailable CAD dependencies when used.
         pass
+    startup.advance(1, "Preparing the workspace…")
     editor = DlcEditor()
     add_language_menu(editor, app)
     editor.show()
+    startup.advance(2, "Ready")
+    startup.finish(editor)
     if arguments.draft is not None:
         editor.load_path(arguments.draft)
     sys.exit(app.exec())

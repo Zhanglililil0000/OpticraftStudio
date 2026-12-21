@@ -1,5 +1,7 @@
 # OpticraftStudio DLC 开发与打包
 
+首次制作请先阅读[可运行示例和扩展边界](dlc-quickstart.md)。安装版可直接启动 DLC Editor，下文的脚本路径供源码用户使用。
+
 DLC 安装到本机元件库，用于提供绘图和装配模型。项目通过包 ID 和包内模型 ID 读取几何和安装基准。采购品牌、料号和参数在主程序的 **Properties** 中填写。
 
 可让 agent 根据现有 CAD 准备草稿、生成预览并验证安装。入口见 [项目技能索引](../skills/README.md)。
@@ -190,7 +192,7 @@ DLC 安装到本机元件库，用于提供绘图和装配模型。项目通过�
 
 按实体分出底座与滑台，保留零位的原始 CAD 坐标。用同一个 VTP 保存两组完整三角面，在整数型逐面数组 `StageMoving` 中用 `0` 标记固定件、`1` 标记随滑台平移的部件。两组都必须存在。原始 CAD 随包保留，`top_view` 使用零位总成。Layout 从同一 VTP 提取两组的轮廓，会随滑台位置刷新。
 
-用已分组的 VTP 填写 `assets.mesh`，再用 [构建脚本](../skills/build-opticraft-dlc/scripts/build_dlc.py) 生成零位俯视图，或用 DLC Editor **Open Folder… → Validate → Save As…** 导出包含现成几何的草稿。修改 CAD 时重新核对分组、原点和行程。按零位、最小和最大行程验证 2D、3D 和项目保存，并在 90° 偏航下复测移动方向。 [ThorlabsModels 示例](../dlc/ThorlabsModels.opticraft-dlc)
+用已分组的 VTP 填写 `assets.mesh`，再用 [构建脚本](../skills/build-opticraft-dlc/scripts/build_dlc.py) 生成零位俯视图，或用 DLC Editor **Open Folder… → Validate → Save As…** 导出包含现成几何的草稿。修改 CAD 时重新核对分组、原点和行程。按零位、最小和最大行程验证 2D、3D 和项目保存，并在 90° 偏航下复测移动方向。 [内置 XR25P/M 示例](../dlc/builtin/OpticraftStudio-Defaults.opticraft-dlc)
 
 ### 从已有 CAD 生成预览
 

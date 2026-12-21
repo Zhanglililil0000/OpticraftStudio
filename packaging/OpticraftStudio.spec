@@ -1,13 +1,17 @@
 # -*- mode: python ; coding: utf-8 -*-
+import sys
 from pathlib import Path
+from importlib.util import find_spec
 from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, collect_submodules
 from PySide6.QtCore import QLibraryInfo
 
 ROOT = Path(SPECPATH).resolve().parent
 APP_DIR = ROOT / "app"
-ICON_PATH = ROOT / "build" / "OpticraftStudio.ico"
+MAC = sys.platform == "darwin"
 
 datas = [
+    (str(ROOT / "Test" / "*.opticraft"), "Test"),
+    (str(ROOT / "LICENSE"), "."),
     (str(APP_DIR / "locales"), "locales"),
     (str(ROOT / "dlc" / "builtin"), "dlc/builtin"),
     (str(ROOT / "assets"), "assets"),
@@ -18,12 +22,17 @@ if zh_qm.is_file():
     datas.append((str(zh_qm), "PySide6/translations"))
 
 binaries = []
+if sys.platform == "win32":
+    for pkg, libs in (("OCP", "cadquery_ocp.libs"), ("vtkmodules", "vtk.libs")):
+        directory = Path(find_spec(pkg).origin).parent.parent / libs
+        if directory.is_dir():
+            binaries.append((str(directory / "*.dll"), libs))
 hiddenimports = [
     "PySide6.QtCharts",
     "PySide6.QtSvg",
     "PySide6.QtOpenGL",
     "PySide6.QtOpenGLWidgets",
-    "numpy",
+    "numpy", "OCP.OCP",
     "pyvista",
     "pyvistaqt",
     "vtkmodules",
@@ -49,7 +58,7 @@ except Exception:
     pass
 
 a = Analysis(
-    [str(APP_DIR / "main.py")],
+    [str(ROOT / "packaging" / "desktop.py")],
     pathex=[str(APP_DIR)],
     binaries=binaries,
     datas=datas,
@@ -57,31 +66,23 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["tkinter", "PyQt5", "PyQt6"],
+    excludes=["tkinter", "PyQt5", "PyQt6", "IPython", "notebook", "pytest", "PySide6.QtWebEngineCore"],
     noarchive=False,
 )
 
 pyz = PYZ(a.pure)
 
-exe = EXE(
-    pyz,
-    a.scripts,
-    [],
-    exclude_binaries=True,
-    name="OpticraftStudio",
-    debug=False,
-    bootloader_ignore_signals=False,
-    strip=False,
-    upx=False,
-    console=False,
-    icon=str(ICON_PATH) if ICON_PATH.is_file() else None,
-)
-
-coll = COLLECT(
-    exe,
-    a.binaries,
-    a.datas,
-    strip=False,
-    upx=False,
-    name="OpticraftStudio",
-)
+names = ("OpticraftStudio", "OpticraftDLCEditor")
+executables = []
+for name in names:
+    icon = str(ROOT / "build" / (name + (".icns" if MAC else ".ico")))
+    exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name=name,
+              debug=False, strip=False, upx=False, console=False, icon=icon)
+    executables.append(exe)
+    if MAC:
+        coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name=name)
+        bundle = BUNDLE(coll, name=name + ".app", icon=icon,
+                        bundle_identifier="studio.opticraft." + name.lower(),
+                        info_plist={"NSHighResolutionCapable": True})
+if not MAC:
+    coll = COLLECT(*executables, a.binaries, a.datas, strip=False, upx=False, name=names[0])

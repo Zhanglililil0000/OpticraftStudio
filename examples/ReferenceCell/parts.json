@@ -1,0 +1,79 @@
+[
+  {
+    "part_id": "example.cell-20",
+    "revision": 1,
+    "type_id": "example.reference-cell",
+    "category_id": "teaching",
+    "name": "Reference Cell 20 mm",
+    "number": "DEMO-20",
+    "brand": "Example Lab",
+    "brand_id": "example",
+    "alignment": {
+      "anchor": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "optical_point": [
+        0.0,
+        0.0,
+        16.0
+      ],
+      "forward": "+X",
+      "up": "+Z"
+    },
+    "interfaces": {
+      "optical_input": {
+        "point_mm": [
+          -10,
+          0,
+          16
+        ],
+        "normal": [
+          -1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "optical_output": {
+        "point_mm": [
+          10,
+          0,
+          16
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "provenance": {
+      "geometry": "Original teaching envelope, no internal geometry or material model."
+    },
+    "assets": {
+      "source": {
+        "path": "geometry/part-0001/cell.stl",
+        "sha256": "9b5910c1b5091ecbbfc266d2ed8fa1d35b8b91ddbbde0486d41abce9d206e953"
+      },
+      "top_view": {
+        "path": "geometry/part-0001/top.svg",
+        "sha256": "84990a6da3898dab2b9a60d6a88fe3f69e8c200d4ade92c0b0efe7a80eb48859"
+      },
+      "mesh": {
+        "path": "geometry/part-0001/preview.vtp",
+        "sha256": "93e1cc87d81b6f9228d19feaf804edd21158768da962875fdf441464d968ceb3"
+      }
+    }
+  }
+]

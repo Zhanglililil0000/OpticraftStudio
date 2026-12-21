@@ -14,6 +14,8 @@ class SchematicEdit(QUndoCommand):
     def __init__(self, project, description, components, beams, selections, changed, *, aim=None, marks=None):
         super().__init__(description)
         self.project = project
+        self.before_guides = project.guides.copy()
+        self.after_guides = {k: g for k, g in project.guides.items() if all(a in components for a in g.anchors)}
         self.before_marks = project.marks.copy()
         self.after_marks = self.before_marks if marks is None else marks.copy()
         self.before = (project.components.copy(), project.beams.copy(), selections[0])
@@ -45,6 +47,7 @@ class SchematicEdit(QUndoCommand):
         restored = components.keys() - project.components.keys()
         for key in project.components.keys() - components.keys():
             self.removed_placements[key] = project.placements.pop(key, None)
+        project.guides = (self.after_guides if redo else self.before_guides).copy()
         project.marks = (self.after_marks if redo else self.before_marks).copy()
         project.components = components.copy()
         project.beams = beams.copy()

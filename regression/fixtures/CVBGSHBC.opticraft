@@ -933,7 +933,7 @@
     "4a905d14f7d3440e9c565af5b63582b9": {
       "model": {
         "part_id": "thorlabs.xr25p-m-left",
-        "pack_id": "opticraftstudio.thorlabs-models"
+        "pack_id": "opticraftstudio.defaults"
       }
     },
     "f8c20b10c58040868211f1f2e47eb0bf": {
@@ -1019,7 +1019,7 @@
     "3c0937838b8c401bbebf1410b6fa0bdb": {
       "model": {
         "part_id": "thorlabs.xr25p-m-left",
-        "pack_id": "opticraftstudio.thorlabs-models"
+        "pack_id": "opticraftstudio.defaults"
       }
     },
     "9a2b8a21a569471a8961e26f9b0a4e09": {
@@ -1055,7 +1055,7 @@
     "14a69ebca7bb43aca58d404d8319d266": {
       "model": {
         "part_id": "thorlabs.xr25p-m-left",
-        "pack_id": "opticraftstudio.thorlabs-models"
+        "pack_id": "opticraftstudio.defaults"
       }
     },
     "281a9a4fa2d84df4b88a38b9f173e718": {
@@ -1444,8 +1444,8 @@
       "part_id": "opticraftstudio.defaults.ocs-mm1-e-r"
     },
     {
-      "pack_id": "opticraftstudio.thorlabs-models",
-      "publisher": "ThorlabsModels",
+      "pack_id": "opticraftstudio.defaults",
+      "publisher": "OpticraftStudio Defaults",
       "part_id": "thorlabs.xr25p-m-left"
     },
     {

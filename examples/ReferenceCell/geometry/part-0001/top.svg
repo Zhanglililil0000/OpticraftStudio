@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="204" viewBox="-11.000 -7.000 22.000 14.000">
+  <title>Reference Cell 20 mm · Top View</title>
+  <polygon points="-10.000 6.000 10.000 6.000 10.000 -6.000 -10.000 -6.000" fill="none" stroke="#516f8c" stroke-width="0.132"/>
+  <path d="M -10.000 -6.000 L -10.000 6.000 M -10.000 -6.000 L 10.000 -6.000 M -10.000 6.000 L 10.000 6.000 M 10.000 -6.000 L 10.000 6.000" fill="none" stroke="#607f9c" stroke-width="0.086" stroke-linecap="round"/>
+</svg>

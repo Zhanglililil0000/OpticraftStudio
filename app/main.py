@@ -14,8 +14,9 @@ from uuid import uuid4
 from PySide6.QtCore import QLocale, QSignalBlocker, QSize, Qt, QStandardPaths, QTimer
 from PySide6.QtGui import QActionGroup, QKeySequence, QShortcut, QSurfaceFormat, QUndoStack
 from PySide6.QtWidgets import (QApplication, QFileDialog, QHBoxLayout, QLabel, QMainWindow, QMessageBox,
-                               QProgressDialog, QPushButton, QStyle, QTabWidget, QToolBar, QToolButton, QWidget)
+                               QPushButton, QStyle, QTabWidget, QToolBar, QToolButton, QWidget)
 
+from startup import StartupScreen
 from reflectors import RETROREFLECTORS
 from schematic_marks import MarkItem
 from appearance import (SYMBOL_PACKS, ThemeSwitcher, apply_appearance, current_symbol_pack, cycle_appearance,
@@ -157,6 +158,8 @@ class MainWindow(QMainWindow):
         self.sim_action.setCheckable(True)
         self.sim_action.toggled.connect(self.show_simulation)
         self.profile_action = layout_menu.addAction(ui_text("Beam Profile…"), self.show_profile)
+        self.guides_action = layout_menu.addAction(ui_text("Guides…"), self.show_layout_guides)
+        self.guides_action.setToolTip(ui_text("Guides · Align components at an angle or along a line through two components"))
         dimensions_action = layout_menu.addAction(ui_text("Dimensions…"), self.show_layout_dimensions)
         preview_action = layout_menu.addAction(ui_text("3D Preview…"), self.show_layout_preview)
         display = layout_menu.addMenu(ui_text("Display"))
@@ -169,6 +172,9 @@ class MainWindow(QMainWindow):
         show_dimensions.setCheckable(True)
         show_dimensions.setChecked(True)
         display.addAction(dimensions_action)
+        show_guides = display.addAction(ui_text("Show Guides"))
+        show_guides.setCheckable(True)
+        show_guides.setChecked(True)
         self.layout_snap_menu = layout_menu.addMenu(ui_text("Snap"))
 
         settings_menu = self.menuBar().addMenu(ui_text("&Settings"))
@@ -214,6 +220,8 @@ class MainWindow(QMainWindow):
         self.sync_simulation()
         self.create_layout_snap_menu()
         lengths_action.toggled.connect(self.layout_workspace.view.set_show_lengths)
+        show_guides.toggled.connect(self.layout_workspace.view.set_show_guides)
+        self.layout_workspace.view.guidesVisibilityChanged.connect(show_guides.setChecked)
         show_dimensions.toggled.connect(self.layout_workspace.view.set_show_dimensions)
         self.tabs = QTabWidget()
         self.tabs.setIconSize(QSize(15, 15))
@@ -230,7 +238,8 @@ class MainWindow(QMainWindow):
         self._theme_shortcut.activated.connect(lambda: cycle_appearance(persist=True))
         snap_action = self.layout_snap_menu.menuAction()
         layout_tools = ((self.arrange_action, "Sync from Schematic"), (self.table_action, "Table Settings"),
-                        (preview_action, "3D Preview"), (snap_action, "Snap"), (check_action, "Table Check"),
+                        (preview_action, "3D Preview"), (snap_action, "Snap"), (self.guides_action, "Guides"),
+                        (check_action, "Table Check"),
                         (display.menuAction(), "Display"), (paths_action, "Beam Paths"), (self.sim_action, "Beam Simulation"))
         self.create_toolbar((new_action, open_action, save_action), parts_action, layout_tools,
                             (display.menuAction(), snap_action))
@@ -390,6 +399,7 @@ class MainWindow(QMainWindow):
             "Table Settings": "table",
             "3D Preview": "cube3d",
             "Snap": "snap",
+            "Guides": "guides",
             "Table Check": "check",
             "Display": "display",
             "Beam Paths": "paths",
@@ -589,6 +599,10 @@ class MainWindow(QMainWindow):
     def show_table_settings(self):
         self.tabs.setCurrentWidget(self.layout_workspace)
         self.layout_workspace.show_table_settings()
+
+    def show_layout_guides(self):
+        self.tabs.setCurrentWidget(self.layout_workspace)
+        self.layout_workspace.show_guides()
 
     def show_layout_dimensions(self):
         self.tabs.setCurrentWidget(self.layout_workspace)
@@ -1541,42 +1555,30 @@ def main():
     QLocale.setDefault(QLocale(QLocale.Language.English, QLocale.Country.UnitedStates))
     configure_language(app)
     apply_appearance(app)
-    startup = QProgressDialog(ui_text("Opening the component library…"), "", 0, 4)
-    startup.setWindowTitle(ui_text("Starting OpticraftStudio"))
-    startup.setCancelButton(None)
-    startup.setMinimumDuration(0)
-    startup.setAutoClose(False)
-    startup.setValue(0)
-    startup.show()
-    app.processEvents()
+    startup = StartupScreen()
+    startup.advance(0, "Opening the component library…")
     data_dir = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)
     catalog = Catalog(options.db or Path(data_dir) / "catalog.sqlite3")
-    startup.setLabelText(ui_text("Checking the built-in DLC…"))
-    startup.setValue(1)
-    app.processEvents()
+    startup.advance(1, "Checking the built-in DLC…")
     asset_error = ""
     if not options.empty:
         try:
             install_builtin_file(catalog)
         except INSTALL_ERRORS as error:
             asset_error = str(error)
-    startup.setLabelText(ui_text("Loading board drawings…"))
-    startup.setValue(2)
-    app.processEvents()
+    startup.advance(2, "Loading board drawings…")
     try:
         from board_plan import preload_plan_drawings
     except ImportError:
         pass
     else:
         preload_plan_drawings()
-    startup.setLabelText(ui_text("Preparing the workspace…"))
-    startup.setValue(3)
-    app.processEvents()
+    startup.advance(3, "Preparing the workspace…")
     window = MainWindow(catalog)
     add_language_menu(window, app)
     window.show()
-    startup.setValue(4)
-    startup.close()
+    startup.advance(4, "Ready")
+    startup.finish(window)
     if options.project is not None and options.project.is_file():
         try:
             loaded = Project.load(options.project)

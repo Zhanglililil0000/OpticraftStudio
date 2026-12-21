@@ -23,6 +23,7 @@ from project import LAYOUT_AIM_SYMBOLS, OPTICAL_REFERENCE, Placement, can_mount_
 from schematic_symbols import component_symbol
 from table_check import TableCheckDialog, TableIssue, table_issues
 from table_dimensions_ui import TableDimensionsPanel
+from table_guides_ui import GuidesPanel
 
 
 def number_field(minimum, maximum, step):
@@ -142,6 +143,8 @@ class LayoutWorkspace(QWidget):
         self.dimensions_panel.removeRequested.connect(self.remove_dimension)
         self.dimensions_panel.done.connect(self.show_selection_panel)
         self.inspector.addWidget(self.dimensions_panel)
+        self.guides_panel = GuidesPanel(self)
+        self.inspector.addWidget(self.guides_panel)
         self.layout_split.addWidget(self.inspector)
         self.layout_split.setStretchFactor(0, 1)
         self._compact_layout = False
@@ -180,7 +183,7 @@ class LayoutWorkspace(QWidget):
         self.view.render_project(self.project, keys)
         self.update_inspector()
         self.refresh_table_check()
-        self.refresh_dimensions_panel()
+        self.refresh_inspector_panel()
 
     def current_id(self):
         keys = self.view.selected_ids
@@ -398,7 +401,8 @@ class LayoutWorkspace(QWidget):
     def finish_focused_edit(self):
         focus = QApplication.focusWidget()
         if focus is not None:
-            for field in (self.x, self.y, self.yaw, self.stage_position):
+            for field in (self.x, self.y, self.yaw, self.stage_position,
+                          self.guides_panel.angle, self.guides_panel.x, self.guides_panel.y):
                 if focus is field or field.isAncestorOf(focus):
                     field.interpretText()
                     break
@@ -480,7 +484,7 @@ class LayoutWorkspace(QWidget):
             self.view.set_selection(selection)
             self.update_inspector()
             self.refresh_table_check()
-            self.refresh_dimensions_panel()
+            self.refresh_inspector_panel()
         if fit:
             self.view.fit_board()
         self.changed.emit()
@@ -527,15 +531,26 @@ class LayoutWorkspace(QWidget):
         yaw = (pose.yaw_deg + delta + 180) % 360 - 180
         self.commit_placements({component_id: replace(pose, yaw_deg=yaw)}, "Rotate Component")
 
+    def show_guides(self):
+        self.dimensions_panel.cancel_capture()
+        self.inspector.setCurrentWidget(self.guides_panel)
+        self.guides_panel.refresh()
+
     def show_dimensions(self):
+        self.view.active_guide = None
+        self.view.sync_guides()
         self.inspector.setCurrentWidget(self.dimensions_panel)
-        self.refresh_dimensions_panel()
+        self.refresh_inspector_panel()
 
     def show_selection_panel(self):
         self.dimensions_panel.cancel_capture()
+        self.view.active_guide = None
+        self.view.sync_guides()
         self.inspector.setCurrentIndex(0)
 
-    def refresh_dimensions_panel(self):
+    def refresh_inspector_panel(self):
+        if self.inspector.currentWidget() is self.guides_panel:
+            self.guides_panel.refresh()
         if self.inspector.currentWidget() is self.dimensions_panel:
             self.dimensions_panel.refresh()
 
@@ -552,7 +567,7 @@ class LayoutWorkspace(QWidget):
 
     def refresh_dimension_edit(self, *_args, **_kwargs):
         self.view.sync_dimensions()
-        self.refresh_dimensions_panel()
+        self.refresh_inspector_panel()
 
     def show_table_check(self):
         self.view.cancel_drag()

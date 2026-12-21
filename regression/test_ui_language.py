@@ -9,11 +9,13 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QEvent, QSettings
 from PySide6.QtWidgets import QApplication, QLineEdit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+import appearance
 import ui_language as ui
+from dlc_support import install_builtin_file
 from main import MainWindow
 from catalog import Catalog
 from project import Project, Component
@@ -30,7 +32,49 @@ class LanguageTests(unittest.TestCase):
                 errors = []
                 with patch.object(sys, "excepthook", lambda *args: errors.append(args)):
                     self.exercise_window(app, root)
+                app.removeEventFilter(app.languages)
                 self.assertEqual(errors, [])
+
+    def test_theme_and_symbol_pack_after_chinese_window_is_shown(self):
+        app = QApplication.instance() or QApplication([])
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            prefs = QSettings(str(root / "prefs.ini"), QSettings.IniFormat)
+            prefs.setValue("ui/language", "zh")
+            errors = []
+            with (patch.object(ui, "settings", return_value=prefs),
+                  patch.object(appearance, "_settings", return_value=prefs),
+                  patch.object(sys, "excepthook", lambda *args: errors.append(args))):
+                ui.configure_language(app)
+                appearance.apply_appearance(app, "aurora_light")
+                catalog = Catalog(root / "catalog.sqlite3")
+                install_builtin_file(catalog)
+                window = MainWindow(catalog)
+                try:
+                    window.show()
+                    app.processEvents()
+                    browser = window.schematic.browser
+                    browser.query.setText("透镜")
+                    selected = browser.tree.currentItem()
+                    self.assertIsNotNone(selected)
+                    for theme, pack in (("darkroom", "classic"), ("titanium", "westlake"),
+                                        ("aurora_light", "classic")):
+                        window.theme_switcher.buttons[theme][0].click()
+                        window.symbol_pack_actions[pack].trigger()
+                        app.processEvents()
+                        self.assertEqual(errors, [])
+                        self.assertIs(browser.tree.currentItem(), selected)
+                        self.assertEqual(browser.query.text(), "透镜")
+                        self.assertFalse(browser._search_action.icon().isNull())
+                    browser.query.clear()
+                    self.assertGreater(browser.tree.topLevelItemCount(), 1)
+                finally:
+                    window.close()
+                    window.deleteLater()
+                    app.sendPostedEvents(window, QEvent.Type.DeferredDelete)
+                    app.languages.apply("en")
+                    app.removeEventFilter(app.languages)
+                    appearance.set_symbol_pack(appearance.DEFAULT_SYMBOL_PACK, persist=False)
 
     def switch(self, app, window, code):
         menu = window.menuBar().actions()[-1].menu()
@@ -49,6 +93,11 @@ class LanguageTests(unittest.TestCase):
                                               100, 120, symbol="fiber", label="Mirror")
         window.set_project(project)
         window.show()
+        window.tabs.setCurrentWidget(window.layout_workspace)
+        guide_button = window.workspace_toolbar.widgetForAction(window.guides_action)
+        self.assertFalse(guide_button.icon().isNull())
+        guide_button.click()
+        self.assertIs(window.layout_workspace.inspector.currentWidget(), window.layout_workspace.guides_panel)
         snapshot = deepcopy(project.components)
         window.setWindowModified(True)
         item = window.items["x"]
@@ -58,6 +107,7 @@ class LanguageTests(unittest.TestCase):
             for code in ("zh", "en", "zh", "en"):
                 self.switch(app, window, code)
                 self.assertEqual(window.tabs.tabText(0), "光路草图" if code == "zh" else "Schematic")
+                self.assertIn("指定角度" if code == "zh" else "at an angle", guide_button.toolTip())
                 self.assertIs(window.items["x"], item)
                 self.assertEqual(project.components, snapshot)
                 self.assertTrue(window.isWindowModified())
@@ -73,6 +123,8 @@ class LanguageTests(unittest.TestCase):
         finally:
             window.setWindowModified(False)
             window.close()
+            window.deleteLater()
+            app.sendPostedEvents(window, QEvent.Type.DeferredDelete)
 
 
 if __name__ == "__main__":

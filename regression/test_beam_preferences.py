@@ -110,7 +110,7 @@ class BeamPreferencesTests(unittest.TestCase):
     def test_ui_lifecycle_and_data(self):
         w = MainWindow(Catalog(self.root / "catalog.sqlite3"))
         self.addCleanup(w.close)
-        p = Project.load(BUNDLE.parents[1] / "Test" / "NOPA_P10.opticraft")
+        p = Project.load(BUNDLE.parents[1] / "regression" / "fixtures" / "NOPA_P10.opticraft")
         w.set_project(p)
         prefs = w.preferences
         w.tabs.setCurrentWidget(w.layout_workspace)

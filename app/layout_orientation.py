@@ -75,7 +75,8 @@ def mirror_placement(project, geometries, key, pose, *, placements=None):
     upstream = [neighboring_point(geometries, placements, beam.source, beam.exit_port) for beam in incoming]
     if not np.allclose(upstream, upstream[0], rtol=0, atol=0.01):
         raise ValueError("Choose a single incident optical position before aiming the mirror.")
-    downstream = {target: neighboring_point(geometries, placements, target, "input") for target in targets}
+    downstream = {beam.target: neighboring_point(geometries, placements, beam.target, project.beam_input_port(beam))
+                  for beam in outgoing}
     target = next(iter(targets)) if len(targets) == 1 else None
     if target is None:
         schematic = {part_id: np.asarray((project.components[part_id].x, project.components[part_id].y))
@@ -175,8 +176,8 @@ def align_placement(project, geometries, key, pose, *, placements=None):
         raise ValueError("The component needs a calibrated optical point and direction.")
     splitter = component_symbol(part) in LAYOUT_SPLITTER_SYMBOLS
     incoming = [("input", beam.source, beam.exit_port) for beam in project.beams.values()
-                if beam.target == key and beam.source in placements]
-    outgoing = [("output" if beam.exit_port == "auto" else beam.exit_port, beam.target, "input")
+                if beam.target == key and beam.source in placements and project.beam_input_port(beam) == "input"]
+    outgoing = [("output" if beam.exit_port == "auto" else beam.exit_port, beam.target, project.beam_input_port(beam))
                 for beam in project.beams.values() if beam.source == key and beam.target in placements]
     center = np.asarray(geometry.optical_point[:2] if pose.reference == OPTICAL_REFERENCE else (0, 0))
     anchor = np.array((pose.x_mm, pose.y_mm))

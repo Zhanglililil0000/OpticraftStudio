@@ -66,7 +66,8 @@ def compare_paths(project, catalog):
     points, anchors = path_contacts(project, catalog)
     connections = {}
     for beam in project.beams.values():
-        connections.setdefault((beam.source, beam.target), set()).add(beam.exit_port)
+        connections.setdefault((beam.source, beam.target), set()).add(
+            (beam.exit_port, project.beam_input_port(beam)))
     results = {}
     for path in project.beam_paths.values():
         segments = []
@@ -74,8 +75,8 @@ def compare_paths(project, catalog):
             length = None
             if start in points and end in points:
                 ports = connections.get((start, end), ())
-                port = next(iter(ports)) if len(ports) == 1 else "auto"
-                length = 0.0 if start == end else dist(points[start][port], points[end]["input"])
+                port, entry = next(iter(ports)) if len(ports) == 1 else ("auto", "input")
+                length = 0.0 if start == end else dist(points[start][port], points[end][entry])
             segments.append(Segment(length, start == end or (start, end) in connections))
         results[path.id] = PathLength(tuple(segments), len(anchors.intersection(path.component_ids)))
     return results

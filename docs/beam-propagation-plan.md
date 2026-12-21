@@ -10,7 +10,7 @@
 2. 在 Layout 选中已摆放的聚焦元件，使用 **Beam path distance (mm)**，以选中元件为主语，选择 After 加上游参考元件或 Before 加下游参考元件，输入毫米数，点 **Set distance**。此功能无须安装 DLC。距离按台面投影沿连线累加，包含回射器两端口之间的距离，不乘折射率。移动方向取靠近所选参考点一侧的相邻光段，只有选中元件移动。遇到双向往返节点，参考列表在该节点截止。多条路径能到达同一参考点时，每个方向列出最少连接数的一条。
 3. 共用透镜在两条光线上分别列出参考距离。选择 X1 时由 via 区分入射臂。移动沿透镜法线，选定光线与透镜面的交点决定距离。两束中心线都必须穿过有效口径。
 4. Enable 后选中单入射聚焦元件，点击 **Collimate**。无须打开包络。按入射轴正向或反向移动，使选定主轴的出射波前曲率为零。以 q = x + i zR 表示入射束，解 x² − f x + zR² = 0，取绝对值较大的根以得到较大的输出束腰。若 |f| < 2 zR 则无精确解。准直高斯束仍会衍射。T 是台面内方向，S 是垂直台面方向，柱透镜只使用有效轴。曲面镜按新位置重新估计折转角，设计角不符或未收敛时停止。多入射、共用透镜无唯一入射轴，不做自动准直。台上载荷请先调整位移台或解除绑定。
-5. 在 [CVBGSHBC.opticraft](../Test/CVBGSHBC.opticraft) 中检查 L2。当前 X1 至 L2 为 175 mm，试算后为 231.8142 mm，L2 沿 −X 移动 56.8142 mm。此时与 FL1 的俯视轮廓重叠，[选择面板](focus-p7.png) 会提示。使用 Ctrl+Z 撤销。碰撞提示不改变计算目标，实际摆放请结合 Table Check 复核。
+5. 在 [CVBGSHBC.opticraft](../regression/fixtures/CVBGSHBC.opticraft) 中检查 L2。当前 X1 至 L2 为 175 mm，试算后为 231.8142 mm，L2 沿 −X 移动 56.8142 mm。此时与 FL1 的俯视轮廓重叠，[选择面板](focus-p7.png) 会提示。使用 Ctrl+Z 撤销。碰撞提示不改变计算目标，实际摆放请结合 Table Check 复核。
 
 ### 0.8.1 位移台回射器复核
 
@@ -18,7 +18,7 @@
 
 ### P6 共用透镜与交叉 SHG 验收
 
-1. 重启更新过的主程序，更新并启用 0.8.0 功能包。用默认模型打开 [CrossedSHG_P6.opticraft](../Test/CrossedSHG_P6.opticraft)，Layout 选择 5× 后对照 [预览](crossed-p6.png)。
+1. 重启更新过的主程序，更新并启用 0.8.0 功能包。用默认模型打开 [CrossedSHG_P6.opticraft](../regression/fixtures/CrossedSHG_P6.opticraft)，Layout 选择 5× 后对照 [预览](crossed-p6.png)。
 2. 保留 M6 → X1 和 M9 → X1 两条有向连线。两条均为 1037 nm，或留空继承光源。L1 在 Layout 中横跨两束光，无需额外连线。Properties → Lens path 选 Shared focus，填写正焦距和有效通光直径。示例采用两英寸模型、250 mm 焦距和 48 mm 有效通光直径。程序按实际光轴与透镜面交点分段，沿原绘制方向传播，分别更新两束光的 q 参数。移动 L1 或修改 f 后观察两路变化。未开启此模式的透镜仍按显式连接计算。
 3. X1 选择 Crossed SHG。填写厚度、生成深度、基频和倍频折射率。A/B 按上游元件标签排序，同名再按连线 ID 排序，n B 留空沿用 n A。X1 出射段填 518.5 nm 或留空。示例的 10 mm 厚、5 mm 深、1.60 和 1.65 仅作演示。单输入仍用 SHG，两种波长用 SFG。
 4. Beam Probe 可选择两条支路各自的透镜前后段。输入直径相等时，生成面输出直径约 116.8 µm。修改 IN2 直径后应按两束在生成面的直径重新计算。每个主轴满足 1/D_out² = 1/D_A² + 1/D_B²。生成相位按两束场相位之和估算。
@@ -26,7 +26,7 @@
 
 ### P5 往返光路验收
 
-1. 重启主程序，在 Settings → Manage DLCs 更新并启用 Beam Propagation 0.7.0。装载默认模型和 WHFGroup 后打开 [ReturnPaths_P5.opticraft](../Test/ReturnPaths_P5.opticraft)，打开 Layout → Beam Simulation，选择 5× 对照 [预览](return-p5.png)。
+1. 重启主程序，在 Settings → Manage DLCs 更新并启用 Beam Propagation 0.7.0。装载默认模型和 WHFGroup 后打开 [ReturnPaths_P5.opticraft](../regression/fixtures/ReturnPaths_P5.opticraft)，打开 Layout → Beam Simulation，选择 5× 对照 [预览](return-p5.png)。
 2. PBS3 同时分出两臂。Beam Profile 应有两条完整路线。PBS1、PBS2 分别先透射，经各自的 QWP 到达同一个 CVBG，再经原 QWP 返回并侧出。直通元件按 ±1° 内唯一的直行方向配对。双程透镜每次经过都计算焦距作用。
 3. 在 Maintenance → Beam Probe 选择 BD1 支路的 RR · internal return，内部段应长 25.4 mm，段末累计 900.4 mm。沿入射方向将 RR 移远 10 mm，BD1 处累计距离增加 20 mm。偏转回程超过 1° 时提示对准错误，BD2 仍可计算。
 4. 画法要求去程和回程各有独立的有向连线。双输入双输出分束器只在有唯一双向邻居时识别往返臂，去程直通，回程侧出。Source Exit 可用 Auto，也可分别指定 Transmitted 和 Reflected。重复使用同一有向边会停止，不支持谐振腔循环。
@@ -34,7 +34,7 @@
 
 ### P4 双轴与三维包络验收
 
-1. 重启主程序，使用 Settings → Manage DLCs → Install / Update Feature 安装 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc) 并 Enable。打开 [CurvedMirrors_P4.opticraft](../Test/CurvedMirrors_P4.opticraft)。在 Preferences 选择 10×，打开 Layout → Beam Simulation。
+1. 重启主程序，使用 Settings → Manage DLCs → Install / Update Feature 安装 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc) 并 Enable。打开 [CurvedMirrors_P4.opticraft](../regression/fixtures/CurvedMirrors_P4.opticraft)。在 Preferences 选择 10×，打开 Layout → Beam Simulation。
 2. 三路均用 800 nm、2 mm 束腰直径、125 mm 镜前距离。M1 是 |R| = 200 mm 的凹面镜，M2 按设计偏轴角 90°、反射焦距 100 mm 的理想离轴抛物面镜处理，M3 是 |R| = 300 mm 的凸面镜。默认 M2 无可供自动对准的反射面标定，使用手动摆位和绘制的折转角。示例数值是模拟输入，不代表具体商品的实测参数。
 3. Layout 显示台面内的 T 轴宽度。Beam Profile 实线为 T，虚线为垂直台面的 S。IN1 在镜后 70.728 mm、141.400 mm 依次达到两轴束腰。曲线横坐标从输入面算起，分别约 195.728 mm 和 266.400 mm。IN2 在镜后约 100.016 mm 达到共同束腰。IN3 两轴发散。
 4. Maintenance → Beam Probe 切换 T waist、S waist。前者 T × S 直径约 36.01 × 1002.05 µm，后者约 1999.42 × 72.02 µm。打开 3D Preview 查看椭圆包络和两个绿色截面环，切换模拟开关及倍率。导出图显示倍率，数值始终使用物理尺寸。
@@ -45,7 +45,7 @@
 
 ### P3 介质与波长转换验收
 
-1. 重启主程序。用 Settings → Manage DLCs → Install / Update Feature 安装 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc) 并 Enable。打开 [Conversion_P3.opticraft](../Test/Conversion_P3.opticraft)，打开 Layout → Beam Simulation。
+1. 重启主程序。用 Settings → Manage DLCs → Install / Update Feature 安装 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc) 并 Enable。打开 [Conversion_P3.opticraft](../regression/fixtures/Conversion_P3.opticraft)，打开 Layout → Beam Simulation。
 2. 上路 X1 在 10 mm 晶体内 5 mm 处进行 800 → 400 nm 倍频。Maintenance → Beam Probe 中 Before 和 After 分别位于生成面两侧，预期直径均为 639.531 µm，曲率半径约 −51.33 mm。两者位于同一点，重复点击曲线标记可切换。沿光轴移动 L1，核对两侧读数同步变化。
 3. 下路 X2 的输入为 800 和 1200 nm，和频为 480 nm。在 Schematic → Properties → Optical Medium 切换参考束，回到 Layout → Beam Profile 比较。A 为较短波长，B 为较长波长。选择 Manual Ø and R 可直接指定生成面直径和有符号曲率半径，曲率半径留空或填零表示平面波前。
 4. Crystal / Sample、Nonlinear Crystal 和 Cuvette 支持 Linear、SHG、SFG、DFG、Custom。厚度以光学中心为中点，深度从入口起算，允许 0 至厚度。Linear 只需厚度和输入折射率。转换还需生成深度和输出折射率，双输入还需第二个折射率。可在出射连线留空波长以自动选择生成光，另画一条与父束波长相同的出射线可保留透射。若手动指定生成光的连线波长，允许误差 0.01 nm。
@@ -56,7 +56,7 @@
 ### 自动传播验收
 
 1. 重启程序，在 Settings → Manage DLCs → Install / Update Feature 中选择 [BeamPropagation.opticraft-dlc](../dlc/BeamPropagation.opticraft-dlc)，再点击 Enable。旧版安装包需要更新。
-2. 打开 [AutomaticBeams.opticraft](../Test/AutomaticBeams.opticraft)。该项目没有 Beam Path。在 Schematic → Properties 查看 [Beam Entry](auto-source.png) 的波长、1/e² 束腰直径和束腰位置，或查看 [Lens](auto-lens.png) 的有符号焦距与可选通光直径。正 z 表示束腰在输出面下游，留空按零处理。Light Source 使用相同的光束字段。
+2. 打开 [AutomaticBeams.opticraft](../regression/fixtures/AutomaticBeams.opticraft)。该项目没有 Beam Path。在 Schematic → Properties 查看 [Beam Entry](auto-source.png) 的波长、1/e² 束腰直径和束腰位置，或查看 [Lens](auto-lens.png) 的有符号焦距与可选通光直径。正 z 表示束腰在输出面下游，留空按零处理。Light Source 使用相同的光束字段。
 3. 打开 Layout → Beam Simulation。两支同时绘制，公共入射段只画一次。示例采用 800 nm、2 mm 输入和 50/150 mm 透镜，间距 200 mm。Layout → Beam Profile 可分别查看 DT 处约 6.00438 mm 和 DR 处约 2.00440 mm。试算焦距仅影响预览。正式参数由 Properties 编辑，支持撤销与重做。
 4. 清空 L1 焦距，检查透射臂在 L1 停止、反射臂继续。Beam Profile 列出问题。恢复参数后循环开关，检查开关不修改项目。Maintenance → Beam Probe 可选自动分支及观察点。重新打开项目后需再次打开开关。
 5. P1/P2 项目会读取旧参数，一致的值迁移到元件，冲突时在 Properties 确认。旧观察点按连线 ID 匹配。新版元件字段需要新版主程序，旧版程序可能无法打开，建议首次另存。

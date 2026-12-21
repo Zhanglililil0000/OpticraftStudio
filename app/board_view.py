@@ -426,6 +426,7 @@ class BoardView(QGraphicsView):
     unplaceRequested = Signal()
     selectionChanged = Signal()
     statusChanged = Signal(str)
+    guidesVisibilityChanged = Signal(bool)
     dimensionPointPicked = Signal(object)
     dimensionPickCancelled = Signal()
     probePicked = Signal(object)
@@ -444,6 +445,9 @@ class BoardView(QGraphicsView):
         self.snap_step_mm = None
         self.snap_reference = OPTICAL_REFERENCE
         self.show_lengths = False
+        self.show_guides = editable
+        self.guide_items = {}
+        self.active_guide = None
         self.show_dimensions = editable
         self.dimension_pick_kind = None
         self.drag = None
@@ -737,6 +741,7 @@ class BoardView(QGraphicsView):
         self.arrange_staging(staged)
         self.sync_beams()
         self.sync_dimensions()
+        self.sync_guides()
         self.update_clashes()
         self.update_optical_marker()
         if changed_project:
@@ -820,8 +825,61 @@ class BoardView(QGraphicsView):
         previews = previews or {}
         points = [self.optical_board_position(
             key, previews.get(key, self.project.placements.get(key)), port)
-            for key, port in ((beam.source, beam.exit_port), (beam.target, "input"))]
+            for key, port in ((beam.source, beam.exit_port), (beam.target, self.project.beam_input_port(beam)))]
         return QLineF(*points)
+
+    def guide_line(self, guide, previews=None):
+        def point(key):
+            pose = (previews or {}).get(key, self.project.placements.get(key))
+            if pose is None:
+                return None
+            optical = optical_placement(pose, self.optical_point(key))
+            return optical.x_mm, optical.y_mm
+        return guide.resolve(point)
+
+    def set_show_guides(self, enabled):
+        if self.show_guides != enabled:
+            self.show_guides = enabled
+            self.sync_guides()
+            self.guidesVisibilityChanged.emit(enabled)
+
+    def sync_guides(self, previews=None):
+        guides = self.project.guides if self.project and self.show_guides else {}
+        for key in self.guide_items.keys() - guides.keys():
+            self.scene().removeItem(self.guide_items.pop(key))
+        board = self.scene().board
+        for key, guide in guides.items():
+            if key not in self.guide_items:
+                self.guide_items[key] = item = QGraphicsLineItem()
+                item.setAcceptedMouseButtons(Qt.MouseButton.NoButton)
+                item.setZValue(-0.5)
+                self.scene().addItem(item)
+            item = self.guide_items[key]
+            line = self.guide_line(guide, previews)
+            ends = line.clipped(board.width(), board.height()) if line else None
+            item.setVisible(bool(ends))
+            if ends:
+                active = key == self.active_guide
+                pen = QPen(QColor("#e18229" if active else "#119da7"), 2 if active else 1.4, Qt.PenStyle.DashLine)
+                pen.setCosmetic(True)
+                item.setPen(pen)
+                item.setLine(QLineF(*(self.scene_position(*end) for end in ends)))
+
+    def nearest_guide(self, x, y, moving, limits):
+        best = None
+        radius = 8 / self.transform().m11()
+        left, right, bottom, top = limits
+        for guide in self.project.guides.values():
+            if not moving.isdisjoint(guide.anchors):
+                continue
+            line = self.guide_line(guide)
+            if line is None:
+                continue
+            px, py = line.project(x, y)
+            delta = dist((x, y), (px, py))
+            if delta <= radius and left <= px <= right and bottom <= py <= top:
+                best, radius = (px, py), delta
+        return best
 
     def sync_dimensions(self, previews=None):
         desired = self.project.dimensions if self.show_dimensions else {}
@@ -1161,7 +1219,7 @@ class BoardView(QGraphicsView):
             return None
         return float(xx - offset_x), float(yy - offset_y)
 
-    def shifted_placements(self, placements, key, point, snap):
+    def shifted_placements(self, placements, key, point, snap, *, guides=False):
         board = self.scene().board
         left, right, bottom, top = 0, board.width(), 0, board.height()
         original = placements.get(key, Placement(0, 0, 0, OPTICAL_REFERENCE))
@@ -1176,6 +1234,14 @@ class BoardView(QGraphicsView):
         if left > right or bottom > top:
             return placements
         x, y = point.x(), board.height() - point.y()
+        if guides and self.show_guides and self.project.guides:
+            moving = set(placements) | {key}
+            for stage in placements:
+                moving.update(self.project.stage_payloads.get(stage, ()))
+            guided = self.nearest_guide(x, y, moving, (left, right, bottom, top))
+            if guided is not None:
+                x, y = guided
+                snap = False
         if snap:
             snapped = self.snapped_xy(key, x, y, original.yaw_deg, (left, right), (bottom, top))
             if snapped is None:
@@ -1200,8 +1266,9 @@ class BoardView(QGraphicsView):
     def drag_position(self, mouse):
         return self.drag.pivot + self.mapToScene(mouse) - self.mapToScene(self.drag.press)
 
-    def snap_for_drag(self, modifiers):
-        return self.snap_to_grid and not modifiers & Qt.KeyboardModifier.AltModifier
+    def drag_placements(self, drag, point, modifiers):
+        snap = not bool(modifiers & Qt.KeyboardModifier.AltModifier)
+        return self.shifted_placements(drag.placements, drag.key, point, snap and self.snap_to_grid, guides=snap)
 
     def mouseMoveEvent(self, event):
         mouse = event.position().toPoint()
@@ -1229,7 +1296,7 @@ class BoardView(QGraphicsView):
             if drag.moved or (mouse - drag.press).manhattanLength() >= QApplication.startDragDistance():
                 drag.moved = True
                 point = self.drag_position(mouse)
-                poses = (self.shifted_placements(drag.placements, drag.key, point, self.snap_for_drag(event.modifiers()))
+                poses = (self.drag_placements(drag, point, event.modifiers())
                          if drag.placements or self.scene().board.contains(point) else {})
                 if poses:
                     self.preview_drag_poses(poses)
@@ -1265,6 +1332,7 @@ class BoardView(QGraphicsView):
                 self.beam_items[beam_id].move_ends(self.beam_line(beam, poses))
         self.envelope.refresh(poses)
         self.sync_dimensions(poses)
+        self.sync_guides(poses)
         self.update_clashes(poses)
         self.update_optical_marker()
         self.schedule_annotations()
@@ -1288,7 +1356,7 @@ class BoardView(QGraphicsView):
             point = self.drag_position(mouse)
             moved = drag.moved or (mouse - drag.press).manhattanLength() >= QApplication.startDragDistance()
             if moved and (drag.placements or self.scene().board.contains(point)):
-                poses = self.shifted_placements(drag.placements, drag.key, point, self.snap_for_drag(event.modifiers()))
+                poses = self.drag_placements(drag, point, event.modifiers())
                 self.cancel_drag()
                 if poses != drag.placements:
                     self.placementsRequested.emit(poses)

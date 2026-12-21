@@ -20,6 +20,12 @@ BUILTIN_PACK_PATH = (
 ) / "dlc" / "builtin" / "OpticraftStudio-Defaults.opticraft-dlc"
 
 
+def migrated_stage(ref):
+    return (ref is not None and ref.pack_id == "opticraftstudio.thorlabs-models"
+            and ref.part_id in {"thorlabs.xr25p-m-left", "thorlabs.xr25p-m-right"}
+            and ref.revision in (None, 1))
+
+
 def dlc_name(pack_id, name, publisher):
     return BUILTIN_PACK_NAME if pack_id == BUILTIN_PACK_ID else name or publisher
 

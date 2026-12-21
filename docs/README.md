@@ -2,6 +2,8 @@
 
 | 需要确定的问题 | 文档 |
 | --- | --- |
+| 无需修改主程序可以扩展什么，如何从示例开始 | [DLC 入门与能力边界](dlc-quickstart.md) |
+| 如何生成主程序和 DLC Editor 安装包 | [桌面打包](../packaging/README.md) |
 | 基础版清理、归档与发布边界 | [文件清理清单](baseline-cleanup.md) |
 | 笼式、光纤、立体光路与光束模拟 | [后续开发计划](roadmap.md) |
 | 可选光束模拟、Maintenance 观察点及 Settings 设置面板 | [Beam Propagation 开发方案](beam-propagation-plan.md) |

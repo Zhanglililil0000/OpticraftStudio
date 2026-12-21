@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "app"))
 from cad_assets import Alignment, decode_mesh
 from component_geometry import Piece
 from component_pack import load_pack
+from dlc_support import BUILTIN_PACK_ID, BUILTIN_PACK_PATH
 from project import Component, Placement, Project
 from scene3d import actor_matrix
 from stage_motion import STAGE_GROUP, StageTravel, stage_body
@@ -22,8 +23,9 @@ from stage_motion import STAGE_GROUP, StageTravel, stage_body
 
 class StageMotionTests(unittest.TestCase):
     def test_released_variants_have_mirrored_fixed_bodies(self):
-        pack = load_pack(ROOT / "dlc" / "ThorlabsModels.opticraft-dlc")
-        parts = {part.metadata["part_id"]: part for part in pack.parts}
+        pack = load_pack(BUILTIN_PACK_PATH)
+        parts = {part.metadata["part_id"]: part for part in pack.parts
+                 if part.metadata["type_id"] == "optomechanics.translation_stage"}
         expected = {"thorlabs.xr25p-m-left", "thorlabs.xr25p-m-right"}
         self.assertEqual(set(parts), expected)
         for side, sign in (("left", -1), ("right", 1)):
@@ -38,6 +40,23 @@ class StageMotionTests(unittest.TestCase):
             self.assertAlmostEqual(fixed_points[:, 2].min(), 0, places=5)
             self.assertAlmostEqual(carriage_points[:, 2].max(), 23, places=4)
             self.assertGreater(sign * (fixed_points[:, 1].max() + fixed_points[:, 1].min()), 0)
+
+    def test_old_stage_bindings_resolve_to_builtin(self):
+        data = json.loads((ROOT / "regression" / "fixtures" / "AI_NOPA.opticraft").read_text(encoding="utf8"))
+        for side in ("left", "right"):
+            part_id = "thorlabs.xr25p-m-" + side
+            for revision in (None, 1):
+                legacy = dict(part_id=part_id, pack_id="opticraftstudio.thorlabs-models")
+                if revision:
+                    legacy["revision"] = revision
+                key = next(k for k, ref in data["model_references"].items()
+                           if ref["model"]["part_id"].startswith("thorlabs.xr25p-m-"))
+                data["model_references"][key]["model"] = legacy
+                data["dlc_requirements"] = [dict(legacy, publisher="ThorlabsModels")]
+                project = Project.from_data(data)
+                ref = project.components[key].model_revision
+                self.assertEqual((ref.pack_id, ref.part_id, ref.revision), (BUILTIN_PACK_ID, part_id, revision))
+                self.assertEqual(next(iter(project.dlc_requirements.values())).pack_id, BUILTIN_PACK_ID)
 
     def test_stages_require_a_fixed_and_moving_group(self):
         mesh = pv.Cube().triangulate()

@@ -1,0 +1,29 @@
+{
+  "format": "opticraft.component-pack",
+  "schema_version": 1,
+  "pack_id": "example.lab-cell",
+  "version": "1.0.0",
+  "publisher": "Example Lab",
+  "app_api": {
+    "min": 1,
+    "max_exclusive": 2
+  },
+  "units": {
+    "length": "mm",
+    "angle": "deg",
+    "wavelength": "nm"
+  },
+  "name": "Teaching Lab",
+  "categories": {
+    "teaching": {
+      "name": "Teaching Cells",
+      "group": "Samples and General"
+    }
+  },
+  "component_types": {
+    "example.reference-cell": {
+      "name": "Reference Cell",
+      "base_type": "samples.cuvette"
+    }
+  }
+}

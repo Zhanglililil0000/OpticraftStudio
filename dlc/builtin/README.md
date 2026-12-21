@@ -2,6 +2,8 @@
 
 程序启动时在此目录读取 `OpticraftStudio-Defaults.opticraft-dlc`。默认包的 `pack_id` 为 `opticraftstudio.defaults`。更新已有型号时保留其 `part_id`、品牌和料号。
 
+1.9.0 从原 ThorlabsModels 包迁入 XR25P/M 左右手平移台（均为修订 1），共 38 个型号。旧项目打开时自动映射到内置包，保留行程和负载。
+
 1.8.0 新增低矮固定平台 OCS-PLT-486-LP（修订 1，48.6 × 48.6 × 12 mm），保留原方形平台，移除 Right-Angle Prism Reflector 及其资产。共 36 个型号。
 
 1.1.0 包含 16 个模型。新增 1 英寸通用平凸透镜，补充固定与 XY 透镜架的装配规格，并校准分光立方体、光源、挡光板、探测头和 10 mm 晶体的通光口。 [模型标定记录](../../docs/layout-workflow.md#dlc-标定记录)

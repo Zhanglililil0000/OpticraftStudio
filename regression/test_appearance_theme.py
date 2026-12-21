@@ -3,12 +3,14 @@
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "app") not in sys.path:
     sys.path.insert(0, str(ROOT / "app"))
 
+from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication
 
 import appearance
@@ -20,6 +22,12 @@ class ThemeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        prefs = QSettings(str(Path(folder.name) / "appearance.ini"), QSettings.IniFormat)
+        self.enterContext(patch.object(appearance, "_settings", return_value=prefs))
 
     def tearDown(self):
         appearance.set_toolbar_labels(False, persist=False)

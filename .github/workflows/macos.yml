@@ -1,0 +1,22 @@
+name: Build macOS test image
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r app/requirements.txt "pyinstaller>=6.15,<7"
+          bash packaging/build_macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpticraftStudio-macOS-test
+          path: release/*.dmg*
+          if-no-files-found: error

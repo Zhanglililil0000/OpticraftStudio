@@ -5,7 +5,7 @@ from PySide6.QtGui import QUndoCommand
 
 class LayoutEdit(QUndoCommand):
     def __init__(self, project, description, placements, selection, changed, *, table=None,
-                 dimensions=None, auto_aim=None, stage_payloads=None, locks=None):
+                 dimensions=None, guides=None, auto_aim=None, stage_payloads=None, locks=None):
         super().__init__(description)
         self.project = project
         self.before = {key: project.placements.get(key) for key in placements}
@@ -13,6 +13,8 @@ class LayoutEdit(QUndoCommand):
         self.before_table = ((project.board_width_mm, project.board_height_mm, project.beam_height_mm,
                               project.hole_grid) if table is not None else None)
         self.after_table = table
+        self.before_guides = project.guides.copy() if guides is not None else None
+        self.after_guides = guides.copy() if guides is not None else None
         self.before_dimensions = project.dimensions.copy() if dimensions is not None else None
         self.after_dimensions = dimensions.copy() if dimensions is not None else None
         self.before_auto_aim = project.auto_aim_components.copy() if auto_aim is not None else None
@@ -26,13 +28,13 @@ class LayoutEdit(QUndoCommand):
 
     def undo(self):
         self.apply(self.before, self.before_table, self.before_dimensions, self.before_auto_aim,
-                   self.before_stage_payloads, self.before_locks)
+                   self.before_stage_payloads, self.before_locks, self.before_guides)
 
     def redo(self):
         self.apply(self.after, self.after_table, self.after_dimensions, self.after_auto_aim,
-                   self.after_stage_payloads, self.after_locks)
+                   self.after_stage_payloads, self.after_locks, self.after_guides)
 
-    def apply(self, poses, table, dimensions, auto_aim, stage_payloads, locks):
+    def apply(self, poses, table, dimensions, auto_aim, stage_payloads, locks, guides):
         project = self.project
         if locks is not None:
             project.position_locks = locks.copy()
@@ -42,6 +44,8 @@ class LayoutEdit(QUndoCommand):
         fit = table is not None and table[:2] != (project.board_width_mm, project.board_height_mm)
         if table is not None:
             project.board_width_mm, project.board_height_mm, project.beam_height_mm, project.hole_grid = table
+        if guides is not None:
+            project.guides = guides.copy()
         if dimensions is not None:
             project.dimensions = dimensions.copy()
         if auto_aim is not None:

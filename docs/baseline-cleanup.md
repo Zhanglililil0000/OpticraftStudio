@@ -19,7 +19,7 @@
 | `asset_archive/catalog-sources/` | 207 个跟踪文件，196.80 MiB。87 个文件与旧项目存在 SHA-256 完全相同的副本，共 180.59 MiB | 从发布包排除。先保留一份可恢复的完整素材档，再考虑从主分支移出。重复量已经包含在目录大小内 |
 | `asset_archive/retired-projects/` | 182.61 MiB，含旧迁移脚本与独立 Git 仓库 | 连同历史脚本单独归档。**当前不能直接删**，见下文 |
 | `dlc/defultDLCdevelop/` | 60 个文件，15.91 MiB。15 个 STEP、14 个 VTP、14 个 SVG、12 个 PNG 与内置包条目逐字节相同。另有 5 张未收录到包内的 WebP 参考图 | 先备份原始目录及来源记录，发布时整目录排除。若将来精简源码树，可先移出 40 个网格、俯视图和预览图。保留可编辑 STEP 或其可验证的归档 |
-| `dlc/ThorlabsModels.opticraft-dlc` | 31.96 MiB，平移台回归测试直接读取 | 可选下载，开发与完整测试保留 |
+| `dlc/builtin/OpticraftStudio-Defaults.opticraft-dlc` | 1.9.0 起包含两款 XR25P/M 平移台 | 随程序发布 |
 | `dlc/WHFGroup.opticraft-dlc` | 3.21 MiB，提供比色皿与 CVBG | 可选下载。分享使用这些型号的项目时同时提供 |
 | `OpticraftStudio-design-notes.md`、`DEVELOPMENT.md` | 早期产品讨论和历史验证，部分描述早于现有实现 | 保留为历史记录，当前架构和优先级以开发计划为准。历史记录不必随运行版分发 |
 | `app/layout_import.py` | 旧 optolayout v1 JSON 导入器，未找到当前 UI 或项目测试对它的直接调用 | 唯一建议单独评审的历史导入模块。先确认外部脚本依赖和旧数据迁移需求，再决定移入工具目录。不要与原生项目读取混淆 |

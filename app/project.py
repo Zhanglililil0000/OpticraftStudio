@@ -12,7 +12,7 @@ from uuid import uuid4
 from PySide6.QtCore import QIODevice, QSaveFile
 
 from dispersion import validate as validate_dispersion
-from dlc_support import DlcRequirement
+from dlc_support import BUILTIN_PACK_ID, BUILTIN_PACK_NAME, DlcRequirement, migrated_stage
 from hole_grid import HoleGrid
 from library_types import (MOUNTABLE_MIRRORS, MOUNT_TYPES_BY_SYMBOL, PART_TYPES, TYPES_BY_SYMBOL, DlcComponentType, ModelRevision,
                            has_model, model_key)
@@ -21,6 +21,7 @@ from optical_parameters import LEGACY_APERTURE_FIELD, legacy_parameter_text, val
 from purchase_part import PurchasePart
 from schematic_symbols import SYMBOLS, component_symbol
 from table_dimensions import TableDimension
+from table_guides import TableGuide
 
 
 SCHEMATIC_CARD_SIZE = (156, 58)
@@ -246,6 +247,8 @@ def restore_model_source(model, legacy_sources):
         pack_id = legacy_sources.get((identity(model.maker), identity(model.number), ref))
         if pack_id is not None:
             ref = replace(ref, pack_id=pack_id) if ref is not None else ModelRevision(None, pack_id=pack_id)
+    if migrated_stage(ref):
+        ref = replace(ref, pack_id=BUILTIN_PACK_ID)
     return ref
 
 
@@ -361,6 +364,7 @@ class Project:
         self.auto_aim_components = set()
         self.position_locks = set()
         self.dimensions = {}
+        self.guides = {}
         self.measurements = []
         self.maintenance_notes = []
         self.board_width_mm = 1200
@@ -386,6 +390,15 @@ class Project:
         self.components[part.id] = part
         return part
 
+    def beam_input_port(self, beam):
+        """A retraced splitter arm re-enters through its original exit face."""
+        if component_symbol(self.components[beam.target]) in LAYOUT_SPLITTER_SYMBOLS:
+            exits = {other.exit_port for other in self.beams.values()
+                     if other.source == beam.target and other.target == beam.source}
+            if len(exits) == 1:
+                return exits.pop()
+        return "input"
+
     def store_beam(self, beam):
         validate_beam(beam, self.components, self.beams)
         self.beams[beam.id] = beam
@@ -410,6 +423,7 @@ class Project:
         for beam_id, beam in tuple(self.beams.items()):
             if beam_id in beam_ids or beam.source in component_ids or beam.target in component_ids:
                 del self.beams[beam_id]
+        self.guides = {k: g for k, g in self.guides.items() if set(component_ids).isdisjoint(g.anchors)}
         for component_id in component_ids:
             del self.components[component_id]
             self.placements.pop(component_id, None)
@@ -589,6 +603,9 @@ class Project:
         legacy_sources = {}
         for item in dependencies:
             dependency = DlcRequirement.from_data(item)
+            if migrated_stage(dependency):
+                dependency = replace(dependency, pack_id=BUILTIN_PACK_ID, publisher=BUILTIN_PACK_NAME,
+                                     version="1.9.0" if dependency.revision else None)
             project.dlc_requirements[dependency.model_key] = dependency
             if dependency.revision is not None or dependency.part_id is None:
                 reference = ModelRevision(dependency.part_id, dependency.revision) if dependency.part_id else None
@@ -746,6 +763,14 @@ class Project:
                 ):
                     raise ValueError("The project contains invalid automatic alignment settings.")
                 project.auto_aim_components.update(auto_aim)
+            guides = layout.get("guides", [])
+            if not isinstance(guides, list):
+                raise ValueError("Invalid table guides list.")
+            for entry in guides:
+                guide = TableGuide.from_data(entry, project.components)
+                if guide.id in project.guides:
+                    raise ValueError("Duplicate table guide ID.")
+                project.guides[guide.id] = guide
             dimensions = layout.get("dimensions", [])
             if not isinstance(dimensions, list):
                 raise ValueError("The project contains an invalid table dimensions list.")
@@ -840,6 +865,8 @@ class Project:
             },
             "measurements": [asdict(entry) for entry in self.measurements],
         }
+        if self.guides:
+            data["layout"]["guides"] = [asdict(guide) for guide in self.guides.values()]
         if self.dimensions:
             data["layout"]["dimensions"] = [asdict(dimension) for dimension in self.dimensions.values()]
         stage_positions = {key: pose.stage_position_mm for key, pose in self.placements.items()

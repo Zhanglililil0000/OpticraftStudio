@@ -187,6 +187,7 @@ class TableScene:
         self.active_posts = set()
         self.post_mesh = None
         self.height_issues = {}
+        self.project = project
         self.beams = {}
         self.internal_returns = {}
         self.envelope_actors = []
@@ -403,7 +404,8 @@ class TableScene:
     def update_beam(self, key):
         visual = self.beams[key]
         beam = visual.beam
-        points = np.asarray((self.beam_contact(beam.source, beam.exit_port), self.beam_contact(beam.target, "input")))
+        points = np.asarray((self.beam_contact(beam.source, beam.exit_port),
+                             self.beam_contact(beam.target, self.project.beam_input_port(beam))))
         visual.set_endpoints(points)
         if key in self.internal_returns:
             entry = self.beam_contact(beam.source, "input")

@@ -3,7 +3,7 @@
 from collections import Counter
 
 from PySide6.QtCore import QRect, QRectF, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
+from PySide6.QtGui import QAction, QColor, QFont, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QLineEdit, QPushButton, QStyle,
     QStyledItemDelegate, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -24,6 +24,7 @@ CODE_ROLE = Qt.ItemDataRole.UserRole + 21
 EN_NAME_ROLE = Qt.ItemDataRole.UserRole + 22
 ZH_NAME_ROLE = Qt.ItemDataRole.UserRole + 23
 IS_GROUP_ROLE = Qt.ItemDataRole.UserRole + 24
+TYPE_ROLE = Qt.ItemDataRole.UserRole + 25
 
 # Palette shortcuts select actual CAD variants without creating new optical types.
 VARIANTS = {
@@ -94,10 +95,9 @@ class SymbolPaletteDelegate(QStyledItemDelegate):
         # Uniform 26x26 transparent alignment box (clean floating icon, zero heavy gray square).
         slot_size = 26
         slot_rect = QRect(rect.left() + 6, rect.top() + (rect.height() - slot_size) // 2, slot_size, slot_size)
-        icon = index.data(Qt.ItemDataRole.DecorationRole)
-        if icon is not None:
-            icon_rect = slot_rect.adjusted(2, 2, -2, -2)
-            icon.paint(painter, icon_rect, Qt.AlignmentFlag.AlignCenter)
+        # Resolve only visible rows against the current theme and symbol pack.
+        icon = category_icon(index.data(TYPE_ROLE), self.category_icons)
+        icon.paint(painter, slot_rect.adjusted(2, 2, -2, -2), Qt.AlignmentFlag.AlignCenter)
 
         # Fixed-alignment right monospace code badge (never clipped by scrollbar).
         code = str(index.data(CODE_ROLE) or "")
@@ -175,7 +175,6 @@ class ComponentPalette(QWidget):
     def __init__(self, catalog=None):
         super().__init__()
         self.catalog = catalog
-        self.category_icons = {}
         self.models = {}
         self.groups_open = set(GROUPS)
 
@@ -210,7 +209,9 @@ class ComponentPalette(QWidget):
         self.query = QLineEdit()
         self.query.setPlaceholderText(ui_text("Search symbols"))
         self.query.setClearButtonEnabled(True)
-        self._search_action = self.query.addAction(ui_icon("search", 14), QLineEdit.ActionPosition.LeadingPosition)
+        # Keep a Python-created action: the icon overload can lose its wrapper on Show.
+        self._search_action = QAction(ui_icon("search", 14), "", self.query)
+        self.query.addAction(self._search_action, QLineEdit.ActionPosition.LeadingPosition)
         body.addWidget(self.query)
 
         self.tree = PaletteTree()
@@ -224,7 +225,8 @@ class ComponentPalette(QWidget):
         self.tree.setDragEnabled(True)
         self.tree.setDragDropMode(QTreeWidget.DragDropMode.DragOnly)
         self.tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.tree.setItemDelegate(SymbolPaletteDelegate(self.tree))
+        self.delegate = SymbolPaletteDelegate(self.tree)
+        self.tree.setItemDelegate(self.delegate)
         body.addWidget(self.tree, 1)
         self.tree.itemExpanded.connect(self.opened_group)
         self.tree.itemCollapsed.connect(self.closed_group)
@@ -263,8 +265,11 @@ class ComponentPalette(QWidget):
         item = self.tree.currentItem()
         return item.data(0, USER_DATA) if item is not None else None
 
-    def refresh_symbols(self, query):
+    def refresh_theme(self):
         self._search_action.setIcon(ui_icon("search", 14))
+        self.tree.viewport().update()
+
+    def refresh_symbols(self, query):
         zh_map = locale_catalog()
         previous = self.selected_symbol()
         tokens = [token for word in query.split() if (token := normalize(word))]
@@ -314,7 +319,7 @@ class ComponentPalette(QWidget):
                 item.setData(0, CODE_ROLE, SYMBOLS.get(symbol, ("", ""))[1])
                 item.setData(0, EN_NAME_ROLE, en_caption)
                 item.setData(0, ZH_NAME_ROLE, zh_caption)
-                item.setIcon(0, category_icon(TYPES_BY_SYMBOL[symbol], self.category_icons))
+                item.setData(0, TYPE_ROLE, TYPES_BY_SYMBOL[symbol])
                 item.setToolTip(0, model.label)
                 item.setSizeHint(0, QSize(0, 42))
                 if first is None:
@@ -339,7 +344,7 @@ class ComponentPalette(QWidget):
         self.place.setEnabled(self.selected_symbol() is not None)
 
     def refresh_icons(self):
-        self.category_icons = self.catalog.category_icons() if self.catalog is not None else {}
+        self.delegate.category_icons = self.catalog.category_icons() if self.catalog is not None else {}
         models = self.catalog.drawing_models() if self.catalog is not None else ()
         defaults = tuple(model for model in models if model.component_kind is None)
         self.models = {key: model for key in TYPES_BY_SYMBOL if (model := preferred_dlc_model(defaults, key)) is not None}

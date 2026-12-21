@@ -10,7 +10,7 @@ description: 在 OpticraftStudio 中使用已有模型创建、修改和验证 .
 ## 从实验目标到连接图
 
 1. 区分激光器输出、晶体实际泵浦、种子和目标输出。记录未指定的波长、偏振和选型假设。参量过程校验真空波长倒数关系，分别考虑交角、折射与相位匹配。注明宽带光用哪一波长代表。
-2. 按 Test/test_default_optics.py 初始化离屏 QApplication、临时 Catalog、install_builtin_file 和 ComponentPalette。仅用现有型号。用 palette.snapshot() 和 MainWindow.add_component，或用 Project.make_component 配合 preferred_builtin_mount，再按 id 注册。给实例写简短 label 和具体 notes，区分 CAD 包络和目标规格。
+2. 按 regression/test_default_optics.py 初始化离屏 QApplication、临时 Catalog、install_builtin_file 和 ComponentPalette。仅用现有型号。用 palette.snapshot() 和 MainWindow.add_component，或用 Project.make_component 配合 preferred_builtin_mount，再按 id 注册。给实例写简短 label 和具体 notes，区分 CAD 包络和目标规格。
 3. 每段用 Project.store_beam 存 Beam。分束器明确 reflected 和 transmitted，波长变化从转换元件出射端开始。画出剩余泵浦和闲频去向。添加 SchematicMark 标注支路，避开光束。用 store_beam_path 保存有序 BeamPath，设 beam_path_reference。比较两臂时用相同起止元件。
 
 ## 从原理图到台面
@@ -36,5 +36,5 @@ description: 在 OpticraftStudio 中使用已有模型创建、修改和验证 .
 使用运行本程序的 Python 环境进行只读检查。默认库项目省略 --dlc，外部包可重复传入。--strict-specs 仅检查参数是否为空。四轴以内组合抽查端点与中点，更多轴逐一检查。断链、未放置、越界、重叠等返回非零，孔位偏差单列为警告。抽查不能代替连续运动和实物装配验证。
 
 ```powershell
-python -B skills/design-opticraft-path/scripts/check_layout.py Test/AI_NOPA.opticraft --dlc dlc/ThorlabsModels.opticraft-dlc --strict-specs
+python -B skills/design-opticraft-path/scripts/check_layout.py regression/fixtures/AI_NOPA.opticraft --strict-specs
 ```

@@ -85,7 +85,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     app = QApplication([])
     project = Project.load(args.project)
-    with TemporaryDirectory(dir=ROOT / "Test") as folder:
+    with TemporaryDirectory() as folder:
         catalog = Catalog(Path(folder) / "catalog.sqlite3")
         install_builtin_file(catalog)
         for path in args.dlc:

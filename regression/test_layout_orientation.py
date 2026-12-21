@@ -96,6 +96,15 @@ class PortAlignmentTests(unittest.TestCase):
         self.assertEqual(aimed.yaw_deg, 90.0)
         self.assertIn("Source Exit", warning)
 
+    def test_splitter_returns_do_not_compete_with_the_inlet(self):
+        project, geometries = self.layout("pbs")
+        for key, port in (("out", "transmitted"), ("branch", "reflected")):
+            project.store_beam(Beam(key, "optic", key, exit_port=port))
+            project.store_beam(Beam(key + "back", key, "optic"))
+        aimed, warning = align_placement(project, geometries, "optic", project.placements["optic"])
+        self.assertEqual(aimed.yaw_deg, 90.0)
+        self.assertFalse(warning)
+
     def test_inline_yaw_follows_inlet_and_warns_of_folded_exit(self):
         project, geometries = self.layout("lens")
         project.store_beam(Beam("fold", "optic", "branch", exit_port="transmitted"))

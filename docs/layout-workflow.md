@@ -23,4 +23,4 @@ OpticraftStudio 用 Schematic 维护光路拓扑，用 Layout 编辑实尺摆位
 | 10 mm 晶体与 CVBG | 10 mm 晶体通光口在相对端面。CVBG 用用户提供 CAD 的两个 5 mm 方形端面中心，两端相距 14 mm，安装基准沿用原版。 |
 | XR25P/M 左、右手平移台 | 两款用各自的源 STEP，原始 CAD 的 +X 为行程方向，+Y 为高度方向。底座安装面为 Z = 0，行程中心的滑台安装面高约 23 mm。两个型号分别验证 −12.5 和 +12.5 mm 端点。 |
 
-模型随 [默认 DLC](../dlc/builtin/OpticraftStudio-Defaults.opticraft-dlc)、[WHFGroup](../dlc/WHFGroup.opticraft-dlc) 和 [ThorlabsModels](../dlc/ThorlabsModels.opticraft-dlc) 发布。按包和型号绑定的项目读取当前版本，明确绑定旧版本的几何可从本机历史记录解析。 [安装与版本规则](dlc-authoring.md)
+模型随 [默认 DLC](../dlc/builtin/OpticraftStudio-Defaults.opticraft-dlc)和 [WHFGroup](../dlc/WHFGroup.opticraft-dlc) 发布。按包和型号绑定的项目读取当前版本，明确绑定旧版本的几何可从本机历史记录解析。 [安装与版本规则](dlc-authoring.md)
