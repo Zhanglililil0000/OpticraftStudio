@@ -528,13 +528,6 @@ class MainWindow(QMainWindow):
         elif page is getattr(self, "maintenance_workspace", None):
             self.maintenance_workspace.view.viewport().update()
 
-    def retranslate_ui(self, *_args):
-        if hasattr(self, "theme_switcher"):
-            self.theme_switcher.refresh()
-        self.sync_toolbar_tooltips()
-        if hasattr(self, "schematic"):
-            self.schematic.browser.tree.viewport().update()
-
     def resizeEvent(self, event):
         super().resizeEvent(event)
         if hasattr(self, "workspace_actions"):
@@ -823,6 +816,11 @@ class MainWindow(QMainWindow):
         self.refresh_dlc_requirements(force=True)
 
     def retranslate_ui(self, language):
+        if hasattr(self, "theme_switcher"):
+            self.theme_switcher.refresh()
+        self.sync_toolbar_tooltips()
+        if hasattr(self, "schematic"):
+            self.schematic.browser.tree.viewport().update()
         self.update_title()
         self.update_layout_snap_label()
         if self.maintenance_workspace.project is not None:
